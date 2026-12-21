@@ -18,15 +18,15 @@ const glossary = new Map(`返回首页|Home
 从头再玩|Play again
 十五关全部完成！|All 15 levels complete!
 鲸鱼去藤壶|Whale Spa
-滑动刮板，清除藤壶|Swipe to scrape off the barnacles
-滑动清理鲸鱼身上的藤壶|Whale with barnacles to remove
+点一下或轻拉，用手抠掉藤壶|Tap or pull gently to pluck off a barnacle
+用手抠掉鲸鱼身上的藤壶|Pluck the barnacles off the whale
 鲸鱼干干净净啦！|All clean, little whale!
-女孩去黑头|Fresh Face
-轻轻滑动，吸出黑头|Glide over each spot
+双手挤痘痘|Pimple Squeeze
+双指合拢，或按住痘痘|Pinch with two fingers, or press and hold a spot
 肌肤清爽啦！|Fresh and glowing!
 修马掌|Horseshoe Care
-滑动蹄刀，清理泥块|Sweep away the mud
-沿着金圈轻敲，固定新马掌|Tap the gold rings to fit the shoe
+拖动小铲子，铲掉泥块|Drag the small shovel to scoop off the mud
+用小锤子敲钉子，每颗两下|Tap each nail twice with the small hammer
 新马掌装好啦！|A perfect fit!
 整理房间|Room Reset
 把物品拖到对应的收纳箱|Drag each item into its matching bin
@@ -74,7 +74,6 @@ const glossary = new Map(`返回首页|Home
 把用品拖到对应的位置|Drag each item into its space
 准备出发！|Ready to travel!
 海龟清理|Turtle Rescue
-刮掉龟壳上的藤壶|Scrape the barnacles off the shell
 刷掉龟壳上的青苔|Brush the algae off the shell
 海龟可以出发啦！|Swim free, little turtle!
 玩具|Toys
@@ -111,15 +110,15 @@ const russian=new Map(`返回首页|На главную
 从头再玩|Играть снова
 十五关全部完成！|Все 15 уровней пройдены!
 鲸鱼去藤壶|Кит: спа
-滑动刮板，清除藤壶|Проведите скребком, уберите ракушки
-滑动清理鲸鱼身上的藤壶|Очистите кита от ракушек
+点一下或轻拉，用手抠掉藤壶|Коснитесь ракушки или слегка потяните, чтобы снять её
+用手抠掉鲸鱼身上的藤壶|Снимите ракушки с кита руками
 鲸鱼干干净净啦！|Кит снова чистый!
-女孩去黑头|Чистая кожа
-轻轻滑动，吸出黑头|Аккуратно уберите чёрные точки
+双手挤痘痘|Выдавливаем прыщики
+双指合拢，或按住痘痘|Сведите два пальца или нажмите на прыщик и удерживайте
 肌肤清爽啦！|Кожа сияет!
 修马掌|Уход за копытами
-滑动蹄刀，清理泥块|Счистите грязь
-沿着金圈轻敲，固定新马掌|Нажимайте на золотые кольца, чтобы закрепить подкову
+拖动小铲子，铲掉泥块|Счистите комки грязи маленькой лопаткой
+用小锤子敲钉子，每颗两下|Ударьте молоточком по каждому гвоздю два раза
 新马掌装好啦！|Подкова на месте!
 整理房间|Уборка комнаты
 把物品拖到对应的收纳箱|Разложите вещи по коробкам
@@ -167,7 +166,6 @@ const russian=new Map(`返回首页|На главную
 把用品拖到对应的位置|Разложите вещи по местам
 准备出发！|Готовы к путешествию!
 海龟清理|Спасение черепахи
-刮掉龟壳上的藤壶|Счистите ракушки с панциря
 刷掉龟壳上的青苔|Удалите водоросли с панциря
 海龟可以出发啦！|Черепаха свободна!
 玩具|Игрушки

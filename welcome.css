@@ -18,7 +18,6 @@ html[lang="ru"] .welcome-copy h2{font-size:clamp(32px,4.6vw,76px)}
 .welcome-copy button{width:min(100%,300px);height:56px;gap:10px;font-size:18px;letter-spacing:.02em;flex-shrink:0}
 .welcome-primary{border:2px solid #fff7b9;background:linear-gradient(180deg,#fff1a0,#ffc96b);color:#154b62;box-shadow:0 6px 0 #b16c307d,0 10px 30px #00325255,inset 0 2px #fff7; font-weight:850}
 .welcome-primary:hover{background:linear-gradient(#fff7b7,#ffda86)}
-.welcome-secondary{background:linear-gradient(180deg,#136a8cbb,#05466cce);box-shadow:inset 0 1px 3px #e3ffff36,0 7px 20px #083b673e;border:1.5px solid #b9f1ff99}
 #welcome-progress{width:min(100%,300px);font-size:14px;color:#e5fbff;font-weight:650;text-align:center;margin:-3px 0 0}
 .welcome-copy .welcome-tertiary{height:35px;font-size:14px;font-weight:600;background:none;border:0;box-shadow:none;backdrop-filter:none;text-decoration:underline;text-underline-offset:4px;color:#ddfaff;opacity:.95}
 .welcome-copy button:focus-visible,.welcome-controls button:focus-visible,#home:focus-visible{outline:3px solid #fff8a8;outline-offset:4px}

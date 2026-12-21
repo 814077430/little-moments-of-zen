@@ -57,7 +57,6 @@
  };
  $('welcome-start').onclick=()=>start(candidate());
  $('welcome-restart').onclick=()=>start(0);
- $('welcome-choose').onclick=()=>{level=candidate();$('choose').click()};
  $('welcome-sound').onclick=()=>$('sound').click();
  $('welcome-language').onclick=()=>{$('language').click();refresh()};
  $('home').onclick=()=>{

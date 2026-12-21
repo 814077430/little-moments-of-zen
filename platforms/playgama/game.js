@@ -7,7 +7,7 @@ function bubble(x,y,size,ambient=false){
  let a=el.animate([{opacity:0,transform:'scale(.3)'},{offset:.15,opacity:.9},{transform:'translate('+dx+'px,'+dy+'px)',opacity:0}],{duration:ambient?11000+rand()*9000:650+rand()*600,iterations:ambient?Infinity:1,delay:ambient?-rand()*19000:0});a.onfinish=()=>el.remove()
 }
 for(let i=0;i<42;i++)bubble(rand()*innerWidth,innerHeight+10,4+rand()**2*27,true);
-let active=window.zenSaved.sound!==false,ctx,left,drag=null,last;
+let active=window.zenSaved.sound!==false,ctx,left,drag=null,last,pinched=null;
 let masterGain, pendingSounds=[];
 
 // Mobile browsers grant audio playback permission during a trusted gesture.
@@ -77,9 +77,9 @@ $('sound').onclick=()=>{
 };
 if(!active){$('waves').setAttribute('d','M16 9L22 15M22 9L16 15');$('sound').ariaLabel='开启声音'}
 const levels=[
- ['鲸鱼去藤壶','滑动刮板，清除藤壶','鲸鱼干干净净啦！','sea'],
- ['女孩去黑头','轻轻滑动，吸出黑头','肌肤清爽啦！','face'],
- ['修马掌','滑动蹄刀，清理泥块','新马掌装好啦！','hoof'],
+ ['鲸鱼去藤壶','点一下或轻拉，用手抠掉藤壶','鲸鱼干干净净啦！','sea'],
+ ['双手挤痘痘','双指合拢，或按住痘痘','肌肤清爽啦！','face'],
+ ['修马掌','拖动小铲子，铲掉泥块','新马掌装好啦！','hoof'],
  ['整理房间','把物品拖到对应的收纳箱','房间收好啦！','room'],
  ['高压洗车','移动水枪，冲掉泥浆','车身闪闪发亮！','car'],
  ['绵羊剪毛','滑动推剪，剪下羊毛','轻松又凉快！','sheep'],
@@ -91,7 +91,7 @@ const levels=[
  ['宝剑翻新','滑动砂块，磨掉锈迹','剑身亮起来了！','sword'],
  ['清理泳池','滑动捞网，捞出落叶','泳池清澈见底！','pool'],
  ['整理行李箱','把用品拖到对应的位置','准备出发！','case'],
- ['海龟清理','刮掉龟壳上的藤壶','海龟可以出发啦！','turtle']
+ ['海龟清理','点一下或轻拉，用手抠掉藤壶','海龟可以出发啦！','turtle']
 ];
 let level=0,score,total,phase,held,offset,finished=new Set();
 finished=new Set(window.zenSaved.done);
@@ -189,7 +189,7 @@ function renderScene(n, image){
  layout();
  $('level').textContent='第'+(n+1)+'关 · '+name;$('hint').className='';$('msg').textContent=msg;
  if(!n){
- left=points.map(([x,y,s])=>({x:x+rand()*10-5,y:y+rand()*10-5,s}));
+ left=points.map(([x,y,s])=>({x:x+rand()*10-5,y:y+rand()*10-5,s,barnacle:true}));
  $('targets').innerHTML=left.map(({x,y,s})=>'<g transform="translate('+x+' '+y+') rotate('+(rand()*50-25)+') scale('+s+')"><use href="#shell"/></g>').join('');
  left.forEach((p,i)=>p.el=$('targets').children[i])
  }else if(n<4) setup(n);else setupExtra(n);
@@ -208,13 +208,15 @@ function hit(p,x,y){
    p.el.style.rotate='0deg';
    p.el.classList.add('packed');
    p.bin.style.visibility='hidden';
- }else if(level===2&&phase)p.el.classList.add('fixed');
- else (level?p.el:p.el.firstChild).animate([{scale:'1.16'},{translate:level===1?'0 -35px':level===3?'0 0':(rand()*80-40)+'px 130px',rotate:'165deg',scale:'0.2',opacity:0,opacity:0}],{duration:level===0||level===14?680:340,easing:'ease-in'}).onfinish=()=>p.el.remove();
+ }else if((level===2&&phase)||level===26||level===27)p.el.classList.add('fixed');
+ else if(p.barnacle)p.el.firstElementChild.animate([{translate:'0 -3px',scale:'1.08'},{translate:'0 -26px',rotate:'-28deg',scale:'.6',opacity:0}],{duration:280,easing:'ease-out'}).onfinish=()=>p.el.remove();
+ else if(level===1)p.el.animate([{transform:'scale(.72,1.08)'},{transform:'scale(1.3,.62)',opacity:.55},{transform:'scale(.35)',opacity:0}],{duration:230,easing:'ease-out'}).onfinish=()=>p.el.remove();
+ else p.el.animate([{scale:'1.16'},{translate:level===3?'0 0':(rand()*80-40)+'px 130px',rotate:'165deg',scale:'0.2',opacity:0}],{duration:340,easing:'ease-in'}).onfinish=()=>p.el.remove();
  for(let i=0;i<7;i++)bubble(x+rand()*26-15,y,5+rand()*15);
  if(left.length)return;
  stop();
  if(level===2&&score<total){shoe();return}
- if(level===12||level===14){beginWash();return}
+ if([12,14,21].includes(level)){beginWash();return}
  complete()
 }
 function complete(){
@@ -226,52 +228,78 @@ function complete(){
  for(let i=0;i<36;i++)bubble(rand()*innerWidth,innerHeight*(.3+.6*rand()),9+rand()*32);
  [659,784,1047].forEach((n,i)=>setTimeout(()=>pop(n),130*i+100))
 }
-function scrape(e){
- if(window.zenPaused||adBusy||drag!==e.pointerId)return;
- let x=e.clientX,y=e.clientY;
- if(held){let r=stage.getBoundingClientRect();held.el.style.left=(x-offset.x-r.left)/r.width*100+'%';held.el.style.top=(y-offset.y-r.top)/r.height*100+'%';return}
- let a=last||{x,y},dx=x-a.x,dy=y-a.y;last={x,y};
- if(surface){wash(a,{x,y});return}
- if(newTapLevels.includes(level))return;
- if(level===10){sliceSoap(a,{x,y});return}
- if(!level||level===14)Object.assign($('tool').style,{display:'block',left:x+'px',top:y+'px'});
- for(let p of [...left]){
- let r=p.el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
- let t=Math.min(1,Math.max(0,((cx-a.x)*dx+(cy-a.y)*dy)/(dx*dx+dy*dy||1)));
- if(Math.hypot(cx-a.x-t*dx,cy-a.y-t*dy)<Math.max(20,r.width*.52+9))hit(p,cx,cy)
+function findTarget(x,y){
+ let closest=null,best=1;
+ for(const p of left){
+  const r=p.el.getBoundingClientRect();
+  const dx=(x-r.left-r.width/2)/Math.max(11,r.width/2+3),dy=(y-r.top-r.height/2)/Math.max(11,r.height/2+3);
+  const distance=dx*dx+dy*dy;
+  if(distance<best){closest=p;best=distance}
  }
+ return closest;
+}
+function pluckBarnacle(){
+ const p=pinched,{x,y}=last;
+ stop();hit(p,x,y);
+}
+function scrape(e){
+ if(window.zenPaused||adBusy)return;
+ if(level===1){movePimpleSqueeze(e);return}
+ if(drag!==e.pointerId)return;
+ let x=e.clientX,y=e.clientY;
+ if(pinched){
+  last??={x,y};
+  Object.assign($('finger').style,{left:x+'px',top:y+'px'});
+  if(Math.hypot(x-last.x,y-last.y)>=8)pluckBarnacle();
+  return;
+ }
+ if(held){let r=stage.getBoundingClientRect();held.el.style.left=(x-offset.x-r.left)/r.width*100+'%';held.el.style.top=(y-offset.y-r.top)/r.height*100+'%';return}
+ const a=last||{x,y},b={x,y};last=b;
+ if(surface){wash(a,b);return}
+ if(level===10){sliceSoap(a,b);return}
+ strokeTargets(a,b);
 }
 function stop(){
+ if(level===1)clearPimpleSqueeze();
  if(held){held.el.classList.remove('lifted');held.bin.classList.remove('glow');held.el.style.left=held.x+'%';held.el.style.top=held.y+'%';held=null}
- $('brush').hidden=true;drag=null;last=null;$('tool').style.display='none';document.body.style.cursor=''
+ if(pinched){pinched.el.classList.remove('pinched');pinched=null}
+ $('finger').setAttribute('hidden','');
+ $('brush').setAttribute('hidden','');drag=null;last=null;document.body.style.cursor=''
 }
 window.onpointerdown=e=>{
  if(window.zenWelcome||window.zenPaused||adBusy||loading||menu.open||e.target.closest('header,footer,dialog,#loading')||(!left.length&&!surface)||drag!==null||e.button!==0)return;
- if([3,6,13,...newSortLevels].includes(level)){
+ if(level===1){startPimpleSqueeze(e);return}
+ if(level===2&&phase){strikeHoof(e);return}
+ if(left[0]?.barnacle){
+  pinched=findTarget(e.clientX,e.clientY);if(!pinched)return;
+  pinched.el.classList.add('pinched');$('finger').removeAttribute('hidden');
+ }else if([3,6,13,...newSortLevels].includes(level)){
  held=left.find(p=>p.el.contains(e.target));if(!held)return;
  let r=held.el.getBoundingClientRect();offset={x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2};
  held.el.classList.add('lifted');held.bin.classList.add('glow')
  }
  if(newTapLevels.includes(level)){const p=left.find(p=>p.el.contains(e.target));if(p){hit(p,e.clientX,e.clientY)}return}
- beginPlay();drag=e.pointerId;document.body.setPointerCapture(drag);if(!level||level===14)document.body.style.cursor='none';scrape(e)
+ beginPlay();drag=e.pointerId;document.body.setPointerCapture(drag);if(pinched)document.body.style.cursor='none';scrape(e)
 };
 window.onpointermove=scrape;
 window.onpointerup=e=>{
+ if(level===1){endPimpleSqueeze(e);return}
  if(e.pointerId!==drag)return;
+ if(pinched){pluckBarnacle();return}
  if(held){
  let r=held.bin.getBoundingClientRect(),x=e.clientX,y=e.clientY;
  if(x>r.left-12&&x<r.right+12&&y>r.top-18&&y<r.bottom+18){let p=held;held=null;p.bin.classList.remove('glow');hit(p,x,y)}
  }
  stop()
 };
-window.onpointercancel=window.onlostpointercapture=e=>{if(e.pointerId===drag)stop()};window.onblur=stop;
+window.onpointercancel=window.onlostpointercapture=e=>{if(level===1)endPimpleSqueeze(e);else if(e.pointerId===drag)stop()};window.onblur=stop;
 const ratio=[0,1.777,1.777,1.777],zoom=[0,2.08,2.05,1.48];
 const nails=[[33.5,41],[33.2,57],[36.6,73],[42.3,84],[56.4,84],[62,73],[65.4,57],[65,41]];
 function shoe(){
- phase=1;$('msg').textContent='沿着金圈轻敲，固定新马掌';
+ phase=1;$('msg').textContent='用小锤子敲钉子，每颗两下';
  let iron=place('iron',50,50,'<svg viewBox="0 0 500 281" preserveAspectRatio="none" width="100%" height="100%"><defs><linearGradient id="steel" x2=".35" y2="1"><stop stop-color="#94b2cd"/><stop offset=".4" stop-color="#f6fcff"/><stop offset=".55" stop-color="#98acc6"/><stop offset="1" stop-color="#daedff"/></linearGradient></defs>'+['#465372','url(#steel)','#8198af'].map((color,i)=>'<path d="M183 85 C140 153 176 247 246 247 S353 153 310 85" fill="none" stroke="'+color+'" stroke-width="'+[32,28,3][i]+'" stroke-linecap="round"/>').join('')+'</svg>');
  iron.style.cssText+=';width:100%;height:100%;pointer-events:none';
- left=nails.map(([x,y])=>({el:place('nail',x,y)}))
+ left=nails.map(([x,y])=>({el:place('nail',x,y),strikes:0}))
 }
 function setup(n){
  if(n===1){
