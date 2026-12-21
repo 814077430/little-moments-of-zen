@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="preload" href="sea.webp" as="image"><title>一点点治愈</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#109ebc;height:100dvh;overflow:hidden;color:white;font: bold 16px system-ui,"PingFang SC",sans-serif;touch-action:none}
+header,aside,section,button,footer,h1{display:flex;align-items:center;justify-content:center}
+header{position:absolute;top:max(4vh,env(safe-area-inset-top));left:4%;width:92%;justify-content:space-between;z-index:3}
+h1{font-size:clamp(22px,2.25vw,38px);margin:0;letter-spacing:.04em;text-shadow:0 3px #116d95,0 4px 10px #07587c66;-webkit-text-stroke:.6px}h1 svg{width:1.6em;margin-right:8px;filter:drop-shadow(0 3px #146c98)}
+button,section,footer{border:1.5px solid #ffffff80;background:#064e7ca6;box-shadow:inset 0 2px 5px #ffffff20,0 5px 14px #00497226;backdrop-filter:blur(10px);border-radius:99px;color:white;font:inherit}
+button{cursor:pointer;width:49px;height:49px;transition:.2s}button:hover{background:#127698}button:active{transform:scale(.91)}aside{gap:12px}button svg{width:25px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.1}
+section{position:absolute;left:50%;transform:translateX(-50%);padding:13px 21px;gap:14px;white-space:nowrap}
+meter{display:none}#rail{background:#003d6488;border-radius:40px;width:clamp(100px,13vw,220px);height:13px;box-shadow:inset 0 2px 3px #022e5455,0 1px #ffffff55;overflow:hidden}#bar{height:100%;width:0;background:linear-gradient(#acffe3,#45ebbf);border-radius:20px;transition:width .35s}b{font-size:18px;font-variant-numeric:tabular-nums}small{opacity:.8;font-size:15px}
+main{position:absolute;width:min(84vw,143vh,1450px);aspect-ratio:1000/480;left:50%;top:50%;transform:translate(-50%,-50%);animation:float 5s ease-in-out infinite}
+@keyframes float{50%{translate:0 -1.2vh}}main>svg{width:100%;overflow:visible;filter:drop-shadow(0 18px 15px #003b782e)}
+footer{position:absolute;bottom:max(7vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:15px 25px 15px 65px;letter-spacing:.05em;white-space:nowrap;font-size:17px;pointer-events:none}
+footer svg,#tool{position:absolute;width:70px;left:-4px;top:-11px;filter:drop-shadow(0 4px 3px #00244155)}#tool{display:none;pointer-events:none;position:fixed;z-index:5;transform:translate(-30%,-27%)}#again{width:auto;padding:0 24px;background:#ffcc63;color:#103951;display:none;margin-left:16px;border:2px solid #fff2bc}
+.done{padding:7px 8px 7px 22px;pointer-events:auto}.done svg{display:none}.done #again{display:flex}
+#eye{transform-origin:211px 251px;animation:blink 6s infinite}@keyframes blink{0%,43%,47%,100%{scale:1}45%{scale:1 .04}}
+#fin{transform-origin:435px 305px;animation:wave 5s ease-in-out infinite}@keyframes wave{50%{rotate:-5deg}}
+i{position:fixed;pointer-events:none;border-radius:100%;background:radial-gradient(circle at 30% 23%,#fff 0 6%,transparent 12% 50%,#b2ffff77);border:1px solid #eaffff99;box-shadow:inset -2px -2px 4px #b6faff55;aspect-ratio:1}
+@media(max-aspect-ratio:1/1){body{background-size:145% 100%}main{width:99vw;transform:translate(-50%,-50%) rotate(-12deg) scaleY(1.14)}section{top:calc(100% + 20px);padding:10px 17px}header{top:max(20px,env(safe-area-inset-top))}button{width:43px;height:43px}aside{gap:8px}footer{bottom:12%;font-size:15px}#rail{width:30vw}}
+@media(max-height:540px){header{top:10px}section{padding:7px 12px}footer{bottom:10px;padding-block:8px;font-size:14px}footer svg{width:54px}button{width:38px;height:38px}main{width:141vh}}
+@media(prefers-reduced-motion:reduce){main,#fin,#eye{animation:none}}
+</style>
+<link rel="stylesheet" href="levels.css"><div id="back"></div><button id="loading" role="status" disabled>正在加载…</button><div id="stage"></div><dialog id="menu"><div class="head">选择关卡<button id="close" aria-label="关闭">×</button></div><div id="cards"></div></dialog><div id="water"></div>
+<header><h1><svg viewBox="0 0 56 48" fill="white"><path d="M24 37C23 20 6 30 2 6Q19 5 28 18Q36 3 54 3C51 26 34 19 32 37Q28 33 24 37M1 39Q8 33 15 37T29 37T43 37T55 36Q50 47 40 43T26 43T12 43T1 39"/></svg>一点点治愈</h1>
+<section><span id="level"></span><div id="rail"><div id="bar"></div></div><b aria-live="polite"><span id="num">0</span> <small id="total">/ 24</small></b></section>
+<aside><button id="language" aria-label="English / 中文">EN</button><button id="choose" aria-label="选择关卡"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button><button id="sound" aria-label="关闭声音"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="white"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button><button id="reset" aria-label="重新开始"><svg viewBox="0 0 24 24"><path d="M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10"/></svg></button></aside></header>
+<main id="game" hidden>
+<svg viewBox="0 0 1000 480" id="scene" aria-label="滑动清理鲸鱼身上的藤壶">
+<defs>
+<linearGradient id="skin" x2=".16" y2="1"><stop stop-color="#b6faff"/><stop offset=".09" stop-color="#69ccec"/><stop offset=".42" stop-color="#438ed7"/><stop offset=".76" stop-color="#305fae"/><stop offset="1" stop-color="#243f83"/></linearGradient>
+<linearGradient id="milk" x2=".2" y2="1"><stop stop-color="#fffdf0"/><stop offset=".45" stop-color="#edfaff"/><stop offset="1" stop-color="#8bc2ec"/></linearGradient>
+<linearGradient id="flipper" x2=".6" y2=".6"><stop stop-color="#72d4fc"/><stop offset=".5" stop-color="#4089d6"/><stop offset="1" stop-color="#254e99"/></linearGradient>
+<radialGradient id="pink"><stop stop-color="#ff9abb"/><stop offset=".45" stop-color="#ff95b3" stop-opacity=".8"/><stop offset="1" stop-color="#ff92cb" stop-opacity="0"/></radialGradient>
+<path id="body" d="M29 288C9 260 22 196 66 146C144 55 306 38 453 85C550 116 576 129 610 106Q644 85 639 113Q635 135 615 149C703 191 793 206 844 125C786 121 750 84 752 26Q753 12 770 19C812 38 861 30 879 89C911 38 939 64 984 40Q997 34 990 57Q964 138 884 140C835 269 717 314 579 357C383 440 99 453 29 288Z"/>
+<clipPath id="mask"><use href="#body"/></clipPath>
+<linearGradient id="stone" x2=".8" y2=".5"><stop stop-color="#fff8d8"/><stop offset=".38" stop-color="#e4b597"/><stop offset=".7" stop-color="#bb7c67"/><stop offset="1" stop-color="#794454"/></linearGradient>
+<g id="shell">
+<ellipse cy="7" rx="29" ry="24" fill="#102354" opacity=".48"/>
+<path d="M-29 7L-18 -16L-6 -23L10 -22L21 -13L29 9L25 18L13 24L2 26L-15 23L-27 16Z" fill="url(#stone)" stroke="#674457" stroke-width="1.7"/>
+<path d="M-18 -11L-27 12L-20 17L-13 -4M-10 1L-14 22L-6 24L-4 3M3 4L5 25L12 23L9 1M15 -2L22 18L26 13L19 -9" fill="#ffe3b8" opacity=".82"/>
+<path d="M-20 -11L-13 -21L-3 -24L10 -23L19 -15L18 -5L10 3L-3 5L-16 0Z" fill="#fff2cd" stroke="#c98e73" stroke-width="2"/>
+<path d="M-12 -10L-6 -17L6 -17L12 -10L8 -3L-3 -2L-11 -5Z" fill="#583749" stroke="#da9c78" stroke-width="2.7"/>
+<path d="M-8 -6Q1 -12 8 -6L3 -3H-5Z" fill="#b76c63"/>
+<path d="M-13 -19L-7 -15M8 -22L6 -16M-2 -2V4M11 -8L18 -6" stroke="#d29679" stroke-width="2"/>
+</g></defs>
+<path d="M304 350Q310 461 199 458Q179 453 215 407Z" fill="#214582"/>
+<use href="#body" fill="url(#skin)" stroke="#195895" stroke-width="4"/>
+<g clip-path="url(#mask)">
+<path d="M12 270Q76 335 188 300C345 252 477 417 745 273Q369 563 30 396Z" fill="url(#milk)"/>
+<path d="M65 307Q92 365 155 400M106 314Q134 382 207 416M151 310Q178 379 260 424M197 303Q227 390 324 426M249 300Q293 404 389 423M309 309Q352 394 447 409M379 327Q422 385 500 403" stroke="#87b2d2" fill="none" stroke-width="4" opacity=".68"/>
+<path d="M26 222C53 91 251 19 466 96Q290 25 106 76Z" fill="#dcffff" opacity=".65"/>
+<path d="M756 22Q778 88 840 111Q770 102 756 22M894 125Q945 113 984 54Q962 115 894 125" fill="#294f99" opacity=".42"/>
+<g fill="#b8ecff" opacity=".65" id="spots"></g>
+</g>
+<path d="M29 287Q68 331 150 302M141 294Q151 295 155 308" stroke="#193967" fill="none" stroke-width="6" stroke-linecap="round"/>
+<ellipse cx="232" cy="282" rx="45" ry="21" fill="url(#pink)"/>
+<g id="eye"><ellipse cx="211" cy="251" rx="18" ry="21" fill="#142854" stroke="#225397" stroke-width="3"/><ellipse cx="211" cy="262" rx="11" ry="6" fill="#29528b"/><circle cx="205" cy="242" r="6" fill="white"/><circle cx="218" cy="255" r="3" fill="white"/></g>
+<path d="M194 212Q205 200 221 207" stroke="#245698" stroke-width="6" stroke-linecap="round" fill="none"/>
+<g id="fin"><path d="M392 304C403 382 507 473 601 453Q629 445 580 415Q546 392 517 340" fill="#103875" opacity=".3"/><path d="M391 301C396 366 502 464 599 449C640 440 543 410 507 315" fill="url(#flipper)" stroke="#214a92" stroke-width="4"/><path d="M401 311Q424 390 553 436Q422 409 401 311" fill="#8aceee"/></g>
+<g id="targets"></g></svg></main>
+<footer id="hint" hidden><svg viewBox="0 0 80 80"><g id="blade" transform="rotate(-44 40 40)" stroke="#74452e" stroke-width="2.5" stroke-linejoin="round"><path d="M14 7H66L60 26L46 36H34L20 26Z" fill="#a1bdd1" stroke="#294d70"/><path d="M16 9H64L62 16H18Z" stroke="none" fill="#f4ffff"/><path d="M31 35Q40 30 49 35L51 66C51 79 29 79 29 66Z" fill="#ffa846"/><path d="M35 44L34 64" stroke="#ffe091" stroke-width="4" stroke-linecap="round"/><rect x="29" y="32" width="22" height="9" rx="3" fill="#ffdf80"/><circle cx="40" cy="67" r="3" fill="#80462b"/></g></svg><span id="msg">滑动刮板，清除藤壶</span><button id="again">再玩一次</button></footer>
+<svg id="tool" viewBox="0 0 80 80"><use href="#blade"/></svg>
+<button id="compare" hidden>按住看之前</button><div id="brush" hidden></div><script src="release.js"></script><script src="game.js"></script><script src="extra.js"></script></html>
