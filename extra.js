@@ -39,12 +39,12 @@ $('compare').onkeyup=endReview;
 
 const squeezePointers=new Map();
 let squeezeTarget=null,squeezeTimer;
-function nearestPimple(x,y){
+function nearestPimple(x,y,extra=0){
  let target=null,nearest=Infinity;
  for(const p of left){
   const r=p.el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   const distance=Math.hypot(x-cx,y-cy);
-  if(distance<=Math.max(17,r.width/2+6)&&distance<nearest){target={p,x:cx,y:cy};nearest=distance}
+  if(distance<=Math.max(17,r.width/2+6+extra)&&distance<nearest){target={p,x:cx,y:cy};nearest=distance}
  }
  return target;
 }
@@ -63,6 +63,7 @@ function showPimpleSqueeze(target,span=0){
 function clearPimpleSqueeze(){
  squeezePointers.clear();
  showPimpleSqueeze(null);
+ showTouchAim(null,false);
 }
 function finishPimpleSqueeze(){
  const target=squeezeTarget;
@@ -73,41 +74,62 @@ function startPimpleSqueeze(e){
  if(squeezePointers.size>=2)return;
  const x=e.clientX,y=e.clientY,touch=e.pointerType==='touch';
  const r=stage.getBoundingClientRect();
- if(x<r.left||x>r.right||y<r.top||y>r.bottom)return;
+ if(x<r.left||x>r.right||y<r.top||y>r.bottom+56)return;
  const first=squeezePointers.values().next().value;
  if(first&&(!first.touch||!touch))return;
  const span=first?Math.hypot(x-first.x,y-first.y):0;
  if(first&&(span<12||span>150))return;
- const target=first?nearestPimple((first.x+x)/2,(first.y+y)/2):nearestPimple(x,y);
+ const a=aimEvent(e);
+ const target=first?nearestPimple((first.x+x)/2,(first.y+y)/2,5):nearestPimple(x,y,touch?5:0)||(touch?nearestPimple(a.x,a.y,5):null);
  if(!target&&!touch)return;
  squeezePointers.set(e.pointerId,{x,y,touch,startX:x,startY:y});
  document.body.setPointerCapture(e.pointerId);
  showPimpleSqueeze(target,span);
+ if(touch){if(!target)showTouchAim(a);else showTouchAim(null,false)}
  if(target){
   beginPlay();
-  if(!first)squeezeTimer=setTimeout(finishPimpleSqueeze,440);
+  if(!touch&&!first)squeezeTimer=setTimeout(finishPimpleSqueeze,440);
  }
 }
 function movePimpleSqueeze(e){
  const pointer=squeezePointers.get(e.pointerId);
- if(!pointer)return;
+ if(!pointer||squeezeTarget?.releasing)return;
+ noteTouch(e);
  pointer.x=e.clientX;pointer.y=e.clientY;
- if(!squeezeTarget)return;
  if(squeezePointers.size===1){
-  if(Math.hypot(pointer.x-pointer.startX,pointer.y-pointer.startY)>18)showPimpleSqueeze(null);
+  const moved=Math.hypot(pointer.x-pointer.startX,pointer.y-pointer.startY)>18;
+  if(pointer.touch&&moved){
+   const a=aimEvent(e),target=nearestPimple(a.x,a.y,6);
+   if(target?.p!==squeezeTarget?.p)showPimpleSqueeze(target);
+   showTouchAim(a,!target);
+  }else if(!pointer.touch&&moved)showPimpleSqueeze(null);
   return;
  }
  const [a,b]=squeezePointers.values();
- const span=Math.hypot(a.x-b.x,a.y-b.y),initial=squeezeTarget.span;
+ const span=Math.hypot(a.x-b.x,a.y-b.y);
+ if(!squeezeTarget){const target=nearestPimple((a.x+b.x)/2,(a.y+b.y)/2,6);if(target)showPimpleSqueeze(target,span);return}
+ const initial=squeezeTarget.span||span;
  const progress=Math.min(1,Math.max(0,(initial-span)/Math.max(8,initial*.28)));
  const gap=6+(Math.min(38,initial/2)-6)*(1-progress);
  $('squeeze-hands').style.setProperty('--squeeze-gap',gap+'px');
- if(progress===1)finishPimpleSqueeze();
+ if(progress>=.7&&!squeezeTarget.armed){squeezeTarget.armed=true;haptic(8)}
 }
 function endPimpleSqueeze(e){
- if(squeezePointers.has(e.pointerId))clearPimpleSqueeze();
+ const pointer=squeezePointers.get(e.pointerId);
+ if(!pointer)return;
+ noteTouch(e);
+ if(pointer.touch){
+  // A successful pinch or single-finger press releases after lifting.
+  if(squeezePointers.size===2){if(squeezeTarget){squeezeTarget.releasing=true;squeezeTarget.wasPinch=true;}squeezePointers.delete(e.pointerId);return}
+  if(squeezeTarget&&(!squeezeTarget.wasPinch||squeezeTarget.armed))finishPimpleSqueeze();else clearPimpleSqueeze();
+ }else clearPimpleSqueeze();
+ showTouchAim(null,false);
 }
-
+function pimpleBurst(x,y){
+ const el=document.createElement('span');el.className='pimple-burst';
+ Object.assign(el.style,{left:x+'px',top:y+'px'});document.body.append(el);
+ el.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{offset:.28,transform:'translate(-50%,-19px) scale(1.18)',opacity:1},{transform:'translate(8px,-65px) rotate(35deg) scale(.55)',opacity:0}],{duration:560,easing:'ease-out'}).onfinish=()=>el.remove();
+}
 const actionTools={
  shovel:`<path d="M3-8 21-26c3-3 7-2 8 1 1 2 0 4-2 6L10 0Z" fill="url(#tool-wood)" stroke="#824c32"/>
   <path d="M8-10 22-24q2-2 4-1M13-11l10-10m-5 2 5-6" stroke="#ffdfa1" stroke-width=".85" opacity=".78"/><path d="M18-13q4-3 7-7" stroke="#975534" stroke-width=".8"/>
@@ -211,9 +233,9 @@ function showActionTool(tool,x,y){
  return el;
 }
 let hammerSwing;
-function strikeHoof(e){
+function strikeHoof(e,selected){
  const x=e.clientX,y=e.clientY;
- const p=findTarget(x,y);if(!p)return;
+ const p=selected||findTarget(x,y);if(!p)return;
  const r=p.el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
  beginPlay();
  const tool=showActionTool('hammer',cx,cy);
@@ -222,7 +244,7 @@ function strikeHoof(e){
  hammerSwing.onfinish=()=>{if(tool.dataset.tool==='hammer')tool.setAttribute('hidden','')};
  if(++p.strikes===2){hit(p,cx,cy);return}
  p.el.classList.add('seated');
- texture('hammer');
+ haptic(9);texture('hammer');
  for(let i=0;i<3;i++)particle(cx,cy,'polish');
 }
 const targetTools={2:'shovel',12:'net',16:'comb',21:'net',27:'glue'};
@@ -409,6 +431,7 @@ function wash(a,b){
  }
  const fraction=Math.min(1,(1-remaining(c)/initial)/.93);
  updateWash(fraction);
+ const tick=Math.floor(fraction*10);if(tick>(surface.hapticStep||0)){surface.hapticStep=tick;haptic(7)}
  if(fraction<1)return;
  canvas.remove();surface=null;
  pop(880);
@@ -477,7 +500,7 @@ function sliceSoap(a,b){
    p.el.style.backgroundImage='linear-gradient(to bottom,#fff9 '+Math.min(100,p.depth*2.2)+'%,transparent 0%),linear-gradient(#ff7a98 15%,#ffb847 18% 32%,#ffeb78 35% 48%,#63e4ae 52% 65%,#51c9ff 68% 82%,#b594fa 86%)';
    texture('cut');
    if(p.depth<39)return;
-   p.el.classList.add('cut');p.el.style.backgroundImage='';
+   haptic(10);p.el.classList.add('cut');p.el.style.backgroundImage='';
    left.splice(left.indexOf(p),1);
    score++;$('num').textContent=score;$('bar').style.width=score/total*100+'%';
    pop(400+score*65);

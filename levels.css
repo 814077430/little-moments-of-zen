@@ -140,3 +140,9 @@ html[lang=ru] footer{white-space:normal;text-align:center;width:max-content;max-
 .zen-cargo .cupcake-icon,.zen-dock .cupcake-icon{position:relative;width:86%;height:86%;display:flex;align-items:center;justify-content:center;flex-direction:column}
 .cupcake-icon i{position:static;display:grid;place-items:center;width:88%;aspect-ratio:1.45;border-radius:55% 55% 25% 25%;background:linear-gradient(#fff7,var(--icing));font-size:.53em;border:2px solid #9c628344;box-shadow:inset 0 3px 2px #fff8;line-height:1}
 .cupcake-icon b{width:66%;height:28%;background:repeating-linear-gradient(90deg,#e7aa6d 0 13%,#ffcf8f 13% 26%);border-radius:0 0 30% 30%;border:1px solid #996c4e55}
+
+/* The contact ring is above the physical fingertip; the art and hit point agree. */
+#touch-aim{position:fixed;z-index:6;pointer-events:none;width:24px;height:24px;transform:translate(-50%,-50%);border:1.5px solid #e9ffffdc;border-radius:50%;box-shadow:0 0 0 2px #174f6d68,0 0 10px #adf5ed99}
+#touch-aim:after{content:'';position:absolute;width:5px;height:5px;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:50%;box-shadow:0 1px 3px #10486fa0}
+.touch-selected{outline:3px solid #d9fff4aa;outline-offset:4px}
+.pimple-burst{position:fixed;z-index:6;pointer-events:none;width:12px;height:18px;border-radius:70% 65% 50% 55%;background:linear-gradient(135deg,#fffde0,#f3d49c 70%,#bb955e);border:1px solid #e1a96f;box-shadow:0 1px 3px #854e3938,0 0 8px #fff7cc80}

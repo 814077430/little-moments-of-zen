@@ -9,6 +9,34 @@ function bubble(x,y,size,ambient=false){
 for(let i=0;i<42;i++)bubble(rand()*innerWidth,innerHeight+10,4+rand()**2*27,true);
 let active=window.zenSaved.sound!==false,ctx,left,drag=null,last,pinched=null;
 let masterGain, pendingSounds=[];
+let touchFeedbackUntil=0,lastHaptic=0,touchGesture=false,pendingTap=null;
+function noteTouch(e){if(e.pointerType==='touch')touchFeedbackUntil=performance.now()+650;else touchFeedbackUntil=0}
+function haptic(ms=10){
+ const now=performance.now();
+ if(now>touchFeedbackUntil||now-lastHaptic<80||window.zenPaused||document.hidden)return;
+ lastHaptic=now;
+ try{navigator.vibrate?.(ms)}catch{}
+}
+// Touchscreen tools work above the finger; ease the offset at the bottom
+// edge so that every part of the original scene remains reachable.
+function touchAim(x,y,height=innerHeight){
+ const lift=Math.min(height<500?46:56,Math.max(0,(height-y-12)*.85),Math.max(0,y-10));
+ return {x,y:y-lift};
+}
+function aimEvent(e){return e.pointerType==='touch'?touchAim(e.clientX,e.clientY):{x:e.clientX,y:e.clientY}}
+function showTouchAim(point,visible=true){
+ const el=$('touch-aim');
+ el.hidden=!visible;
+ if(visible)Object.assign(el.style,{left:point.x+'px',top:point.y+'px'});
+}
+function centerOf(p){
+ const r=p.el.getBoundingClientRect();
+ return {x:r.left+r.width/2,y:r.top+r.height/2};
+}
+function touchTarget(e){
+ const a=aimEvent(e);
+ return findTarget(e.clientX,e.clientY,e.pointerType==='touch'?7:0)||(e.pointerType==='touch'?findTarget(a.x,a.y,7):null);
+}
 
 // Mobile browsers grant audio playback permission during a trusted gesture.
 // In particular, touch activation may arrive on pointerup/touchend, not pointerdown.
@@ -78,7 +106,7 @@ $('sound').onclick=()=>{
 if(!active){$('waves').setAttribute('d','M16 9L22 15M22 9L16 15');$('sound').ariaLabel='开启声音'}
 const levels=[
  ['鲸鱼去藤壶','点一下或轻拉，用手抠掉藤壶','鲸鱼干干净净啦！','sea'],
- ['双手挤痘痘','双指合拢，或按住痘痘','肌肤清爽啦！','face'],
+ ['双手挤痘痘','双指合拢，或按住痘痘再松开','肌肤清爽啦！','face'],
  ['修马掌','拖动小铲子，铲掉泥块','新马掌装好啦！','hoof'],
  ['整理房间','把物品拖到对应的收纳箱','房间收好啦！','room'],
  ['高压洗车','移动水枪，冲掉泥浆','车身闪闪发亮！','car'],
@@ -199,6 +227,8 @@ function renderScene(n, image){
  total=surface?100:left.length+(n===2?nails.length:0);$('total').textContent=surface?'%':'/ '+total;$('num').textContent=0;$('bar').style.width='0%'
 }
 function hit(p,x,y){
+ if(!p||!left.includes(p))return;
+ haptic(level===1?14:10);
  left.splice(left.indexOf(p),1);score++;$('num').textContent=score;$('bar').style.width=100*score/total+'%';
  pop([523,587,659,784,880][score%5]);
  feedback(x,y);
@@ -210,7 +240,10 @@ function hit(p,x,y){
    p.bin.style.visibility='hidden';
  }else if((level===2&&phase)||level===26||level===27)p.el.classList.add('fixed');
  else if(p.barnacle)p.el.firstElementChild.animate([{translate:'0 -3px',scale:'1.08'},{translate:'0 -26px',rotate:'-28deg',scale:'.6',opacity:0}],{duration:280,easing:'ease-out'}).onfinish=()=>p.el.remove();
- else if(level===1)p.el.animate([{transform:'scale(.72,1.08)'},{transform:'scale(1.3,.62)',opacity:.55},{transform:'scale(.35)',opacity:0}],{duration:230,easing:'ease-out'}).onfinish=()=>p.el.remove();
+ else if(level===1){
+  pimpleBurst(x,y);
+  p.el.animate([{transform:'scale(.72,1.08)'},{transform:'scale(1.3,.62)',opacity:.72,offset:.28},{transform:'scale(.35)',opacity:0}],{duration:380,easing:'ease-out'}).onfinish=()=>p.el.remove();
+ }
  else p.el.animate([{scale:'1.16'},{translate:level===3?'0 0':(rand()*80-40)+'px 130px',rotate:'165deg',scale:'0.2',opacity:0}],{duration:340,easing:'ease-in'}).onfinish=()=>p.el.remove();
  for(let i=0;i<7;i++)bubble(x+rand()*26-15,y,5+rand()*15);
  if(left.length)return;
@@ -228,33 +261,48 @@ function complete(){
  for(let i=0;i<36;i++)bubble(rand()*innerWidth,innerHeight*(.3+.6*rand()),9+rand()*32);
  [659,784,1047].forEach((n,i)=>setTimeout(()=>pop(n),130*i+100))
 }
-function findTarget(x,y){
+function findTarget(x,y,extra=0){
  let closest=null,best=1;
  for(const p of left){
   const r=p.el.getBoundingClientRect();
-  const dx=(x-r.left-r.width/2)/Math.max(11,r.width/2+3),dy=(y-r.top-r.height/2)/Math.max(11,r.height/2+3);
+  const dx=(x-r.left-r.width/2)/Math.max(11,r.width/2+3+extra),dy=(y-r.top-r.height/2)/Math.max(11,r.height/2+3+extra);
   const distance=dx*dx+dy*dy;
   if(distance<best){closest=p;best=distance}
  }
  return closest;
 }
 function pluckBarnacle(){
- const p=pinched,{x,y}=last;
+ const p=pinched,{x,y}=centerOf(p);
  stop();hit(p,x,y);
 }
 function scrape(e){
  if(window.zenPaused||adBusy)return;
  if(level===1){movePimpleSqueeze(e);return}
  if(drag!==e.pointerId)return;
- let x=e.clientX,y=e.clientY;
+ noteTouch(e);
+ const aim=aimEvent(e),{x,y}=aim;
+ if(pendingTap)return;
  if(pinched){
+  if(touchGesture){
+   const c=centerOf(pinched);
+   Object.assign($('finger').style,{left:c.x+'px',top:c.y+'px'});
+   // Keep the real target selected and pluck only when the finger leaves.
+   return;
+  }
   last??={x,y};
   Object.assign($('finger').style,{left:x+'px',top:y+'px'});
   if(Math.hypot(x-last.x,y-last.y)>=8)pluckBarnacle();
   return;
  }
- if(held){let r=stage.getBoundingClientRect();held.el.style.left=(x-offset.x-r.left)/r.width*100+'%';held.el.style.top=(y-offset.y-r.top)/r.height*100+'%';return}
- const a=last||{x,y},b={x,y};last=b;
+ if(held){
+  let r=stage.getBoundingClientRect();
+  held.el.style.left=(x-offset.x-r.left)/r.width*100+'%';
+  held.el.style.top=(y-offset.y-r.top)/r.height*100+'%';
+  if(touchGesture)showTouchAim({x:x-offset.x,y:y-offset.y},false);
+  return;
+ }
+ if(touchGesture)showTouchAim(aim);
+ const a=last||aim,b=aim;last=b;
  if(surface){wash(a,b);return}
  if(level===10){sliceSoap(a,b);return}
  strokeTargets(a,b);
@@ -263,36 +311,61 @@ function stop(){
  if(level===1)clearPimpleSqueeze();
  if(held){held.el.classList.remove('lifted');held.bin.classList.remove('glow');held.el.style.left=held.x+'%';held.el.style.top=held.y+'%';held=null}
  if(pinched){pinched.el.classList.remove('pinched');pinched=null}
+ if(pendingTap){pendingTap.p.el.classList.remove('touch-selected');pendingTap=null}
  $('finger').setAttribute('hidden','');
- $('brush').setAttribute('hidden','');drag=null;last=null;document.body.style.cursor=''
+ $('brush').setAttribute('hidden','');showTouchAim(null,false);
+ drag=null;last=null;touchGesture=false;document.body.style.cursor='';
 }
 window.onpointerdown=e=>{
- if(window.zenWelcome||window.zenPaused||adBusy||loading||menu.open||e.target.closest('header,footer,dialog,#loading')||(!left.length&&!surface)||drag!==null||e.button!==0)return;
+ if(window.zenWelcome||window.zenPaused||adBusy||loading||menu.open||e.target.closest('header,footer,dialog,#loading,#compare')||(!left.length&&!surface)||drag!==null||e.button!==0)return;
+ noteTouch(e);
  if(level===1){startPimpleSqueeze(e);return}
- if(level===2&&phase){strikeHoof(e);return}
+ const touch=e.pointerType==='touch';
+ if((level===2&&phase)||newTapLevels.includes(level)){
+  const p=touch?touchTarget(e):level===2?findTarget(e.clientX,e.clientY):left.find(p=>p.el.contains(e.target));
+  if(!p)return;
+  if(!touch){if(level===2)strikeHoof(e,p);else hit(p,e.clientX,e.clientY);return}
+  pendingTap={p,level};p.el.classList.add('touch-selected');
+  beginPlay();drag=e.pointerId;touchGesture=true;document.body.setPointerCapture(drag);return;
+ }
  if(left[0]?.barnacle){
-  pinched=findTarget(e.clientX,e.clientY);if(!pinched)return;
+  pinched=touchTarget(e);if(!pinched)return;
   pinched.el.classList.add('pinched');$('finger').removeAttribute('hidden');
  }else if([3,6,13,...newSortLevels].includes(level)){
- held=left.find(p=>p.el.contains(e.target));if(!held)return;
- let r=held.el.getBoundingClientRect();offset={x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2};
- held.el.classList.add('lifted');held.bin.classList.add('glow')
+  held=left.find(p=>p.el.contains(e.target))||(touch?touchTarget(e):null);if(!held)return;
+  let r=held.el.getBoundingClientRect();
+  offset=touch?{x:0,y:0}:{x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2};
+  held.el.classList.add('lifted');held.bin.classList.add('glow')
  }
- if(newTapLevels.includes(level)){const p=left.find(p=>p.el.contains(e.target));if(p){hit(p,e.clientX,e.clientY)}return}
- beginPlay();drag=e.pointerId;document.body.setPointerCapture(drag);if(pinched)document.body.style.cursor='none';scrape(e)
+ beginPlay();drag=e.pointerId;touchGesture=touch;
+ document.body.setPointerCapture(drag);if(pinched)document.body.style.cursor='none';scrape(e)
 };
 window.onpointermove=scrape;
 window.onpointerup=e=>{
  if(level===1){endPimpleSqueeze(e);return}
  if(e.pointerId!==drag)return;
+ noteTouch(e);
+ if(pendingTap){
+  const {p,level:n}=pendingTap,c=centerOf(p);
+  stop();
+  if(n===level&&left.includes(p)){if(n===2)strikeHoof(e,p);else hit(p,c.x,c.y)}
+  return;
+ }
  if(pinched){pluckBarnacle();return}
  if(held){
- let r=held.bin.getBoundingClientRect(),x=e.clientX,y=e.clientY;
- if(x>r.left-12&&x<r.right+12&&y>r.top-18&&y<r.bottom+18){let p=held;held=null;p.bin.classList.remove('glow');hit(p,x,y)}
+  const p=held,r=p.bin.getBoundingClientRect(),c=centerOf(p);
+  const inside=(x,y)=>x>r.left-12&&x<r.right+12&&y>r.top-18&&y<r.bottom+18;
+  if((touchGesture&&inside(c.x,c.y))||inside(e.clientX,e.clientY)){
+   held=null;p.bin.classList.remove('glow');
+   hit(p,r.left+r.width/2,r.top+r.height/2)
+  }
  }
  stop()
 };
-window.onpointercancel=window.onlostpointercapture=e=>{if(level===1)endPimpleSqueeze(e);else if(e.pointerId===drag)stop()};window.onblur=stop;
+window.onpointercancel=window.onlostpointercapture=e=>{
+ if(level===1){if(squeezePointers.has(e.pointerId))clearPimpleSqueeze()}
+ else if(e.pointerId===drag)stop()
+};window.onblur=stop;
 const ratio=[0,1.777,1.777,1.777],zoom=[0,2.08,2.05,1.48];
 const nails=[[33.5,41],[33.2,57],[36.6,73],[42.3,84],[56.4,84],[62,73],[65.4,57],[65,41]];
 function shoe(){
