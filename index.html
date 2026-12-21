@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="preload" href="sea.webp" as="image"><title>一点点治愈</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="preload" href="sea.webp" as="image"><title>一点点治愈</title><meta name="description" content="一点点治愈 · Little Moments of Zen — 30 relaxing cleaning and sorting mini-games."><meta name="game-version" content="2.1.0">
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#109ebc;height:100dvh;overflow:hidden;color:white;font: bold 16px system-ui,"PingFang SC",sans-serif;touch-action:none}
 header,aside,section,button,footer,h1{display:flex;align-items:center;justify-content:center}
@@ -20,10 +20,10 @@ i{position:fixed;pointer-events:none;border-radius:100%;background:radial-gradie
 @media(max-height:540px){header{top:10px}section{padding:7px 12px}footer{bottom:10px;padding-block:8px;font-size:14px}footer svg{width:54px}button{width:38px;height:38px}main{width:141vh}}
 @media(prefers-reduced-motion:reduce){main,#fin,#eye{animation:none}}
 </style>
-<link rel="stylesheet" href="levels.css"><div id="back"></div><button id="loading" role="status" disabled>正在加载…</button><div id="stage"></div><dialog id="menu"><div class="head">选择关卡<button id="close" aria-label="关闭">×</button></div><div id="cards"></div></dialog><div id="water"></div>
+<link rel="stylesheet" href="levels.css?v=9"><link rel="stylesheet" href="welcome.css?v=9"><body class="welcome-open"><div id="back"></div><button id="loading" role="status" disabled hidden>正在加载…</button><div id="stage" hidden></div><dialog id="menu"><div class="head">选择关卡<button id="close" aria-label="关闭">×</button></div><div id="cards"></div></dialog><div id="water"></div>
 <header><h1><svg viewBox="0 0 56 48" fill="white"><path d="M24 37C23 20 6 30 2 6Q19 5 28 18Q36 3 54 3C51 26 34 19 32 37Q28 33 24 37M1 39Q8 33 15 37T29 37T43 37T55 36Q50 47 40 43T26 43T12 43T1 39"/></svg>一点点治愈</h1>
 <section><span id="level"></span><div id="rail"><div id="bar"></div></div><b aria-live="polite"><span id="num">0</span> <small id="total">/ 24</small></b></section>
-<aside><button id="language" aria-label="English / 中文">EN</button><button id="choose" aria-label="选择关卡"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button><button id="sound" aria-label="关闭声音"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="white"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button><button id="reset" aria-label="重新开始"><svg viewBox="0 0 24 24"><path d="M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10"/></svg></button></aside></header>
+<aside><button id="home" aria-label="返回首页"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></button><button id="language" aria-label="English / 中文">EN</button><button id="choose" aria-label="选择关卡"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button><button id="sound" aria-label="关闭声音"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="white"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button><button id="reset" aria-label="重新开始"><svg viewBox="0 0 24 24"><path d="M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10"/></svg></button></aside></header>
 <main id="game" hidden>
 <svg viewBox="0 0 1000 480" id="scene" aria-label="滑动清理鲸鱼身上的藤壶">
 <defs>
@@ -60,4 +60,19 @@ i{position:fixed;pointer-events:none;border-radius:100%;background:radial-gradie
 <g id="targets"></g></svg></main>
 <footer id="hint" hidden><svg viewBox="0 0 80 80"><g id="blade" transform="rotate(-44 40 40)" stroke="#74452e" stroke-width="2.5" stroke-linejoin="round"><path d="M14 7H66L60 26L46 36H34L20 26Z" fill="#a1bdd1" stroke="#294d70"/><path d="M16 9H64L62 16H18Z" stroke="none" fill="#f4ffff"/><path d="M31 35Q40 30 49 35L51 66C51 79 29 79 29 66Z" fill="#ffa846"/><path d="M35 44L34 64" stroke="#ffe091" stroke-width="4" stroke-linecap="round"/><rect x="29" y="32" width="22" height="9" rx="3" fill="#ffdf80"/><circle cx="40" cy="67" r="3" fill="#80462b"/></g></svg><span id="msg">滑动刮板，清除藤壶</span><button id="again">再玩一次</button></footer>
 <svg id="tool" viewBox="0 0 80 80"><use href="#blade"/></svg>
-<button id="compare" hidden>按住看之前</button><div id="brush" hidden></div><script src="release.js"></script><script src="game.js"></script><script src="extra.js"></script></html>
+<button id="compare" hidden>按住看之前</button><div id="brush" hidden></div><div id="welcome" role="region" aria-label="一点点治愈">
+  <div class="welcome-lights" aria-hidden="true"></div>
+  <div class="welcome-controls">
+    <button id="welcome-language" aria-label="Language / Язык / 语言">EN</button>
+    <button id="welcome-sound" aria-label="关闭声音"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="white"/><path id="welcome-waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button>
+  </div>
+  <div class="welcome-hero" aria-hidden="true"></div>
+  <div class="welcome-copy">
+    <h2>一点点治愈</h2>
+    <p class="welcome-subtitle">给自己一点轻松时光</p>
+    <button id="welcome-start" class="welcome-primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 20 12 8 20Z" fill="currentColor" stroke="none"/></svg><span id="welcome-start-text">开始游戏</span></button>
+    <div id="welcome-progress" hidden></div>
+    <button id="welcome-choose" class="welcome-secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>选择关卡</span></button>
+    <button id="welcome-restart" class="welcome-tertiary" hidden>从第一关开始</button>
+  </div>
+</div><script src="site-start.js?v=9"></script><script src="release.js?v=9"></script><script src="game.js?v=9"></script><script src="expansion.js?v=9"></script><script src="extra.js?v=9"></script><script src="welcome.js?v=9"></script></body></html>

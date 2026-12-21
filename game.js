@@ -7,20 +7,20 @@ function bubble(x,y,size,ambient=false){
  let a=el.animate([{opacity:0,transform:'scale(.3)'},{offset:.15,opacity:.9},{transform:'translate('+dx+'px,'+dy+'px)',opacity:0}],{duration:ambient?11000+rand()*9000:650+rand()*600,iterations:ambient?Infinity:1,delay:ambient?-rand()*19000:0});a.onfinish=()=>el.remove()
 }
 for(let i=0;i<42;i++)bubble(rand()*innerWidth,innerHeight+10,4+rand()**2*27,true);
-let active=true,ctx,left,drag=null,last;
+let active=window.zenSaved.sound!==false,ctx,left,drag=null,last;
 let masterGain, pendingSounds=[];
 
 // Mobile browsers grant audio playback permission during a trusted gesture.
 // In particular, touch activation may arrive on pointerup/touchend, not pointerdown.
 function unlockAudio(){
- if(!active||document.hidden)return;
+ if(!canPlayAudio())return;
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
  if(!AudioContextClass)return;
  try{
    if(!ctx||ctx.state==='closed'){
      ctx=new AudioContextClass();
      masterGain=ctx.createGain();
-     masterGain.gain.value=1;
+     masterGain.gain.value=canPlayAudio()?1:0;
      masterGain.connect(ctx.destination);
      ctx.addEventListener('statechange',flushSounds);
    }
@@ -29,12 +29,12 @@ function unlockAudio(){
  }catch{}
 }
 function flushSounds(){
- if(!active||!ctx||ctx.state!=='running'||document.hidden)return;
+ if(!canPlayAudio()||!ctx||ctx.state!=='running')return;
  const sounds=pendingSounds.splice(0);
  for(const sound of sounds)if(performance.now()-sound.time<2000)sound.play();
 }
 function playSound(play){
- if(!active||document.hidden)return;
+ if(!canPlayAudio())return;
  if(!ctx||ctx.state!=='running'){
    pendingSounds.push({play,time:performance.now()});
    // Keep a bounded queue if the browser has not granted audio access yet.
@@ -47,9 +47,17 @@ function playSound(play){
 for(const event of ['pointerdown','pointerup','touchend','click','keydown']){
  document.addEventListener(event,unlockAudio,{capture:true,passive:true});
 }
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden)pendingSounds=[];
-});
+function canPlayAudio(){return active&&window.zenAudioEnabled&&!window.zenPaused&&!adBusy&&!document.hidden}
+function syncPlatformAudio(){
+ if(!canPlayAudio()){pendingSounds=[];if(masterGain)masterGain.gain.value=0;}
+ else if(masterGain)masterGain.gain.value=1;
+}
+document.addEventListener('visibilitychange',syncPlatformAudio);
+window.zenApplyPlatformState=()=>{
+ document.body.inert=adBusy;
+ if(window.zenPaused){stop();endReview();pausePlay()}
+ syncPlatformAudio();
+};
 function pop(f){
  playSound(()=>{
    const o=ctx.createOscillator(),v=ctx.createGain(),t=ctx.currentTime;
@@ -61,11 +69,13 @@ function pop(f){
 $('sound').onclick=()=>{
  active=!active;
  pendingSounds=[];
- if(masterGain)masterGain.gain.value=active?1:0;
+ syncPlatformAudio();zenSave(['sound'],[JSON.stringify(active)]);
  $('waves').setAttribute('d',active?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M22 9L16 15');
  $('sound').ariaLabel=active?'关闭声音':'开启声音';
  if(active){unlockAudio();pop(660)}
+ window.zenWelcomeRefresh?.();
 };
+if(!active){$('waves').setAttribute('d','M16 9L22 15M22 9L16 15');$('sound').ariaLabel='开启声音'}
 const levels=[
  ['鲸鱼去藤壶','滑动刮板，清除藤壶','鲸鱼干干净净啦！','sea'],
  ['女孩去黑头','轻轻滑动，吸出黑头','肌肤清爽啦！','face'],
@@ -84,17 +94,18 @@ const levels=[
  ['海龟清理','刮掉龟壳上的藤壶','海龟可以出发啦！','turtle']
 ];
 let level=0,score,total,phase,held,offset,finished=new Set();
-try{finished=new Set(JSON.parse(localStorage.relaxDone||'[]'))}catch{}
+finished=new Set(window.zenSaved.done);
 const stage=$('stage'),menu=$('menu');
 $('choose').onclick=()=>{
  pausePlay(); stop(); endReview(); $('cards').replaceChildren();
  levels.forEach(([name,,,img],i)=>{
  let b=document.createElement('button');b.className=i===level?'current':'';
- b.innerHTML='<img src="'+(i?img:'whale')+'.webp">'+(finished.has(i)?'✓ ':'')+(i+1)+' · '+name;
+ b.innerHTML='<img alt="" width="320" height="180" decoding="async" src="thumbs/'+(i?img:'whale')+'.webp">'+(finished.has(i)?'✓ ':'')+(i+1)+' · '+name;
  b.onclick=()=>{menu.close();start(i)};$('cards').append(b)
  });menu.showModal();$('cards').querySelector('.current').scrollIntoView({block:'nearest'})
 };
 $('close').onclick=()=>menu.close();
+menu.addEventListener('close',()=>beginPlay());
 $('reset').onclick=()=>start(level);
 $('again').onclick=nextLevel;
 function place(cls,x,y,html=''){
@@ -127,7 +138,9 @@ function prepareScene(index, priority) {
 }
 
 async function start(n) {
+  if(window.zenWelcome){document.body.classList.add('entry-loading');window.zenEnterGame?.();}
   const version = ++loadVersion;
+  pausePlay();
   stop();
   endReview();
   loading = true;
@@ -154,8 +167,12 @@ async function start(n) {
   if (version !== loadVersion) return;
   pausePlay();attempted=false;
   renderScene(n, image);
+  window.zenRememberLevel?.(n);
+  document.body.classList.remove('entry-loading');
   indicator.hidden = true;
   loading = false;
+  window.zenReady();
+  beginPlay();
   const next = (n + 1) % levels.length;
   upcoming = {index: next, image: prepareScene(next, 'low')};
 }
@@ -203,18 +220,19 @@ function hit(p,x,y){
 function complete(){
  pausePlay();recordLevel('completions');completions++;
  stop();
- finished.add(level);try{localStorage.relaxDone=JSON.stringify([...finished])}catch{}
- $('hint').className='done';$('msg').textContent=level===14&&finished.size===15?'十五关全部完成！':levels[level][2];$('again').textContent=level===14?'从头再玩':'下一关';
+ finished.add(level);zenSave(['done'],[JSON.stringify([...finished])]);
+ $('hint').className='done';$('msg').textContent=level===levels.length-1&&finished.size===levels.length?'三十关全部完成！':levels[level][2];$('again').textContent=level===levels.length-1?'从头再玩':'下一关';
  $('compare').hidden=false;autoReview()
  for(let i=0;i<36;i++)bubble(rand()*innerWidth,innerHeight*(.3+.6*rand()),9+rand()*32);
  [659,784,1047].forEach((n,i)=>setTimeout(()=>pop(n),130*i+100))
 }
 function scrape(e){
- if(drag!==e.pointerId)return;
+ if(window.zenPaused||adBusy||drag!==e.pointerId)return;
  let x=e.clientX,y=e.clientY;
  if(held){let r=stage.getBoundingClientRect();held.el.style.left=(x-offset.x-r.left)/r.width*100+'%';held.el.style.top=(y-offset.y-r.top)/r.height*100+'%';return}
  let a=last||{x,y},dx=x-a.x,dy=y-a.y;last={x,y};
  if(surface){wash(a,{x,y});return}
+ if(newTapLevels.includes(level))return;
  if(level===10){sliceSoap(a,{x,y});return}
  if(!level||level===14)Object.assign($('tool').style,{display:'block',left:x+'px',top:y+'px'});
  for(let p of [...left]){
@@ -228,12 +246,13 @@ function stop(){
  $('brush').hidden=true;drag=null;last=null;$('tool').style.display='none';document.body.style.cursor=''
 }
 window.onpointerdown=e=>{
- if(loading||menu.open||e.target.closest('header,footer,dialog,#loading')||(!left.length&&!surface)||drag!==null||e.button!==0)return;
- if([3,6,13].includes(level)){
+ if(window.zenWelcome||window.zenPaused||adBusy||loading||menu.open||e.target.closest('header,footer,dialog,#loading')||(!left.length&&!surface)||drag!==null||e.button!==0)return;
+ if([3,6,13,...newSortLevels].includes(level)){
  held=left.find(p=>p.el.contains(e.target));if(!held)return;
  let r=held.el.getBoundingClientRect();offset={x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2};
  held.el.classList.add('lifted');held.bin.classList.add('glow')
  }
+ if(newTapLevels.includes(level)){const p=left.find(p=>p.el.contains(e.target));if(p){hit(p,e.clientX,e.clientY)}return}
  beginPlay();drag=e.pointerId;document.body.setPointerCapture(drag);if(!level||level===14)document.body.style.cursor='none';scrape(e)
 };
 window.onpointermove=scrape;

@@ -81,7 +81,7 @@ function particle(x,y,kind){
  el.animate(frames,{duration:kind==='wool'?950:490}).onfinish=()=>el.remove()
 }
 function feedback(x,y){
- const kind=[3,6,13].includes(level)?'click':level===2&&phase?'polish':level===1?'foam':level===12?'water':'cut';
+ const kind=[3,6,13,...newSortLevels,...newTapLevels].includes(level)?'click':level===2&&phase?'polish':level===1?'foam':level===12?'water':'cut';
  texture(kind);
  for(let i=0;i<4;i++)particle(x,y,kind)
 }
@@ -95,6 +95,7 @@ const washes={
  12:[['water','刷洗池底的青苔']],
  14:[['water','刷掉龟壳上的青苔']]
 };
+Object.assign(washes,newWash);
 const outlines={
  4:'M64 145 Q61 98 130 95 L173 51 Q195 38 275 49 L328 101 Q352 109 348 148 L333 152 Q302 96 253 153 L157 154 Q120 96 83 150 Z',
  5:'M124 73 Q151 85 195 73 Q286 49 292 114 Q296 173 190 162 Q114 167 124 73',
@@ -104,6 +105,7 @@ const outlines={
  12:'M68 48H333V177H68Z',
  14:'M119 103C119 4 304 4 304 103S119 202 119 103'
 };
+Object.assign(outlines,newMasks);
 function maskPath(){
  if(level!==7)return new Path2D(outlines[level]);
  const path=new Path2D();
@@ -221,6 +223,7 @@ function packItems(){
  })
 }
 function setupExtra(n){
+ if(n>=15)return setupNew(n);
  if(n===6||n===13)return packItems();
  if(n===10){
    left=Array.from({length:8},(_,i)=>({el:place('soap',26.2+6.8*i,46),depth:0}));
@@ -260,4 +263,4 @@ function sliceSoap(a,b){
    return
  }
 }
-sdkReady.then(()=>start(0))
+// The welcome page starts play on a trusted user gesture.

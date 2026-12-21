@@ -1,6 +1,6 @@
 # Little Moments of Zen · 一点点治愈
 
-A bilingual, relaxing HTML5 mini-game collection with 15 levels, including whale barnacle removal, face cleansing, horseshoe care and room organization.
+A relaxing, multilingual HTML5 mini-game collection with 30 levels, a gently animated whale welcome screen, and soothing ambient audio. Includes animal care, cleaning, organizing, gardening, repairs, and cake decorating.
 
 ## Run locally
 
@@ -10,20 +10,19 @@ No build step or dependency installation is required. From the repository root:
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000 in your browser. Mouse and touch controls are supported. Audio begins after the first interaction, as required by browser autoplay policies.
+Open http://localhost:8000 in your browser. Mouse and touch controls are supported. Audio begins after the Start or Continue gesture, respecting browser autoplay restrictions. Choose Chinese, English, or Russian in the language menu.
 
-## Project structure
+## Source and release
 
-- `index.html` — game shell and primary UI
-- `game.js` — core gameplay and audio
-- `extra.js` — additional levels and interactions
-- `levels.css` — level-specific styles
-- `release.js` — localization and optional publisher SDK hooks
-- `*.webp` — original game scene assets
+- `index.html`, `game.js`, `extra.js`, `expansion.js`, `levels.css`: game and 30 levels.
+- `welcome.js`, `welcome.css`: animated welcome page, music, and navigation.
+- `site-start.js`, `release.js`: standalone storage, localization, and game lifecycle.
+- `*.webp`, `thumbs/`: original scenes and level thumbnails.
+- `platforms/playgama/`: platform-specific overrides and reproducible ZIP packaging. Run `python3 platforms/playgama/build.py` from the repository root to produce the Playgama build ZIP.
 
-## Release notes
+## Version 2.1.0
 
-This source reflects the published game version with the first-interaction audio fix. The web version selects the language according to the browser and allows manual switching. For the CrazyGames Basic Launch submission, default to English and package the game files with index.html at the ZIP root. Platform review and complete independent desktop/mobile QA are still pending.
+30 levels, new welcome screen, continue and resume, three languages, and compatible existing completion records. The Playgama edition uses Bridge SDK storage, game-ready and analytics messages, pause/audio lifecycle integration, and interstitials at natural level transitions.
 
 Play the current web version: https://whale-spa-blue.alightpond262144.chatgpt.site
 

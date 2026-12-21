@@ -1,0 +1,52 @@
+body.welcome-open header,body.welcome-open #stage,body.welcome-open #game,body.welcome-open #hint,body.welcome-open #compare,body.welcome-open #loading,body.welcome-open #back{display:none!important}
+#welcome{position:fixed;inset:0;z-index:1;isolation:isolate;overflow:hidden;background:#0798c7 url('sea.webp') center/cover no-repeat}
+#welcome:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#03416db8 0%,#075b8990 32%,#0fb5d214 66%),linear-gradient(0deg,#073c7770,transparent 35%);}
+.welcome-lights{position:absolute;inset:-15%;z-index:-1;pointer-events:none;background:conic-gradient(from 130deg at 64% 0%,transparent 0deg,#c7ffff40 13deg,transparent 26deg,transparent 44deg,#d8ffff21 56deg,transparent 69deg);animation:zen-light 10s ease-in-out infinite alternate;mix-blend-mode:screen}
+@keyframes zen-light{to{transform:rotate(5deg);opacity:.65}}
+.welcome-controls{position:absolute;z-index:2;top:max(24px,env(safe-area-inset-top));right:max(4vw,env(safe-area-inset-right));display:flex;gap:11px}
+.welcome-controls button{height:48px;width:48px;font-size:15px;background:#084a729c;border:1.5px solid #c2f9ff99}
+.welcome-hero{position:absolute;pointer-events:none;width:min(63vw,110vh);right:1%;top:51%;transform:translateY(-50%);filter:drop-shadow(0 18px 18px #07365f58);animation:welcome-float 5s ease-in-out infinite}
+.welcome-hero svg{width:100%;height:auto;overflow:visible}
+#home-fin{transform-origin:435px 305px;animation:wave 5s ease-in-out infinite}
+#home-eye{transform-origin:211px 251px;animation:blink 6s infinite}
+@keyframes welcome-float{50%{transform:translateY(-53%) rotate(-1.1deg)}}
+.welcome-copy{position:absolute;z-index:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;top:50%;left:7%;width:40%;transform:translateY(-50%);gap:13px}
+.welcome-copy h2{font-size:clamp(36px,5.7vw,98px);line-height:1.04;letter-spacing:-.035em;margin:0;max-width:100%;color:#f5ffff;text-shadow:0 4px 0 #167ca6,0 10px 24px #00345867;font-weight:900;text-wrap:balance}
+html[lang="zh-CN"] .welcome-copy h2{letter-spacing:.025em;font-size:clamp(42px,5.6vw,100px)}
+html[lang="ru"] .welcome-copy h2{font-size:clamp(32px,4.6vw,76px)}
+.welcome-subtitle{font-size:clamp(15px,1.65vw,25px);margin:0 0 17px;font-weight:500;color:#e0fdff;text-shadow:0 1px 8px #063657}
+.welcome-copy button{width:min(100%,300px);height:56px;gap:10px;font-size:18px;letter-spacing:.02em;flex-shrink:0}
+.welcome-primary{border:2px solid #fff7b9;background:linear-gradient(180deg,#fff1a0,#ffc96b);color:#154b62;box-shadow:0 6px 0 #b16c307d,0 10px 30px #00325255,inset 0 2px #fff7; font-weight:850}
+.welcome-primary:hover{background:linear-gradient(#fff7b7,#ffda86)}
+.welcome-secondary{background:linear-gradient(180deg,#136a8cbb,#05466cce);box-shadow:inset 0 1px 3px #e3ffff36,0 7px 20px #083b673e;border:1.5px solid #b9f1ff99}
+#welcome-progress{width:min(100%,300px);font-size:14px;color:#e5fbff;font-weight:650;text-align:center;margin:-3px 0 0}
+.welcome-copy .welcome-tertiary{height:35px;font-size:14px;font-weight:600;background:none;border:0;box-shadow:none;backdrop-filter:none;text-decoration:underline;text-underline-offset:4px;color:#ddfaff;opacity:.95}
+.welcome-copy button:focus-visible,.welcome-controls button:focus-visible,#home:focus-visible{outline:3px solid #fff8a8;outline-offset:4px}
+body.welcome-open #water{position:absolute;inset:0;z-index:2;pointer-events:none}
+body.welcome-open #water .ambient{display:block}
+@media(max-aspect-ratio:4/5){
+ #welcome:before{background:linear-gradient(0deg,#063c72e3,#075a8d66 58%,transparent 83%);}
+ .welcome-hero{width:94%;right:3%;top:29%}
+ .welcome-copy{left:6%;width:88%;top:auto;bottom:max(6dvh,28px);transform:none;align-items:center;text-align:center;gap:12px}
+ .welcome-copy h2,html[lang="zh-CN"] .welcome-copy h2{font-size:clamp(36px,10vw,62px)}
+ html[lang="ru"] .welcome-copy h2{font-size:clamp(30px,8vw,46px)}
+ .welcome-subtitle{margin-bottom:8px}
+ .welcome-copy button{height:52px;width:min(86%,330px)}
+ .welcome-controls{top:max(15px,env(safe-area-inset-top));right:5%}
+}
+@media(min-aspect-ratio:4/5) and (max-height:520px){
+ .welcome-copy{left:5%;width:46%;gap:8px}
+ .welcome-copy h2,html[lang="zh-CN"] .welcome-copy h2{font-size:clamp(29px,6.5vh,52px)}
+ html[lang="ru"] .welcome-copy h2{font-size:clamp(26px,6vh,42px)}
+ .welcome-subtitle{font-size:15px;margin:0 0 5px}
+ .welcome-copy button{height:41px;font-size:15px;max-width:245px}
+ .welcome-copy .welcome-tertiary{height:29px;font-size:13px}
+ .welcome-controls{top:12px;right:3%}
+ .welcome-controls button{width:37px;height:37px;font-size:13px}
+ #welcome-progress{font-size:12px;max-width:245px}
+}
+@media(max-aspect-ratio:4/5) and (max-height:620px){.welcome-hero{top:24%;width:83%;right:8%}.welcome-copy{bottom:4vh;gap:7px}.welcome-copy h2{font-size:33px}.welcome-copy button{height:44px}.welcome-subtitle{margin-bottom:3px}}
+@media(max-width:480px){body:not(.welcome-open) header h1{visibility:hidden}body:not(.welcome-open) header{justify-content:flex-end}body:not(.welcome-open) header aside{gap:6px}body:not(.welcome-open) header aside button{width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){.welcome-hero,.welcome-lights,#home-eye,#home-fin{animation:none}}
+body.entry-loading{background:#087eac url('sea.webp') center/cover no-repeat}
+body.entry-loading header,body.entry-loading #back,body.entry-loading #stage,body.entry-loading #game,body.entry-loading #hint,body.entry-loading #compare{visibility:hidden}

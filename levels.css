@@ -92,3 +92,44 @@ html[lang=en] #msg{line-height:1.25}
 html[lang=en] .dock{font-size:clamp(9px,2cqh,17px)}
 @media(max-width:650px){header{left:3%;width:94%}aside{gap:3px}aside button{width:42px;height:42px}h1 svg{width:1.1em;margin-right:4px}html[lang=en] h1{max-width:42%;font-size:17px;line-height:1.02}.done #again{min-width:85px}.item,.cargo,.soap{touch-action:none}section{max-width:94vw}html[lang=en] #level{font-size:13px}}
 @media(max-height:520px) and (orientation:landscape){html[lang=en] h1{visibility:hidden}section{left:0;transform:none}}
+html,body{overscroll-behavior:none}
+@media(max-width:600px){html[lang="ru"] h1{font-size:clamp(14px,3.5vw,23px)}html[lang="ru"] footer{white-space:normal;width:max-content;max-width:94vw;text-align:center;line-height:1.2}html[lang="ru"] section{font-size:12px;gap:7px}}
+/* Responsive localization: reserve independent zones for title, progress, and controls. */
+header h1{min-width:0;line-height:1.08}
+html[lang=ru] h1{font-size:clamp(17px,1.55vw,25px);max-width:30%;text-wrap:balance}
+html[lang=ru] h1 svg{flex:none}
+html[lang=ru] footer{white-space:normal;text-align:center;width:max-content;max-width:94vw}
+@media (min-width:851px) and (min-height:501px){
+  header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px}
+  header h1{justify-content:flex-start;max-width:100%!important;font-size:clamp(17px,1.85vw,29px)}
+  html[lang=ru] header h1{font-size:clamp(16px,1.45vw,23px)}
+  header section{position:static;transform:none;justify-self:center}
+  header aside{justify-self:end}
+}
+@media (max-width:850px) and (min-height:501px){
+  html[lang=ru] header h1{max-width:42%;font-size:clamp(14px,3.5vw,21px)}
+}
+@media (max-height:500px){
+  header h1{display:none!important}
+  header section{top:0;left:0;transform:none;max-width:calc(100% - 190px);gap:7px;padding:6px 9px}
+  header aside{margin-left:auto}
+  #level{white-space:normal;line-height:1.15}
+  #rail{flex-shrink:1;min-width:22px;width:9vw}
+  header section b{white-space:nowrap;flex-shrink:0}
+}
+/* Expansion: the original soft-edged glass HUD and illustrated scenes are retained. */
+#stage>.zen-cargo{font-size:clamp(20px,7cqh,60px);width:10%;background:linear-gradient(145deg,#fffef4,#ffe1af)}
+#stage>.zen-dock{font-size:clamp(17px,5.5cqh,48px);width:11%;background:#fff9;border:2px dashed #fef7df;box-shadow:inset 0 0 0 1px #23647b88;text-shadow:0 1px 3px #fff}
+.zen-dock span{opacity:.38;filter:saturate(.65)}
+.zen-cargo.packed{background:transparent!important;box-shadow:none!important;border:0}
+.zen-target{cursor:pointer;width:7%;aspect-ratio:1;filter:drop-shadow(0 3px 2px #30394055)}
+.burr{background:radial-gradient(circle at 35% 28%,#f1d3a7,#a17145 50%,#674833);border-radius:38% 52% 42% 45%;border:2px solid #77502f}
+.burr::after{content:'';position:absolute;inset:15%;border:2px dashed #ffe5b1;border-radius:50%}
+.alga{background:radial-gradient(ellipse at 40% 35%,#a8d776,#518a41 60%,#276852);border-radius:56% 43% 66% 30%;border:2px solid #458756}
+.loose-key{display:grid;place-items:center;border-radius:20%;background:linear-gradient(#fff8dc,#f3ce83);border:2px solid #9b7446;box-shadow:0 4px #b5874a,0 0 8px #ffe560;font-size:clamp(14px,4cqh,30px);color:#705637;animation:pulse 1.3s infinite alternate}
+.crack{display:grid;place-items:center;background:#ffefc66b;border:2px dashed #fff1c9;border-radius:50%;color:#434570;font-size:clamp(17px,5cqh,38px);text-shadow:0 0 6px white}
+.crack:before{content:'';position:absolute;inset:22%;background:linear-gradient(125deg,transparent 43%,#776578 44% 49%,transparent 50%);transform:rotate(-25deg)}
+@media(max-height:500px){#stage>.zen-cargo{font-size:clamp(14px,6.5cqh,36px)}}
+.zen-cargo .cupcake-icon,.zen-dock .cupcake-icon{position:relative;width:86%;height:86%;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.cupcake-icon i{position:static;display:grid;place-items:center;width:88%;aspect-ratio:1.45;border-radius:55% 55% 25% 25%;background:linear-gradient(#fff7,var(--icing));font-size:.53em;border:2px solid #9c628344;box-shadow:inset 0 3px 2px #fff8;line-height:1}
+.cupcake-icon b{width:66%;height:28%;background:repeating-linear-gradient(90deg,#e7aa6d 0 13%,#ffcf8f 13% 26%);border-radius:0 0 30% 30%;border:1px solid #996c4e55}
