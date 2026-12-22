@@ -179,3 +179,41 @@ html[lang=ru] footer{white-space:normal;text-align:center;width:max-content;max-
 #touch-aim:after{content:'';position:absolute;width:5px;height:5px;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:50%;box-shadow:0 1px 3px #10486fa0}
 .touch-selected{outline:3px solid #d9fff4aa;outline-offset:4px}
 .pimple-burst{position:fixed;z-index:6;pointer-events:none;width:12px;height:18px;border-radius:70% 65% 50% 55%;background:linear-gradient(135deg,#fffde0,#f3d49c 70%,#bb955e);border:1px solid #e1a96f;box-shadow:0 1px 3px #854e3938,0 0 8px #fff7cc80}
+
+.zen-gesture,.zen-residue,.zen-material{position:fixed;z-index:6;pointer-events:none}
+.zen-gesture{z-index:7;color:#fff9db;animation:zen-guide-fade 3.6s both}
+.zen-gesture b{position:absolute;top:22px;translate:-50% 0;width:max-content;max-width:min(205px,82vw);padding:4px 9px;border-radius:12px;background:#12495deb;border:1px solid #e7fbffb3;color:#fffaf0;font-size:12px;line-height:1.2;text-align:center;box-shadow:0 2px 8px #18364866}
+.zen-gesture.above b{top:auto;bottom:22px}
+.zen-gesture::before,.zen-guide-contact{position:absolute;left:0;top:0;width:17px;height:17px;border:2px solid currentColor;border-radius:50%;translate:-50% -50%;box-shadow:0 0 0 1px #164459aa}
+.zen-gesture::before{content:'';opacity:.62}
+.zen-guide-contact{background:#b4fff1b3;color:#fffdf1;animation:zen-guide-travel 1.2s ease-in-out 3 both}
+.zen-guide-contact.second{display:none}
+.zen-guide-track{position:absolute;left:0;top:-1px;width:var(--run);border-top:2px dashed currentColor;transform:rotate(var(--angle));transform-origin:left;filter:drop-shadow(0 1px 1px #164459c0)}
+.zen-gesture[data-gesture="pinch"] .zen-guide-contact{--side:-1;animation-name:zen-guide-pinch}
+.zen-gesture[data-gesture="pinch"] .second{display:block;--side:1}
+.zen-gesture[data-gesture="hold"] .zen-guide-contact{animation-name:zen-guide-hold}
+.zen-gesture[data-gesture="knock"] .zen-guide-contact{animation-name:zen-guide-knock}
+.zen-gesture[data-gesture="sponge"] .zen-guide-contact{animation-name:zen-guide-scrub}
+.zen-gesture[data-gesture="drop"]::after{content:'';position:absolute;left:var(--gx);top:var(--gy);width:25px;height:25px;translate:-50% -50%;border:2px dashed #fff5c4;border-radius:38%;box-shadow:0 0 0 1px #164459aa}
+@keyframes zen-guide-fade{0%,100%{opacity:0}9%,91%{opacity:1}}
+@keyframes zen-guide-travel{0%,12%{transform:scale(.7);opacity:.6}24%{transform:none;opacity:1}75%,95%{transform:translate(var(--gx),var(--gy));opacity:1}100%{transform:translate(var(--gx),var(--gy));opacity:0}}
+@keyframes zen-guide-scrub{0%,100%{transform:none;opacity:.55}50%{transform:translate(var(--gx),var(--gy));opacity:1}}
+@keyframes zen-guide-pinch{0%,12%,100%{transform:translateX(calc(28px * var(--side)));opacity:.6}62%,86%{transform:translateX(calc(8px * var(--side)));opacity:1}}
+@keyframes zen-guide-hold{0%,100%{transform:scale(1.25);opacity:.65}35%,78%{transform:scale(.72);opacity:1}}
+@keyframes zen-guide-knock{0%,50%,100%{transform:translateY(-16px);opacity:.6}25%,75%{transform:scale(.72);opacity:1}}
+.zen-residue{width:34px;aspect-ratio:1;translate:-50% -50%;border:2px dashed #fff8bd;border-radius:50%;box-shadow:0 0 0 1px #165261bb,0 0 10px #fff2ad9c;animation:zen-residue-pulse 1.2s ease-in-out both}
+@keyframes zen-residue-pulse{0%,100%{scale:.83;opacity:0}23%,64%{scale:1;opacity:1}44%{scale:1.08;opacity:.7}}
+.zen-material{width:26px;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:2px solid #ffe9bf;animation:zen-material-bloom .54s ease-out both}
+.zen-material[data-material="shell"]{border-color:#fff6d8 #b8f8ee #fff6d8 transparent;box-shadow:0 0 7px #b9ebff99}
+.zen-material[data-material="soft"]{width:22px;border-color:#ffe8bd;background:#ffc9a34d}
+.zen-material[data-material="earth"]{width:20px;border-style:dotted;border-color:#ffcf8b;background:#ce8d4933}
+.zen-material[data-material="slot"]{width:32px;border-radius:36%;border-color:#fff6b4;background:#fff1be36}
+.zen-material[data-material="sponge"]{width:20px;border-style:dotted;border-color:#fff6d7;background:#e2f9e133}
+.zen-material[data-material="water"]{width:32px;border-color:#bff9ff;background:#75ebf629;rotate:-15deg;scale:1 .64}
+.zen-material[data-material="metal"],.zen-material[data-material="shine"]{border:0;border-radius:0;background:#fff8c7;clip-path:polygon(50% 0,59% 39%,100% 50%,59% 61%,50% 100%,41% 61%,0 50%,41% 39%)}
+.zen-material[data-material="shine"]{width:52px}
+@keyframes zen-material-bloom{from{transform:scale(.55);opacity:1}to{transform:scale(1.65);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .zen-gesture,.zen-gesture .zen-guide-contact,.zen-residue,.zen-material{animation:none}
+ .zen-gesture[data-gesture="pinch"] .zen-guide-contact{transform:translateX(calc(17px * var(--side)))}
+}

@@ -200,7 +200,7 @@ async function start(n) {
   indicator.hidden = true;
   loading = false;
   window.zenReady();
-  beginPlay();
+  beginPlay();showSceneGuide();
   const next = (n + 1) % levels.length;
   upcoming = {index: next, image: prepareScene(next, 'low')};
 }
@@ -232,15 +232,17 @@ function hit(p,x,y){
  left.splice(left.indexOf(p),1);score++;$('num').textContent=score;$('bar').style.width=100*score/total+'%';
  if(p.dock)[x,y]=seatSort(p);
  else if(p.stays||(level===2&&phase)||level===26||level===27)p.el.classList.add('fixed');
- else if(p.barnacle)p.el.firstElementChild.animate([{translate:'0 -3px',scale:'1.08'},{translate:'0 -26px',rotate:'-28deg',scale:'.6',opacity:0}],{duration:280,easing:'ease-out'}).onfinish=()=>p.el.remove();
+ else if(p.barnacle)animateBarnacle(p);
  else if(level===1){
   pimpleBurst(x,y);
   p.el.animate([{transform:'scale(.72,1.08)'},{transform:'scale(1.3,.62)',opacity:.72,offset:.28},{transform:'scale(.35)',opacity:0}],{duration:380,easing:'ease-out'}).onfinish=()=>p.el.remove();
  }
  else p.el.animate([{scale:'1.16'},{translate:(rand()*80-40)+'px 130px',rotate:'165deg',scale:'0.2',opacity:0}],{duration:340,easing:'ease-in'}).onfinish=()=>p.el.remove();
- pop([523,587,659,784,880][score%5]);
- feedback(x,y);
- for(let i=0;i<(p.dock?3:7);i++)bubble(x+rand()*26-15,y,5+rand()*15);
+ if(!polishHit(x,y)){
+  pop([523,587,659,784,880][score%5]);
+  feedback(x,y);
+  for(let i=0;i<(p.dock?3:7);i++)bubble(x+rand()*26-15,y,5+rand()*15);
+ }
  if(left.length)return;
  stop();
  if(level===2&&score<total){shoe();return}
@@ -252,8 +254,11 @@ function complete(){
  stop();
  finished.add(level);zenSave(['done'],[JSON.stringify([...finished])]);
  $('hint').className='done';$('msg').textContent=finished.size===levels.length?'全部关卡完成！':levels[level][2];$('again').textContent=level===levels.length-1?'从头再玩':'下一关';
- $('compare').hidden=false;autoReview()
- for(let i=0;i<36;i++)bubble(rand()*innerWidth,innerHeight*(.3+.6*rand()),9+rand()*32);
+ hideSceneCues();$('compare').hidden=false;
+ if(!polishLevels.has(level)){
+  autoReview();
+  for(let i=0;i<36;i++)bubble(rand()*innerWidth,innerHeight*(.3+.6*rand()),9+rand()*32);
+ }
  [659,784,1047].forEach((n,i)=>setTimeout(()=>pop(n),130*i+100))
 }
 function findTarget(x,y,extra=0){
@@ -319,12 +324,12 @@ window.onpointerdown=e=>{
  }
  if(left[0]?.barnacle){
   pinched=touchTarget(e);if(!pinched)return;
-  pinched.el.classList.add('pinched');$('finger').removeAttribute('hidden');
+  acceptSceneGuide();pinched.el.classList.add('pinched');$('finger').removeAttribute('hidden');
  }else if(left[0]?.dock){
   held=left.find(p=>p.el.contains(e.target))||(touch?touchTarget(e):null);if(!held)return;
   const c=centerOf(held);
   offset=touch?{x:0,y:0}:{x:e.clientX-c.x,y:e.clientY-c.y};
-  held.el.classList.add('lifted');held.bin.classList.add('glow')
+  acceptSceneGuide();held.el.classList.add('lifted');held.bin.classList.add('glow')
  }
  beginPlay();drag=e.pointerId;touchGesture=touch;
  document.body.setPointerCapture(drag);if(pinched)document.body.style.cursor='none';scrape(e)
@@ -350,14 +355,15 @@ window.onpointerup=e=>{
 window.onpointercancel=window.onlostpointercapture=e=>{
  if(level===1){if(squeezePointers.has(e.pointerId))clearPimpleSqueeze()}
  else if(e.pointerId===drag)stop()
-};window.onblur=stop;
+};window.onblur=()=>{stop();hideSceneCues()};
 const ratio=[0,1.777,1.777,1.777],zoom=[0,2.08,2.05,1.18];
 const nails=[[33.5,41],[33.2,57],[36.6,73],[42.3,84],[56.4,84],[62,73],[65.4,57],[65,41]];
 function shoe(){
  phase=1;$('msg').textContent='用小锤子敲钉子，每颗两下';
  let iron=place('iron',50,50,'<svg viewBox="0 0 500 281" preserveAspectRatio="none" width="100%" height="100%"><defs><linearGradient id="steel" x2=".35" y2="1"><stop stop-color="#94b2cd"/><stop offset=".4" stop-color="#f6fcff"/><stop offset=".55" stop-color="#98acc6"/><stop offset="1" stop-color="#daedff"/></linearGradient></defs>'+['#465372','url(#steel)','#8198af'].map((color,i)=>'<path d="M183 85 C140 153 176 247 246 247 S353 153 310 85" fill="none" stroke="'+color+'" stroke-width="'+[32,28,3][i]+'" stroke-linecap="round"/>').join('')+'</svg>');
  iron.style.cssText+=';width:100%;height:100%;pointer-events:none';
- left=nails.map(([x,y])=>({el:place('nail',x,y),strikes:0}))
+ left=nails.map(([x,y])=>({el:place('nail',x,y),strikes:0}));
+ showSceneGuide()
 }
 function setup(n){
  if(n===1){
