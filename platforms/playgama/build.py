@@ -7,7 +7,7 @@ import zipfile
 
 platform = Path(__file__).resolve().parent
 root = platform.parent.parent
-out = root / 'Little-Moments-of-Zen-Playgama-v3.zip'
+out = root / 'Little-Moments-of-Zen-Playgama-v4.zip'
 with tempfile.TemporaryDirectory() as tmp:
     stage = Path(tmp)
     for p in root.iterdir():

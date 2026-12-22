@@ -22,7 +22,7 @@ const glossary = new Map(`返回首页|Home
 用手抠掉鲸鱼身上的藤壶|Pluck the barnacles off the whale
 鲸鱼干干净净啦！|All clean, little whale!
 双手挤痘痘|Pimple Squeeze
-双指合拢，或按住痘痘|Pinch with two fingers, or press and hold a spot
+双指合拢，或按住痘痘再松开|Pinch or hold a spot, then release
 肌肤清爽啦！|Fresh and glowing!
 修马掌|Horseshoe Care
 拖动小铲子，铲掉泥块|Drag the small shovel to scoop off the mud
@@ -114,7 +114,7 @@ const russian=new Map(`返回首页|На главную
 用手抠掉鲸鱼身上的藤壶|Снимите ракушки с кита руками
 鲸鱼干干净净啦！|Кит снова чистый!
 双手挤痘痘|Выдавливаем прыщики
-双指合拢，或按住痘痘|Сведите два пальца или нажмите на прыщик и удерживайте
+双指合拢，或按住痘痘再松开|Сведите пальцы или нажмите на прыщик, затем отпустите
 肌肤清爽啦！|Кожа сияет!
 修马掌|Уход за копытами
 拖动小铲子，铲掉泥块|Счистите комки грязи маленькой лопаткой

@@ -24,6 +24,8 @@ Open http://localhost:8000 in your browser. Mouse and touch controls are support
 
 40 levels, with ten new cleaning, sorting, pruning, and decorating activities. Progress from earlier versions, the welcome screen, and all three languages are supported. The Playgama edition uses Bridge SDK storage, game-ready and analytics messages, pause/audio lifecycle integration, and interstitials at natural level transitions.
 
+Improved touchscreen visibility: offset tool aiming, release-triggered pimple and barnacle animations, lifted drag objects and vibration feedback where supported. Desktop mouse handling remains available.
+
 Play the current web version: https://whale-spa-blue.alightpond262144.chatgpt.site
 
 No open-source license has been granted.
