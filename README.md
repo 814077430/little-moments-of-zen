@@ -1,6 +1,6 @@
 # Little Moments of Zen · 一点点治愈
 
-A relaxing, multilingual HTML5 mini-game collection with 30 levels, a gently animated whale welcome screen, and soothing ambient audio. Includes animal care, cleaning, organizing, gardening, repairs, and cake decorating.
+A relaxing, multilingual HTML5 mini-game collection with 40 levels, a gently animated whale welcome screen, and soothing ambient audio. Includes animal care, cleaning, organizing, gardening, repairs, and cake decorating.
 
 ## Run locally
 
@@ -14,15 +14,15 @@ Open http://localhost:8000 in your browser. Mouse and touch controls are support
 
 ## Source and release
 
-- `index.html`, `game.js`, `extra.js`, `expansion.js`, `levels.css`: game and 30 levels.
+- `index.html`, `game.js`, `extra.js`, `expansion.js`, `levels.css`: game and 40 levels.
 - `welcome.js`, `welcome.css`: animated welcome page, music, and navigation.
 - `site-start.js`, `release.js`: standalone storage, localization, and game lifecycle.
-- `*.webp`, `thumbs/`: original scenes and level thumbnails.
+- `*.webp`, `*.jpg`, `thumbs/`: scenes and level thumbnails.
 - `platforms/playgama/`: platform-specific overrides and reproducible ZIP packaging. Run `python3 platforms/playgama/build.py` from the repository root to produce the Playgama build ZIP.
 
-## Version 2.1.0
+## Version 2.2.0
 
-30 levels, new welcome screen, continue and resume, three languages, and compatible existing completion records. The Playgama edition uses Bridge SDK storage, game-ready and analytics messages, pause/audio lifecycle integration, and interstitials at natural level transitions.
+40 levels, with ten new cleaning, sorting, pruning, and decorating activities. Progress from earlier versions, the welcome screen, and all three languages are supported. The Playgama edition uses Bridge SDK storage, game-ready and analytics messages, pause/audio lifecycle integration, and interstitials at natural level transitions.
 
 Play the current web version: https://whale-spa-blue.alightpond262144.chatgpt.site
 

@@ -14,10 +14,10 @@
     const data=input&&typeof input==='object'?input:{};
     const levels=parse(data.done);
     return {
-      done:Array.isArray(levels)?[...new Set(levels.filter(n=>Number.isInteger(n)&&n>=0&&n<30))]:[],
+      done:Array.isArray(levels)?[...new Set(levels.filter(n=>Number.isInteger(n)&&n>=0&&n<40))]:[],
       language:['zh','en','ru'].includes(data.language)?data.language:null,
       sound:parse(data.sound)!==false,
-      lastLevel:Number.isInteger(parse(data.lastLevel))&&parse(data.lastLevel)>=0&&parse(data.lastLevel)<30?parse(data.lastLevel):null
+      lastLevel:Number.isInteger(parse(data.lastLevel))&&parse(data.lastLevel)>=0&&parse(data.lastLevel)<40?parse(data.lastLevel):null
     };
   }
   function restore(values){

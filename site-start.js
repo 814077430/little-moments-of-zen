@@ -3,7 +3,7 @@
   function get(key){try{return localStorage.getItem(key)}catch{return null}}
   function set(key,value){try{localStorage.setItem(key,value)}catch{}}
   function parse(value,fallback){try{return JSON.parse(value)??fallback}catch{return fallback}}
-  function normalizeDone(value){return Array.isArray(value)?[...new Set(value.filter(n=>Number.isInteger(n)&&n>=0&&n<30))]:[]}
+  function normalizeDone(value){return Array.isArray(value)?[...new Set(value.filter(n=>Number.isInteger(n)&&n>=0&&n<40))]:[]}
   function lang(value){return ['zh','en','ru'].includes(value)?value:null}
   const preferred=(navigator.languages?.[0]||navigator.language||'en').toLowerCase().split('-')[0];
   window.zenPlatformLang=lang(preferred)||'en';

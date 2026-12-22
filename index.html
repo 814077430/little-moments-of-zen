@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="preload" href="sea.webp" as="image"><title>一点点治愈</title><meta name="description" content="一点点治愈 · Little Moments of Zen — 30 relaxing cleaning and sorting mini-games."><meta name="game-version" content="2.1.0">
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="preload" href="sea.webp" as="image"><title>一点点治愈</title><meta name="description" content="一点点治愈 · Little Moments of Zen — 40 relaxing cleaning and sorting mini-games."><meta name="game-version" content="2.2.0">
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#109ebc;height:100dvh;overflow:hidden;color:white;font: bold 16px system-ui,"PingFang SC",sans-serif;touch-action:none}
 header,aside,section,button,footer,h1{display:flex;align-items:center;justify-content:center}
@@ -23,7 +23,7 @@ i{position:fixed;pointer-events:none;border-radius:100%;background:radial-gradie
 @media(max-height:540px){header{top:10px}section{padding:7px 12px}footer{bottom:10px;padding-block:8px;font-size:14px}footer svg{width:54px}button{width:38px;height:38px}main{width:141vh}}
 @media(prefers-reduced-motion:reduce){main,#fin,#eye{animation:none}}
 </style>
-<link rel="stylesheet" href="levels.css?v=14"><link rel="stylesheet" href="welcome.css?v=10"><body class="welcome-open"><div id="back"></div><button id="loading" role="status" disabled hidden>正在加载…</button><div id="stage" hidden></div><dialog id="menu"><div class="head">选择关卡<button id="close" aria-label="关闭">×</button></div><div id="cards"></div></dialog><div id="water"></div>
+<link rel="stylesheet" href="levels.css?v=19"><link rel="stylesheet" href="welcome.css?v=10"><body class="welcome-open"><div id="back"></div><button id="loading" role="status" disabled hidden>正在加载…</button><div id="stage" hidden></div><dialog id="menu"><div class="head">选择关卡<button id="close" aria-label="关闭">×</button></div><div id="cards"></div></dialog><div id="water"></div>
 <header><h1><svg viewBox="0 0 56 48" fill="white"><path d="M24 37C23 20 6 30 2 6Q19 5 28 18Q36 3 54 3C51 26 34 19 32 37Q28 33 24 37M1 39Q8 33 15 37T29 37T43 37T55 36Q50 47 40 43T26 43T12 43T1 39"/></svg>一点点治愈</h1>
 <section><span id="level"></span><div id="rail"><div id="bar"></div></div><b aria-live="polite"><span id="num">0</span> <small id="total">/ 24</small></b></section>
 <aside><button id="home" aria-label="返回首页"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></button><button id="language" aria-label="English / 中文">EN</button><button id="choose" aria-label="选择关卡"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button><button id="sound" aria-label="关闭声音"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="white"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button><button id="reset" aria-label="重新开始"><svg viewBox="0 0 24 24"><path d="M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10"/></svg></button></aside></header>
@@ -64,6 +64,7 @@ i{position:fixed;pointer-events:none;border-radius:100%;background:radial-gradie
 <path d="M-13 -19L-7 -15M8 -22L6 -16M-2 -2V4M11 -8L18 -6" stroke="#d29679" stroke-width="2"/>
 </g>
 <linearGradient id="tool-steel" x1="12%" y1="4%" x2="84%" y2="100%"><stop stop-color="#f7ffff"/><stop offset=".25" stop-color="#bad8e9"/><stop offset=".47" stop-color="#6b94b4"/><stop offset=".55" stop-color="#e2f6fb"/><stop offset=".72" stop-color="#9ab9cf"/><stop offset="1" stop-color="#46657f"/></linearGradient>
+<linearGradient id="sort-coat" x1="15%" x2="78%" y2="100%"><stop stop-color="#fff8dc" stop-opacity=".66"/><stop offset=".44" stop-color="#fff8dc" stop-opacity=".02"/><stop offset=".74" stop-color="#42243e" stop-opacity=".09"/><stop offset="1" stop-color="#42243e" stop-opacity=".38"/></linearGradient>
 <linearGradient id="tool-forged" x2="88%" y2="100%"><stop stop-color="#9eb9ce"/><stop offset=".41" stop-color="#546d87"/><stop offset="1" stop-color="#303d52"/></linearGradient>
 <linearGradient id="tool-wood" x1="3%" y1="16%" x2="92%" y2="67%"><stop stop-color="#ffe5a2"/><stop offset=".24" stop-color="#e4a35b"/><stop offset=".54" stop-color="#b56b3e"/><stop offset=".73" stop-color="#e29d58"/><stop offset="1" stop-color="#834628"/></linearGradient>
 <linearGradient id="tool-mint" x2="36%" y2="100%"><stop stop-color="#bdfff1"/><stop offset=".34" stop-color="#69d8cd"/><stop offset=".72" stop-color="#268d9a"/><stop offset="1" stop-color="#235972"/></linearGradient>
@@ -73,6 +74,9 @@ i{position:fixed;pointer-events:none;border-radius:100%;background:radial-gradie
 <linearGradient id="tool-fiber" x2="9%" y2="100%"><stop stop-color="#9e6649"/><stop offset=".4" stop-color="#dfac66"/><stop offset=".83" stop-color="#ffe6ad"/><stop offset="1" stop-color="#efc887"/></linearGradient>
 <linearGradient id="tool-fabric" x1="8%" y1="16%" x2="88%" y2="100%"><stop stop-color="#ffe5ee"/><stop offset=".3" stop-color="#f9b9d2"/><stop offset=".49" stop-color="#dc88ac"/><stop offset=".63" stop-color="#ffc9dc"/><stop offset="1" stop-color="#a75a84"/></linearGradient>
 <linearGradient id="tool-water" x2="98%" y2="62%"><stop stop-color="#e5ffff" stop-opacity=".12"/><stop offset=".57" stop-color="#83e7f8" stop-opacity=".68"/><stop offset="1" stop-color="#e0fbff"/></linearGradient>
+<linearGradient id="tool-spray-enamel" x1="13%" y1="5%" x2="88%" y2="91%"><stop stop-color="#e8fff2"/><stop offset=".3" stop-color="#8be7ca"/><stop offset=".6" stop-color="#42b7a8"/><stop offset="1" stop-color="#217488"/></linearGradient>
+<linearGradient id="tool-spray-brass" x1="0%" y1="0%" x2="75%" y2="100%"><stop stop-color="#fff2c4"/><stop offset=".26" stop-color="#e9ba64"/><stop offset=".48" stop-color="#fff2ad"/><stop offset=".73" stop-color="#d99852"/><stop offset="1" stop-color="#9c623e"/></linearGradient>
+<linearGradient id="tool-spray-water" x2="100%" y2="16%"><stop stop-color="#b9f7ff" stop-opacity=".08"/><stop offset=".46" stop-color="#59c8f6" stop-opacity=".52"/><stop offset="1" stop-color="#ddfbff" stop-opacity=".96"/></linearGradient>
 <linearGradient id="tool-rubber" x2="14%" y2="100%"><stop stop-color="#8aa2ad"/><stop offset=".45" stop-color="#4f6577"/><stop offset="1" stop-color="#2d3c50"/></linearGradient>
 <linearGradient id="tool-glass" x2="75%" y2="100%"><stop stop-color="#d3fff5" stop-opacity=".22"/><stop offset="1" stop-color="#56b3c6" stop-opacity=".45"/></linearGradient>
 <radialGradient id="hand-skin" cx="43%" cy="35%" r="73%"><stop stop-color="#ffe9cd"/><stop offset=".55" stop-color="#ffc898"/><stop offset=".83" stop-color="#f4a47e"/><stop offset="1" stop-color="#c97668"/></radialGradient>
@@ -105,4 +109,4 @@ i{position:fixed;pointer-events:none;border-radius:100%;background:radial-gradie
     <div id="welcome-progress" hidden></div>
     <button id="welcome-restart" class="welcome-tertiary" hidden>从第一关开始</button>
   </div>
-</div><script src="site-start.js?v=9"></script><script src="release.js?v=15"></script><script src="game.js?v=15"></script><script src="expansion.js?v=13"></script><script src="extra.js?v=15"></script><script src="welcome.js?v=10"></script></body></html>
+</div><script src="site-start.js?v=17"></script><script src="release.js?v=15"></script><script src="game.js?v=17"></script><script src="expansion.js?v=18"></script><script src="extra.js?v=19"></script><script src="welcome.js?v=10"></script></body></html>

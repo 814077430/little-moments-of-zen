@@ -1,4 +1,4 @@
-// Additional fifteen levels. Same level renderer, input, sound and save pipeline.
+// 扩展关卡复用基础关卡的渲染、操作、音效与存档。
 const expansion = [
  ['雨靴清洗','刷掉雨靴上的泥巴，再冲洗泡沫','雨靴亮晶晶！','boots','Boot Wash','Brush off the mud, then rinse','Like new!','Моем сапоги','Счистите грязь, затем смойте пену','Сапоги блестят!'],
  ['柯基梳毛','顺着毛流向下梳，带走毛球和叶片','柯基舒服极啦！','corgi','Corgi Grooming','Comb downward with the fur to remove burrs and leaves','One happy corgi!','Расчёсываем корги','Расчёсывайте сверху вниз по шерсти, убирая колтуны и листья','Корги доволен!'],
@@ -14,7 +14,17 @@ const expansion = [
  ['打字机修复','逐个轻按松动的键帽','打字机修好啦！','typewriter','Typewriter Repair','Tap each loose keycap into place','Ready to type again!','Ремонт машинки','Нажмите на каждую клавишу','Машинка исправна!'],
  ['陶瓷修复','沿裂纹拖动修补胶，逐条填平','花瓶完好如初！','pottery','Pottery Repair','Trace each crack with repair glue','Beautifully restored!','Ремонт керамики','Проведите клеем вдоль каждой трещины','Ваза восстановлена!'],
  ['纸杯蛋糕装盒','将不同口味的蛋糕拖到对应位置','甜蜜礼盒完成！','cupcakes','Cupcake Box','Pack each cupcake in its matching slot','A sweet gift!','Коробка кексов','Разложите кексы по ячейкам','Сладкий подарок готов!'],
- ['蛋糕装饰','将水果和糖果摆到蛋糕对应位置','漂亮的庆祝蛋糕！','cake','Cake Decorating','Arrange fruit and sweets on the cake','A beautiful celebration cake!','Украшаем торт','Разложите фрукты и сладости','Праздничный торт готов!']
+ ['蛋糕装饰','将水果和糖果摆到蛋糕对应位置','漂亮的庆祝蛋糕！','cake','Cake Decorating','Arrange fruit and sweets on the cake','A beautiful celebration cake!','Украшаем торт','Разложите фрукты и сладости','Праздничный торт готов!'],
+ ['茶杯清洗','用海绵擦掉茶渍，再冲干净','茶杯洁净如新！','teacup.jpg','Tea Cup Wash','Sponge away the tea stains, then rinse','A spotless tea cup!','Моем чашку','Сотрите пятна губкой и ополосните чашку','Чашка сияет чистотой!'],
+ ['毛线收纳','把毛线团按颜色放进藤篮','毛线团都归位啦！','yarn.jpg','Yarn Basket','Match each ball of yarn to its place in the basket','All the yarn is tucked away!','Корзинка с пряжей','Разложите клубки по местам по цвету','Клубки на своих местах!'],
+ ['盆景修剪','轻点枯叶，用小剪刀逐片剪下','小盆景清爽啦！','bonsai.jpg','Bonsai Pruning','Tap each dry leaf to snip it off','A happy little bonsai!','Обрезаем бонсай','Нажимайте на сухие листья, чтобы срезать их','Бонсай снова в порядке!'],
+ ['铜灯抛光','用软布慢慢擦亮铜灯罩','铜灯重新亮起来啦！','brass-lamp.jpg','Brass Lamp Polish','Buff the brass shade with a soft cloth','The lamp gleams again!','Полируем латунную лампу','Натрите абажур мягкой тканью','Лампа снова блестит!'],
+ ['寿司装盒','把寿司拖进便当盒的对应位置','便当装好啦！','bento.jpg','Sushi Bento','Pack each piece of sushi in its matching spot','The bento is ready!','Собираем бэнто','Разложите суши по местам в коробке','Бэнто готово!'],
+ ['擦小黑板','拿板擦来回擦掉粉笔画','黑板干干净净啦！','chalkboard.jpg','Chalkboard Erase','Slide the felt eraser over the chalk drawings','A clean slate!','Стираем рисунки с доски','Сотрите рисунки с доски губкой','Доска снова чистая!'],
+ ['纽扣归位','把纽扣放进针线盒的对应位置','针线盒整整齐齐！','sewing-box.jpg','Button Box','Match each button to its spot in the sewing box','The sewing box is neat and tidy!','Шкатулка для пуговиц','Разложите пуговицы по местам в шкатулке','В шкатулке порядок!'],
+ ['贝壳拂沙','顺着贝壳纹路刷掉细沙','贝壳露出珍珠光泽啦！','scallop.jpg','Seashell Brush','Brush the sand off the grooves of the shell','A pearly clean shell!','Чистим ракушку','Смахните песок вдоль бороздок ракушки','Ракушка сияет, как жемчуг!'],
+ ['星星点灯','轻点小星星，逐颗点亮窗边','晚安，星光亮起来啦！','twilight-lights.jpg','Twilight Star Lights','Tap the stars to light up the window','Good night, little stars!','Зажигаем звёздочки','Нажимайте на звёздочки, чтобы зажечь их','Спокойной ночи, звёздочки!'],
+ ['马卡龙礼盒','把不同口味的马卡龙摆进礼盒','甜甜的礼物准备好啦！','macaron-box.jpg','Macaron Gift Box','Match each macaron to its place in the gift box','A sweet gift is ready!','Подарочная коробка макарон','Разложите макарон по местам в подарочной коробке','Сладости упакованы!']
 ];
 for(const row of expansion){
  levels.push(row.slice(0,4));
@@ -23,15 +33,24 @@ for(const row of expansion){
 function newTranslation(cn,en,ru){
  glossary.set(cn,en);russian.set(cn,ru);canonical.set(cn,cn);canonical.set(en,cn);canonical.set(ru,cn)
 }
-newTranslation('三十关全部完成！','All 30 levels complete!','Все 30 уровней пройдены!');
+newTranslation('全部关卡完成！','All levels complete!','Все уровни пройдены!');
+function levelImage(n,thumbnail=false){
+ const name=thumbnail&&!n?'whale':levels[n][3];
+ return (thumbnail?'thumbs/':'')+(name.endsWith('.jpg')?name+'?v=18':name.includes('.')?name:name+'.webp')
+}
 const newWash = {
  15:[['water','刷掉雨靴上的泥巴，再冲洗泡沫','brush'],['foam','用清水冲掉泡沫','spray']],
  17:[['polish','擦去焦痕，再抛光锅底','sponge'],['dry','擦亮铜锅','cloth']],
  19:[['polish','擦掉油渍，洗净泡沫','sponge'],['foam','用清水冲掉泡沫','spray']],
  20:[['dry','用刮水器从上往下刮掉水痕','squeegee']],
  23:[['water','冲掉泥点，搓洗小鸭','spray'],['lather','用海绵搓洗','sponge'],['foam','用清水冲掉泡沫','spray']],
- 24:[['polish','刷掉鞋面污渍，再擦干','brush'],['dry','用毛巾擦干水珠','cloth']]
+ 24:[['polish','刷掉鞋面污渍，再擦干','brush'],['dry','用毛巾擦干水珠','cloth']],
+ 30:[['tea',levels[30][1],'sponge'],['rinse','用清水冲去杯里的泡沫','spray']],
+ 33:[['tarnish',levels[33][1],'cloth']],
+ 35:[['chalk',levels[35][1],'eraser']],
+ 37:[['sand',levels[37][1],'brush']]
 };
+newTranslation('用清水冲去杯里的泡沫','Rinse the suds out of the cup','Смойте пену из чашки чистой водой');
 newTranslation('擦亮铜锅','Buff the copper to a shine','Отполируйте медь');
 const newMasks={
  15:'M120 40 Q151 32 191 39 L185 122 Q196 145 189 166 Q134 186 99 170 L99 151 L122 129Z M207 39 Q245 32 284 40 L280 128 Q304 143 319 163 Q295 184 222 170 L207 154Z',
@@ -39,29 +58,27 @@ const newMasks={
  19:'M91 112A108 102 0 1 0 307 112A108 102 0 1 0 91 112Z',
  20:'M94 16H300V182H94Z',
  23:'M151 91Q181 100 211 94Q246 95 258 131Q246 154 203 158Q163 158 152 140Q140 117 151 91Z',
- 24:'M67 130Q80 117 113 115L153 84L182 53L228 70L248 90L309 101Q330 112 332 165L89 165Q69 160 67 130Z'
+ 24:'M67 130Q80 117 113 115L153 84L182 53L228 70L248 90L309 101Q330 112 332 165L89 165Q69 160 67 130Z',
+ 30:'M123 68C123 48 160 43 199 43S272 51 273 68C272 82 239 92 199 92S123 82 123 68Z',
+ 33:'M132 81Q141 52 163 45Q198 32 236 45Q262 58 270 82Q203 77 132 81Z',
+ 35:'M59 71L285 36L334 129L108 179Z',
+ 37:'M97 106Q95 82 121 64Q126 45 152 42Q171 21 192 31Q205 14 224 28Q246 27 255 43Q279 47 287 73Q317 88 308 116Q322 140 285 159L229 193Q207 205 189 193L130 166Q92 155 97 106Z'
 };
-const newSortLevels=[18,22,25,28,29];
-const newTapLevels=[26];
-const newPieces={
- 18:['✏️','📏','✂️','🖍️','🖌️','📎'],
- 22:['🌷','🌻','🌼','🪻','🌸','🌺'],
- 25:['💍','📿','💎','🌟','🦋','💖'],
- 28:['🧁','🍫','🍓','🍋','🫐','🍒'],
- 29:['🍓','🫐','🍒','🍋','🍊','⭐']
-};
+const newSortLevels=[18,22,25,28,29,31,34,36,39];
+const newTapLevels=[26,32,38];
 function extraSort(n){
- const symbols=newPieces[n];
- const [xs,ys]=({18:[[30,50,70],[34,62]],22:[[31,50,69],[53,70]],25:[[29,50,71],[31,58]],28:[[35,50,65],[41,64]],29:[[35,50,65],[24,40]]})[n];
- left=[2,5,0,3,1,4].map((k,i)=>{
-   const item=n===28?'<span class="cupcake-icon"><i style="--icing:'+['#f899bd','#ffd267','#b8a1ee','#99d991','#8bd3ef','#ffa6cb'][k]+'">'+symbols[k]+'</i><b></b></span>':'<span aria-hidden="true">'+symbols[k]+'</span>';
-   const bin=place('dock zen-dock',xs[k%3],ys[Math.floor(k/3)],item);
-   const x=18+i*12.8,y=83;
-   const el=place('cargo zen-cargo',x,y,item);
-   return {el,bin,x,y,dock:true}
- });
+ if(n>=30)return laterSort(n);
+ const [theme,xs,ys,art]=({
+   18:()=>['stationery',[27,48,69],[36,61],['pencil','ruler','scissors','crayon','paintbrush','clip'].map(key=>sortArt[key]())],
+   22:()=>['garden',[31,50,69],[51,68],['#ef8eaa','#ffd16e','#fff2d8','#b99de1','#f6b9d4','#ec7971'].map((color,i)=>sortFlower(color,i%3))],
+   25:()=>['jewelry',[27,51,73],[33,61],['ring','beads','gem','star','butterfly','heart'].map(key=>sortArt[key]())],
+   28:()=>['cupcakes',[35,50,65],[43,66],['#efa4ba','#eac376','#bba3e5','#a6d889','#8bcde8','#f3a2c1'].map(sortCupcake)],
+   29:()=>['cake',[37,50,63],[22,35],[sortArt.berry(),sortArt.blue(),sortArt.cherry(),sortArt.citrus(),sortArt.citrus('#ffa470'),sortArt.star()]]
+ })[n]();
+ sortSlots(theme,art.map(item=>[item]),xs,ys,[2,5,0,3,1,4])
 }
 function extraTargets(n){
+ if(n>=30)return laterTargets(n);
  const coords=n===16?[[43,31],[53,36],[38,47],[59,48],[45,55],[51,65],[39,69],[60,67],[48,77]]:n===21?[[27,33],[40,29],[57,35],[71,44],[35,52],[49,60],[64,65],[25,68],[74,72],[54,77]]:n===26?[[29,50],[39,50],[49,50],[59,50],[69,50],[32,61],[44,61],[56,61],[67,61],[40,70],[60,70]]:[[46,30],[54,40],[43,49],[55,58],[48,68],[58,75]];
  left=coords.map(([x,y],i)=>{
    const cls=n===16?'burr':n===21?'leaf':n===26?'loose-key':'crack';
