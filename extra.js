@@ -1,4 +1,4 @@
-let surface=null, previous, timer, releaseTimer, audioTime=0;
+let surface=null, previous, audioTime=0;
 function remember(){
  previous=level?document.createElement('div'):$('targets').cloneNode(true);
  if(!level){previous.removeAttribute('id');return}
@@ -17,28 +17,24 @@ function showReview(){
 }
 function endReview(){
  hideSceneCues();
- clearTimeout(timer);
- clearTimeout(releaseTimer);
  previous?.remove();
  stage.classList.remove('review');
  $('compare').textContent='按住看之前'
 }
-function autoReview(){
- timer=setTimeout(()=>{
-   showReview();
-   previous.animate([{opacity:0},{opacity:1}],{duration:220});
-   releaseTimer=setTimeout(endReview,950)
- },900)
-}
-$('compare').onpointerdown=e=>{
+const compare=$('compare'),compareKeys=[' ','Enter'];
+compare.onpointerdown=e=>{
+ if(e.button!==0)return;
  e.currentTarget.setPointerCapture(e.pointerId);
  showReview()
 };
-$('compare').onlostpointercapture=endReview;
-$('compare').onkeydown=e=>{if(e.key===' ')showReview()};
-$('compare').onkeyup=endReview;
+compare.onpointerup=compare.onpointercancel=compare.onlostpointercapture=compare.onblur=endReview;
+compare.onkeydown=e=>{
+ if(compareKeys.includes(e.key)){e.preventDefault();if(!e.repeat)showReview()}
+ else if(e.key==='Escape')endReview()
+};
+compare.onkeyup=e=>{if(compareKeys.includes(e.key))endReview()};
 
-const polishLevels=new Set([0,1,2,3,4,30]);
+const washAfterTargets=new Set([12,14,21]);
 const guideKey='zenGestureGuideV1',seenGuides=new Set();
 try{
  const saved=JSON.parse(localStorage.getItem(guideKey)||'[]');
@@ -50,12 +46,36 @@ const guideLabels={
  hold:['按住再松开','Press and release','Нажмите и отпустите'],
  scoop:['短拖铲起泥块','Drag to scoop the mud','Сдвиньте, чтобы убрать грязь'],
  knock:['每颗钉敲两下','Tap each nail twice','Дважды ударьте по гвоздю'],
- drop:['拖进对应收纳箱','Drag to the matching bin','Перетащите в нужный ящик'],
+ drop:['拖到对应位置','Drag to the matching spot','Перетащите на нужное место'],
  spray:['按住拖动冲洗','Hold and sweep to rinse','Удерживайте и ведите, чтобы смыть'],
- sponge:['用海绵来回擦','Move the sponge back and forth','Водите губкой туда и обратно']
+ sponge:['用海绵来回擦','Move the sponge back and forth','Водите губкой туда и обратно'],
+ clippers:['沿着羊毛慢慢推剪','Glide the clippers over the wool','Ведите машинку по шерсти'],
+ toothbrush:['顺着牙齿轻刷','Brush gently along the teeth','Мягко ведите щёткой по зубам'],
+ brush:['在污渍上来回轻刷','Brush back and forth over the marks','Проведите щёткой по пятнам'],
+ squeegee:['从上往下刮','Pull the squeegee down','Ведите скребок сверху вниз'],
+ cloth:['用软布来回擦','Wipe back and forth with the cloth','Протрите мягкой тканью'],
+ polish:['沿着剑身横向打磨','Polish along the blade','Полируйте вдоль лезвия'],
+ eraser:['用板擦来回擦','Move the eraser back and forth','Водите губкой по доске'],
+ grooves:['沿贝壳纹路上下刷','Brush along the shell grooves','Ведите щёткой вдоль бороздок'],
+ cutter:['沿虚线向下切','Slice down the dotted line','Режьте вниз по пунктиру'],
+ net:['用捞网扫过落叶','Sweep the net over a leaf','Проведите сачком по листочку'],
+ comb:['顺着毛流向下梳','Comb downward with the fur','Расчёсывайте шерсть сверху вниз'],
+ glue:['沿裂纹慢慢划过','Trace along the crack','Медленно проведите вдоль трещины'],
+ key:['轻按松动的键帽','Tap a loose keycap','Нажмите на расшатанную клавишу'],
+ shears:['轻点枯叶剪掉','Tap a dry leaf to trim it','Нажмите на сухой лист, чтобы срезать'],
+ light:['轻点一颗星星','Tap a star to light it','Нажмите на звезду, чтобы зажечь']
 };
+const washGuidePaths={
+ 4:[151,108,237,112],5:[153,108,240,103],7:[151,69,236,71],8:[105,93,219,97],
+ 9:[167,130,239,123],11:[176,115,271,116],12:[120,116,219,118],14:[157,102,239,104],
+ 15:[141,112,164,138],17:[145,113,234,109],19:[143,113,239,108],20:[191,55,191,141],
+ 21:[177,166,209,164],23:[169,124,231,122],24:[145,138,218,132],30:[164,71,229,72],
+ 33:[163,64,228,59],35:[126,91,219,73],37:[204,64,204,139]
+};
+const repeatGuide=new Set(['sponge','toothbrush','brush','cloth','polish','eraser','grooves']);
 for(const labels of Object.values(guideLabels))newTranslation(...labels);
 let sceneGuide, residueCue;
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function showPolishCue(cls,x,y,lifetime){
  const el=document.createElement('span');
  el.className=cls;
@@ -71,9 +91,8 @@ function hideSceneCues(){
 }
 window.addEventListener('resize',hideSceneCues);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hideSceneCues()});
-function sceneGuideKey(){return level+':'+(surface?.index??phase)}
+function sceneGuideKey(){return level+':'+(surface?surface.index+Number(washAfterTargets.has(level)):phase)}
 function acceptSceneGuide(){
- if(!polishLevels.has(level))return;
  sceneGuide?.remove();sceneGuide=null;
  const key=sceneGuideKey();
  if(seenGuides.has(key))return;
@@ -85,25 +104,36 @@ function washScreenPoint(canvas,x,y){
  return {x:r.left+r.width*x/400,y:r.top+r.height*y/225}
 }
 function showSceneGuide(){
- if(!polishLevels.has(level)||seenGuides.has(sceneGuideKey())||document.hidden||window.zenPaused||window.zenWelcome||menu.open||$('hint').classList.contains('done'))return;
+ if(seenGuides.has(sceneGuideKey())||document.hidden||window.zenPaused||window.zenWelcome||menu.open||$('hint').classList.contains('done'))return;
  sceneGuide?.remove();
  let point,to,kind;
  if(surface){
-  kind=surface.tool;
-  point=washScreenPoint(surface.canvas,...(level===4?[151,108]:[164,71]));
-  to=washScreenPoint(surface.canvas,...(level===4?[237,112]:[229,72]));
+  kind=level===37?'grooves':surface.tool;
+  const [x,y,tx,ty]=washGuidePaths[level];
+  point=washScreenPoint(surface.canvas,x,y);
+  to=washScreenPoint(surface.canvas,surface.tool==='squeegee'?x:tx,surface.tool==='squeegee'?y+60:ty);
  }else{
-  const targets=left.map(p=>({p,...centerOf(p)})).filter(({x,y})=>x>34&&x<innerWidth-34&&y>70&&y<innerHeight-66);
+  const targets=left.map(p=>({p,...centerOf(p)})).filter(({x,y})=>x>22&&x<innerWidth-22&&y>54&&y<innerHeight-52);
   targets.sort((a,b)=>Math.hypot(a.x-innerWidth/2,a.y-innerHeight/2)-Math.hypot(b.x-innerWidth/2,b.y-innerHeight/2));
   point=targets[0];if(!point)return;
-  kind=level===0?'pluck':level===1?(matchMedia('(pointer: coarse)').matches?'pinch':'hold'):level===2?(phase?'knock':'scoop'):'drop';
+  kind=point.p.barnacle?'pluck':point.p.dock?'drop':level===1?(matchMedia('(pointer: coarse)').matches?'pinch':'hold'):level===2?(phase?'knock':'scoop'):({10:'cutter',26:'key',32:'shears',38:'light'})[level]||targetTools[level];
   if(kind==='drop')to=centerOf({el:point.p.bin});
   if(kind==='scoop')to={x:point.x+22,y:point.y-23};
   if(kind==='pluck')to={x:point.x+10,y:point.y-21};
+  if(kind==='net'||kind==='comb'||kind==='glue'){
+    const dx=kind==='net'?25:kind==='glue'?11:0,dy=kind==='net'?-8:kind==='glue'?15:24;
+    to={x:point.x+dx,y:point.y+dy};point={x:point.x-dx,y:point.y-dy};
+  }
+  if(kind==='cutter'){
+    const r=stage.getBoundingClientRect();
+    to={x:point.x,y:r.top+r.height*.66};point={x:point.x,y:r.top+r.height*.27};
+  }
  }
+ if(!guideLabels[kind])return;
  const dx=(to?.x??point.x)-point.x,dy=(to?.y??point.y)-point.y;
  const el=sceneGuide=showPolishCue('zen-gesture',point.x,point.y,3650);
  el.dataset.gesture=kind;
+ if(repeatGuide.has(kind))el.dataset.repeat='';
  el.style.setProperty('--gx',dx+'px');el.style.setProperty('--gy',dy+'px');
  el.style.setProperty('--run',Math.hypot(dx,dy)+'px');el.style.setProperty('--angle',Math.atan2(dy,dx)+'rad');
  const label=document.createElement('b');
@@ -119,17 +149,28 @@ function polishEffect(x,y,kind){
  el.dataset.material=kind
 }
 function animateBarnacle(p){
- const frames=level===0?[{translate:'0 -2px',rotate:'-5deg',scale:'1.08'},{translate:'-2px -7px',rotate:'8deg',scale:'1.15',offset:.25},{translate:'0 -25px',rotate:'-28deg',scale:'.6',opacity:0}]:[{translate:'0 -3px',scale:'1.08'},{translate:'0 -26px',rotate:'-28deg',scale:'.6',opacity:0}];
+ const frames=[{translate:'0 -2px',rotate:'-5deg',scale:'1.08'},{translate:'-2px -7px',rotate:'8deg',scale:'1.15',offset:.25},{translate:'0 -25px',rotate:'-28deg',scale:'.6',opacity:0}];
  p.el.firstElementChild.animate(frames,{duration:280,easing:'ease-out'}).onfinish=()=>p.el.remove()
 }
-function polishHit(x,y){
- if(!polishLevels.has(level))return false;
+const sortMaterials={case:'fabric',yarn:'fabric',garden:'earth',jewelry:'metal',buttons:'key',cupcakes:'treat',cake:'treat',macarons:'treat',bento:'treat'};
+const targetMaterials={1:'soft',12:'water',16:'fabric',21:'water',26:'key',27:'ceramic',32:'leaf',38:'light'};
+const materialDebris={earth:'sludge',water:'water',leaf:'leaf',cut:'cut'};
+function polishHit(p,x,y){
  acceptSceneGuide();
- const kind=level===0?'shell':level===1?'soft':level===2?(phase?'metal':'earth'):'slot';
- texture(kind);
+ if(p.dock){residueCue?.remove();residueCue=null}
+ const kind=p.barnacle?'shell':p.dock?(sortMaterials[stage.dataset.sortStyle]||'slot'):level===2?(phase?'metal':'earth'):targetMaterials[level]||'slot';
+ if(kind==='light')pop([523,587,659,784][(score-1)%4]);else texture(kind);
  polishEffect(x,y,kind);
- if(kind==='earth')for(let i=0;i<3;i++)particle(x,y,'sludge');
- return true
+ const debris=materialDebris[kind];
+ if(debris&&!reduceMotion.matches)for(let i=0;i<3;i++)particle(x,y,debris);
+}
+function nudgeSort(p,x,y){
+ if(Math.hypot(x-p.grab.x,y-p.grab.y)<16)return;
+ p.missed=(p.missed||0)+1;
+ if(p.missed%2===0){
+   const {x:bx,y:by}=centerOf({el:p.bin});
+   residueCue?.remove();residueCue=showPolishCue('zen-residue zen-slot-cue',bx,by,1250);
+ }
 }
 
 const squeezePointers=new Map();
@@ -369,7 +410,7 @@ function strokeTargets(a,b){
   const t=Math.max(0,Math.min(1,((cx-a.x)*dx+(cy-a.y)*dy)/(distance*distance)));
   const radius=tool==='glue'?Math.max(9,Math.min(16,r.width*.3)):Math.max(10,Math.min(24,r.width*.55+4));
   if(Math.hypot(cx-a.x-t*dx,cy-a.y-t*dy)>radius)continue;
-  if(tool==='shovel')acceptSceneGuide();
+  acceptSceneGuide();
   p.work=(p.work||0)+Math.min(distance,radius);
   const required=tool==='glue'?Math.max(12,r.height*.58):tool==='shovel'?9:5;
   if(tool==='glue')p.el.style.setProperty('--mended',String(Math.min(100,100*p.work/required)));
@@ -387,7 +428,7 @@ function texture(kind){
  gain.connect(masterGain);
  const filter=ctx.createBiquadFilter();
  filter.type='bandpass';
- const material=({shell:[2250,2,.086,.072],soft:[520,2,.07,.078],earth:[690,1,.089,.14],metal:[3000,4,.102,.09],slot:[930,2.8,.095,.082],sponge:[1030,1,.073,.14]})[kind];
+ const material=({shell:[2250,2,.086,.072],soft:[520,2,.07,.078],earth:[690,1,.089,.14],metal:[3000,4,.102,.09],slot:[930,2.8,.095,.082],sponge:[1030,1,.073,.14],fabric:[460,1.3,.08,.115],key:[2480,3,.09,.06],ceramic:[3140,3,.073,.12],leaf:[1920,1.2,.098,.075],treat:[780,1.9,.081,.062]})[kind];
  filter.frequency.value=material?.[0]||({water:2600,wool:410,polish:1450,dry:620,foam:970,click:3800,cut:5300,hammer:1850,chalk:2100,sand:980,tea:1450,tarnish:620})[kind]||1900;
  filter.Q.value=material?.[1]??(kind==='wool'?3:.75);
  filter.connect(gain);
@@ -410,7 +451,7 @@ function particle(x,y,kind){
  const el=document.createElement('span');
  el.className='fx';
  const size=kind==='wool'?13+rand()*15:4+rand()*8;
- const color=({water:'#74eaff',wool:'#fff4d8',polish:'#ffda78',foam:'#e5ffff',dry:'#ffe4bb',cut:'#ffa3cd',sludge:'#ad865a',chalk:'#fff5df',sand:'#e9c485',tea:'#dfae78',tarnish:'#ffe4a0'})[kind]||'#fff9b0';
+ const color=({water:'#74eaff',wool:'#fff4d8',polish:'#ffda78',foam:'#e5ffff',dry:'#ffe4bb',cut:'#ffa3cd',sludge:'#ad865a',chalk:'#fff5df',sand:'#e9c485',tea:'#dfae78',tarnish:'#ffe4a0',leaf:'#ffc281'})[kind]||'#fff9b0';
  Object.assign(el.style,{left:x+'px',top:y+'px',background:color,width:size+'px',height:size*(kind==='sludge'?2:1)+'px'});
  document.body.append(el);
  const dx=(rand()-.5)*125;
@@ -420,11 +461,6 @@ function particle(x,y,kind){
    return {transform:'translate('+dx*t+'px,'+(fall*t*t-48*t)+'px) rotate('+t*300+'deg)',opacity:Math.min(1,3-3*t)}
  });
  el.animate(frames,{duration:kind==='wool'?950:490}).onfinish=()=>el.remove()
-}
-function feedback(x,y){
- const kind=[3,6,13,26,38,...newSortLevels].includes(level)?'click':level===2?(phase?'hammer':'sludge'):level===1?'foam':[12,21].includes(level)?'water':level===16?'wool':level===27?'polish':'cut';
- texture(kind);
- for(let i=0;i<4;i++)particle(x,y,kind==='hammer'?'polish':kind)
 }
 newTranslation('用海绵搓洗','Scrub gently with the sponge','Потрите мягкой губкой');
 newTranslation('用清水冲掉泡沫','Rinse the suds with clean water','Смойте пену чистой водой');
@@ -561,7 +597,7 @@ function coachWash(pixels,fraction,a,b,now){
    else guide.stalled+=Math.min(120,elapsed);
    guide.distance+=Math.min(48,Math.hypot(b.x-a.x,b.y-a.y));
    if(guide.stalled>=1300&&guide.distance>=28&&now>=guide.nextHint){
-     const patch=residuePoint(pixels);
+     const patch=residuePoint(pixels||washPixels(surface.c));
      if(patch){
        const {x,y}=washScreenPoint(surface.canvas,...patch);
        residueCue?.remove();
@@ -583,8 +619,7 @@ function beginWash(index=0){
  const [kind,msg,tool]=washes[level][index];
  paintMaterial(c,kind);
  const initial=washAlpha(washPixels(c));
- surface={canvas,c,kind,tool,index,initial,stamp:0};
- if(polishLevels.has(level))surface.coaching={alpha:initial,progress:0,stalled:0,distance:0,last:performance.now(),nextHint:0};
+ surface={canvas,c,kind,tool,index,initial,stamp:0,coaching:{alpha:initial,progress:0,stalled:0,distance:0,last:performance.now(),nextHint:0}};
  $('msg').textContent=msg;
  $('total').textContent='%';
  updateWash(0)
@@ -601,7 +636,10 @@ function wash(a,b){
  const [x,y]=local(b);
  if(x<0||x>400||y<0||y>225)return;
  showActionTool(tool,b.x,b.y);
- if(!washTravel(tool,a,b))return;
+ if(!washTravel(tool,a,b)){
+   if(Math.hypot(b.x-a.x,b.y-a.y)>.5)coachWash(null,coaching.progress,a,b,performance.now());
+   return;
+ }
  c.globalCompositeOperation='destination-out';
  const width=toolWidths[tool];
  c.lineWidth=Math.max(width*.82,Math.min(width*1.35,width*410/r.width));
@@ -613,24 +651,24 @@ function wash(a,b){
  const now=performance.now(),pixels=washPixels(c),alpha=washAlpha(pixels);
  const fraction=initial?Math.min(1,(1-alpha/initial)/.93):1;
  const contact=tool==='spray'?'water':kind==='lather'?'foam':kind;
- if(!coaching||alpha<coaching.alpha){
-   if(coaching)acceptSceneGuide();
-   if(now-surface.stamp>(coaching?95:35)){
-     texture(coaching&&tool==='sponge'?'sponge':contact);
-     if(coaching)polishEffect(b.x,b.y,tool==='spray'?'water':'sponge');
-     for(let i=0;i<(coaching?2:3);i++)particle(b.x,b.y,contact);
+ if(alpha<coaching.alpha){
+   acceptSceneGuide();
+   if(now-surface.stamp>95){
+     const material=({spray:'water',sponge:'sponge',cloth:'fabric',eraser:'chalk',squeegee:'water',clippers:'fabric',polish:'metal'})[tool]||({sand:'sand',foam:'sponge',water:'water'})[kind]||'earth';
+     texture(tool==='clippers'?'wool':material);
+     polishEffect(b.x,b.y,material);
+     if(!reduceMotion.matches)for(let i=0;i<2;i++)particle(b.x,b.y,contact);
      surface.stamp=now;
    }
  }
- if(coaching){coachWash(pixels,fraction,a,b,now);coaching.alpha=alpha}
+ coachWash(pixels,fraction,a,b,now);coaching.alpha=alpha;
  updateWash(fraction);
  const tick=Math.floor(fraction*10);if(tick>(surface.hapticStep||0)){surface.hapticStep=tick;haptic(7)}
  if(fraction<1)return;
  hideSceneCues();canvas.remove();surface=null;
- if(coaching){
-   const point=washScreenPoint(stage,...(level===4?[202,102]:[204,61]));
-   polishEffect(point.x,point.y,'shine');
- }else pop(880);
+ const [x0,y0,x1,y1]=washGuidePaths[level];
+ const point=washScreenPoint(stage,(x0+x1)/2,(y0+y1)/2);
+ polishEffect(point.x,point.y,'shine');
  if(index+1<washes[level].length){
    beginWash(index+1);
    stop();showSceneGuide();
@@ -799,6 +837,7 @@ function laterTargets(n){
  left=points.map(([x,y],i)=>{
    const el=place(pruning?'dry-sprig':'star-light',x,y,sortSVG(pruning?leaf:star));
    if(pruning)el.style.rotate=(-21+i%4*16)+'deg';
+   else el.style.setProperty('--star-delay',i*58+'ms');
    return {el,stays:!pruning,tool:pruning?'shears':null}
  })
 }
@@ -842,15 +881,15 @@ function sliceSoap(a,b){
    const r=p.el.getBoundingClientRect();
    if(b.x<r.left||b.x>r.right||y<20||startY>92)continue;
    if(!p.depth&&startY>33)continue;
-   p.depth=Math.max(p.depth,y-23);
+   acceptSceneGuide();p.depth=Math.max(p.depth,y-23);
    p.el.style.backgroundImage='linear-gradient(to bottom,#fff9 '+Math.min(100,p.depth*2.2)+'%,transparent 0%),linear-gradient(#ff7a98 15%,#ffb847 18% 32%,#ffeb78 35% 48%,#63e4ae 52% 65%,#51c9ff 68% 82%,#b594fa 86%)';
    texture('cut');
    if(p.depth<39)return;
    haptic(10);p.el.classList.add('cut');p.el.style.backgroundImage='';
    left.splice(left.indexOf(p),1);
    score++;$('num').textContent=score;$('bar').style.width=score/total*100+'%';
-   pop(400+score*65);
-   for(let i=0;i<8;i++)particle(b.x,b.y,'cut');
+   polishEffect(b.x,b.y,'cut');
+   if(!reduceMotion.matches)for(let i=0;i<4;i++)particle(b.x,b.y,'cut');
    if(!left.length)complete();
    return
  }

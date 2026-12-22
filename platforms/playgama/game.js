@@ -208,7 +208,7 @@ async function start(n) {
 function renderScene(n, image){
  stop();endReview();surface=null;
  $('compare').hidden=true;
- level=n;score=phase=0;left=[];stage.replaceChildren();delete stage.dataset.sortStyle;$('targets').replaceChildren();
+ level=n;score=phase=0;left=[];stage.replaceChildren();stage.classList.remove('result-stars');delete stage.dataset.sortStyle;$('targets').replaceChildren();
  const [name,msg]=levels[n];document.body.classList.toggle('other',!!n);$('game').hidden=!!n;
  stage.hidden = !n;
  $('hint').hidden = false;
@@ -238,15 +238,11 @@ function hit(p,x,y){
   p.el.animate([{transform:'scale(.72,1.08)'},{transform:'scale(1.3,.62)',opacity:.72,offset:.28},{transform:'scale(.35)',opacity:0}],{duration:380,easing:'ease-out'}).onfinish=()=>p.el.remove();
  }
  else p.el.animate([{scale:'1.16'},{translate:(rand()*80-40)+'px 130px',rotate:'165deg',scale:'0.2',opacity:0}],{duration:340,easing:'ease-in'}).onfinish=()=>p.el.remove();
- if(!polishHit(x,y)){
-  pop([523,587,659,784,880][score%5]);
-  feedback(x,y);
-  for(let i=0;i<(p.dock?3:7);i++)bubble(x+rand()*26-15,y,5+rand()*15);
- }
+ polishHit(p,x,y);
  if(left.length)return;
  stop();
  if(level===2&&score<total){shoe();return}
- if([12,14,21].includes(level)){beginWash();return}
+ if(washAfterTargets.has(level)){beginWash();showSceneGuide();return}
  complete()
 }
 function complete(){
@@ -255,11 +251,9 @@ function complete(){
  finished.add(level);zenSave(['done'],[JSON.stringify([...finished])]);
  $('hint').className='done';$('msg').textContent=finished.size===levels.length?'全部关卡完成！':levels[level][2];$('again').textContent=level===levels.length-1?'从头再玩':'下一关';
  hideSceneCues();$('compare').hidden=false;
- if(!polishLevels.has(level)){
-  autoReview();
-  for(let i=0;i<36;i++)bubble(rand()*innerWidth,innerHeight*(.3+.6*rand()),9+rand()*32);
- }
- [659,784,1047].forEach((n,i)=>setTimeout(()=>pop(n),130*i+100))
+ if(level===38)stage.classList.add('result-stars');
+ const scene=loadVersion;
+ [659,784,1047].forEach((n,i)=>setTimeout(()=>{if(scene===loadVersion&&!window.zenWelcome)pop(n)},130*i+100))
 }
 function findTarget(x,y,extra=0){
  let closest=null,best=1;
@@ -328,6 +322,7 @@ window.onpointerdown=e=>{
  }else if(left[0]?.dock){
   held=left.find(p=>p.el.contains(e.target))||(touch?touchTarget(e):null);if(!held)return;
   const c=centerOf(held);
+  held.grab=aimEvent(e);
   offset=touch?{x:0,y:0}:{x:e.clientX-c.x,y:e.clientY-c.y};
   acceptSceneGuide();held.el.classList.add('lifted');held.bin.classList.add('glow')
  }
@@ -349,6 +344,7 @@ window.onpointerup=e=>{
  if(held){
   const {x,y}=aimEvent(e);
   if(sortFits(held,x,y)){const p=held;held=null;hit(p,x,y)}
+  else nudgeSort(held,x,y);
  }
  stop()
 };

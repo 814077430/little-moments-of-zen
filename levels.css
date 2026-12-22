@@ -193,7 +193,9 @@ html[lang=ru] footer{white-space:normal;text-align:center;width:max-content;max-
 .zen-gesture[data-gesture="pinch"] .second{display:block;--side:1}
 .zen-gesture[data-gesture="hold"] .zen-guide-contact{animation-name:zen-guide-hold}
 .zen-gesture[data-gesture="knock"] .zen-guide-contact{animation-name:zen-guide-knock}
-.zen-gesture[data-gesture="sponge"] .zen-guide-contact{animation-name:zen-guide-scrub}
+.zen-gesture[data-repeat] .zen-guide-contact{animation-name:zen-guide-scrub}
+.zen-gesture:is([data-gesture="key"],[data-gesture="shears"],[data-gesture="light"]) .zen-guide-contact{animation-name:zen-guide-tap}
+.zen-gesture:is([data-gesture="squeegee"],[data-gesture="cutter"],[data-gesture="comb"]) .zen-guide-track::after{content:'';position:absolute;right:0;top:-5px;width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;rotate:45deg}
 .zen-gesture[data-gesture="drop"]::after{content:'';position:absolute;left:var(--gx);top:var(--gy);width:25px;height:25px;translate:-50% -50%;border:2px dashed #fff5c4;border-radius:38%;box-shadow:0 0 0 1px #164459aa}
 @keyframes zen-guide-fade{0%,100%{opacity:0}9%,91%{opacity:1}}
 @keyframes zen-guide-travel{0%,12%{transform:scale(.7);opacity:.6}24%{transform:none;opacity:1}75%,95%{transform:translate(var(--gx),var(--gy));opacity:1}100%{transform:translate(var(--gx),var(--gy));opacity:0}}
@@ -201,7 +203,9 @@ html[lang=ru] footer{white-space:normal;text-align:center;width:max-content;max-
 @keyframes zen-guide-pinch{0%,12%,100%{transform:translateX(calc(28px * var(--side)));opacity:.6}62%,86%{transform:translateX(calc(8px * var(--side)));opacity:1}}
 @keyframes zen-guide-hold{0%,100%{transform:scale(1.25);opacity:.65}35%,78%{transform:scale(.72);opacity:1}}
 @keyframes zen-guide-knock{0%,50%,100%{transform:translateY(-16px);opacity:.6}25%,75%{transform:scale(.72);opacity:1}}
+@keyframes zen-guide-tap{0%,58%,100%{transform:scale(1.26);opacity:.55}28%{transform:scale(.72);opacity:1}}
 .zen-residue{width:34px;aspect-ratio:1;translate:-50% -50%;border:2px dashed #fff8bd;border-radius:50%;box-shadow:0 0 0 1px #165261bb,0 0 10px #fff2ad9c;animation:zen-residue-pulse 1.2s ease-in-out both}
+.zen-slot-cue{width:39px;border-radius:32%;border-color:#cdffe9;box-shadow:0 0 0 1px #165261bb,0 0 12px #b2ffd9c5}
 @keyframes zen-residue-pulse{0%,100%{scale:.83;opacity:0}23%,64%{scale:1;opacity:1}44%{scale:1.08;opacity:.7}}
 .zen-material{width:26px;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:2px solid #ffe9bf;animation:zen-material-bloom .54s ease-out both}
 .zen-material[data-material="shell"]{border-color:#fff6d8 #b8f8ee #fff6d8 transparent;box-shadow:0 0 7px #b9ebff99}
@@ -212,8 +216,18 @@ html[lang=ru] footer{white-space:normal;text-align:center;width:max-content;max-
 .zen-material[data-material="water"]{width:32px;border-color:#bff9ff;background:#75ebf629;rotate:-15deg;scale:1 .64}
 .zen-material[data-material="metal"],.zen-material[data-material="shine"]{border:0;border-radius:0;background:#fff8c7;clip-path:polygon(50% 0,59% 39%,100% 50%,59% 61%,50% 100%,41% 61%,0 50%,41% 39%)}
 .zen-material[data-material="shine"]{width:52px}
+.zen-material[data-material="fabric"]{border:2px dashed #ffe2f3;background:#f8c8f14d}
+.zen-material[data-material="treat"]{border-radius:42%;border:2px dotted #ffe2ba;background:#f8aeb838}
+.zen-material[data-material="key"]{border:2px solid #e6f9ff;border-radius:20%;rotate:9deg}
+.zen-material[data-material="ceramic"]{border:3px double #ffefca;box-shadow:0 0 8px #ffdb98aa}
+.zen-material[data-material="leaf"]{border-radius:85% 0 85% 0;border-color:#ffe5a3;background:#f7b16f3d;rotate:24deg}
+.zen-material[data-material="cut"]{width:22px;border-color:#ffeafa #ffda78 #ceafff #a4f8eb;scale:.55 1;rotate:12deg}
+.zen-material:is([data-material="chalk"],[data-material="sand"]){border-style:dotted;border-color:#fff1ce}
+.zen-material[data-material="light"]{width:36px;border-color:#ffe6a1;background:#ffe09644;box-shadow:0 0 12px #ffdc8f}
+#stage.result-stars .star-light.fixed>.sort-art{animation:zen-star-settle .55s var(--star-delay,0ms) ease-out both}
+@keyframes zen-star-settle{48%{filter:drop-shadow(0 0 7px #fff0ad) drop-shadow(0 0 19px #ffd18e);scale:1.08}}
 @keyframes zen-material-bloom{from{transform:scale(.55);opacity:1}to{transform:scale(1.65);opacity:0}}
 @media(prefers-reduced-motion:reduce){
- .zen-gesture,.zen-gesture .zen-guide-contact,.zen-residue,.zen-material{animation:none}
+ .zen-gesture,.zen-gesture .zen-guide-contact,.zen-residue,.zen-material,#stage.result-stars .star-light.fixed>.sort-art{animation:none}
  .zen-gesture[data-gesture="pinch"] .zen-guide-contact{transform:translateX(calc(17px * var(--side)))}
 }
