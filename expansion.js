@@ -30,10 +30,19 @@ for(const row of expansion){
  levels.push(row.slice(0,4));
  for(let j=0;j<3;j++){const cn=row[j],en=row[4+j],ru=row[7+j];glossary.set(cn,en);russian.set(cn,ru);canonical.set(cn,cn);canonical.set(en,cn);canonical.set(ru,cn)}
 }
+// 下标仍是玩法与存档使用的固定 ID，此处仅定义游玩顺序。
+const playOrder=[
+ 0,1,2,3,4,5,6,7,10,13,
+ 9,11,18,12,16,22,15,26,25,14,
+ 20,28,21,27,31,17,32,34,19,23,
+ 29,8,24,36,30,35,39,33,37,38
+];
+function levelNumber(id){return playOrder.indexOf(id)+1}
+function nextLevelId(id){return playOrder[levelNumber(id)]}
 function newTranslation(cn,en,ru){
  glossary.set(cn,en);russian.set(cn,ru);canonical.set(cn,cn);canonical.set(en,cn);canonical.set(ru,cn)
 }
-newTranslation('全部关卡完成！','All levels complete!','Все уровни пройдены!');
+newTranslation('未通关','Not completed','Не пройдено');
 function levelImage(n,thumbnail=false){
  const name=thumbnail&&!n?'whale':levels[n][3];
  return (thumbnail?'thumbs/':'')+(name.endsWith('.jpg')?name+'?v=18':name.includes('.')?name:name+'.webp')

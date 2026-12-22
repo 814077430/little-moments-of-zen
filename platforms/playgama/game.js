@@ -7,9 +7,9 @@ function bubble(x,y,size,ambient=false){
  let a=el.animate([{opacity:0,transform:'scale(.3)'},{offset:.15,opacity:.9},{transform:'translate('+dx+'px,'+dy+'px)',opacity:0}],{duration:ambient?11000+rand()*9000:650+rand()*600,iterations:ambient?Infinity:1,delay:ambient?-rand()*19000:0});a.onfinish=()=>el.remove()
 }
 for(let i=0;i<42;i++)bubble(rand()*innerWidth,innerHeight+10,4+rand()**2*27,true);
-let active=window.zenSaved.sound!==false,ctx,left,drag=null,last,pinched=null;
+let active=window.zenSaved.sound!==false,ctx,left,drag=null,last;
 let masterGain, pendingSounds=[];
-let touchFeedbackUntil=0,lastHaptic=0,touchGesture=false,pendingTap=null;
+let touchFeedbackUntil=0,lastHaptic=0,touchGesture=false;
 function noteTouch(e){if(e.pointerType==='touch')touchFeedbackUntil=performance.now()+650;else touchFeedbackUntil=0}
 function haptic(ms=10){
  const now=performance.now();
@@ -108,8 +108,8 @@ $('sound').onclick=()=>{
 if(!active){$('waves').setAttribute('d','M16 9L22 15M22 9L16 15');$('sound').ariaLabel='开启声音'}
 const levels=[
  ['鲸鱼去藤壶','点一下或轻拉，用手抠掉藤壶','鲸鱼干干净净啦！','sea'],
- ['双手挤痘痘','双指合拢，或按住痘痘再松开','肌肤清爽啦！','face'],
- ['修马掌','拖动小铲子，铲掉泥块','新马掌装好啦！','hoof'],
+ ['双手挤痘痘','轻点痘痘，把它挤掉','肌肤清爽啦！','face'],
+ ['修马掌','轻点泥块，用小铲子铲掉','新马掌装好啦！','hoof'],
  ['整理房间','把物品拖到对应的收纳箱','房间收好啦！','room'],
  ['高压洗车','移动水枪，冲掉泥浆','车身闪闪发亮！','car'],
  ['绵羊剪毛','滑动推剪，剪下羊毛','轻松又凉快！','sheep'],
@@ -127,12 +127,17 @@ let level=0,score,total,phase,held,offset,finished=new Set();
 finished=new Set(window.zenSaved.done);
 const stage=$('stage'),menu=$('menu');
 $('choose').onclick=()=>{
- pausePlay(); stop(); endReview(); $('cards').replaceChildren();
- levels.forEach(([name],i)=>{
- let b=document.createElement('button');b.className=i===level?'current':'';
- b.innerHTML='<img alt="" width="320" height="180" decoding="async" loading="lazy" src="'+levelImage(i,true)+'">'+(finished.has(i)?'✓ ':'')+(i+1)+' · '+name;
- b.onclick=()=>{menu.close();start(i)};$('cards').append(b)
- });menu.showModal();$('cards').querySelector('.current').scrollIntoView({block:'nearest'})
+ const cards=$('cards');
+ pausePlay();stop();endReview();cards.replaceChildren();
+ playOrder.forEach((i,pos)=>{
+  const [name]=levels[i],b=document.createElement('button'),done=finished.has(i);
+  b.className=i===level?'current':'';b.disabled=!done;
+  b.innerHTML='<img alt="" width="320" height="180" decoding="async" loading="lazy" src="'+levelImage(i,true)+'">'+(done?'✓ ':'')+(pos+1)+' · '+name;
+  if(done)b.onclick=()=>{if(!finished.has(i))return;menu.close();start(i)};
+  else{const status=document.createElement('span');status.className='card-status';status.textContent=translate('未通关');b.append(status)}
+  cards.append(b)
+ });
+ menu.showModal();cards.querySelector('.current')?.scrollIntoView({block:'nearest'})
 };
 $('close').onclick=()=>menu.close();
 menu.addEventListener('close',()=>beginPlay());
@@ -204,7 +209,7 @@ async function start(n) {
   loading = false;
   window.zenReady();
   beginPlay();showSceneGuide();
-  const next = (n + 1) % levels.length;
+  const next = nextLevelId(n) ?? playOrder[0];
   const prefetch=()=>{
     if(version!==loadVersion||window.zenWelcome||document.hidden||navigator.connection?.saveData)return;
     if(upcoming?.index!==next)upcoming={index:next,image:prepareScene(next,'low')};
@@ -215,7 +220,7 @@ async function start(n) {
 
 function renderScene(n, image){
  stop();endReview();surface=null;
- $('compare').hidden=true;$('overview-open').hidden=true;
+ $('compare').hidden=true;
  level=n;score=phase=0;left=[];stage.replaceChildren();stage.classList.remove('result-stars');delete stage.dataset.sortStyle;$('targets').replaceChildren();
  const [name,msg]=levels[n];document.body.classList.toggle('other',!!n);$('game').hidden=!!n;
  stage.hidden = !n;
@@ -223,7 +228,7 @@ function renderScene(n, image){
  $('back').replaceChildren();
  $('back').style.backgroundImage = n ? 'url('+levelImage(n)+')' : 'none';
  layout();
- $('level').textContent='第'+(n+1)+'关 · '+name;$('hint').className='';$('msg').textContent=msg;
+ $('level').textContent='第'+levelNumber(n)+'关 · '+name;$('hint').className='';$('msg').textContent=msg;
  if(!n){
  left=points.map(([x,y,s])=>({x:x+rand()*10-5,y:y+rand()*10-5,s,barnacle:true}));
  $('targets').innerHTML=left.map(({x,y,s})=>'<g transform="translate('+x+' '+y+') rotate('+(rand()*50-25)+') scale('+s+')"><use href="#shell"/></g>').join('');
@@ -241,10 +246,7 @@ function hit(p,x,y){
  if(p.dock)[x,y]=seatSort(p);
  else if(p.stays||(level===2&&phase)||level===26||level===27)p.el.classList.add('fixed');
  else if(p.barnacle)animateBarnacle(p);
- else if(level===1){
-  pimpleBurst(x,y);
-  p.el.animate([{transform:'scale(.72,1.08)'},{transform:'scale(1.3,.62)',opacity:.72,offset:.28},{transform:'scale(.35)',opacity:0}],{duration:380,easing:'ease-out'}).onfinish=()=>p.el.remove();
- }
+ else if(level===1)animatePimple(p,x,y);
  else p.el.animate([{scale:'1.16'},{translate:(rand()*80-40)+'px 130px',rotate:'165deg',scale:'0.2',opacity:0}],{duration:340,easing:'ease-in'}).onfinish=()=>p.el.remove();
  polishHit(p,x,y);
  if(left.length)return;
@@ -257,8 +259,8 @@ function complete(material){
  pausePlay();recordLevel('completions');completions++;
  stop();
  finished.add(level);zenSave(['done'],[JSON.stringify([...finished])]);
- $('hint').className='done';$('msg').textContent=finished.size===levels.length?'全部关卡完成！':levels[level][2];$('again').textContent=level===levels.length-1?'从头再玩':'下一关';
- hideSceneCues();$('compare').hidden=false;$('overview-open').hidden=finished.size!==levels.length;
+ $('hint').className='done';$('msg').textContent=levels[level][2];$('again').textContent=nextLevelId(level)===undefined?'从头再玩':'下一关';
+ hideSceneCues();$('compare').hidden=false;
  if(level===38)stage.classList.add('result-stars');
  showSceneFinish();playFinish(material||stage.dataset.sortStyle);
 }
@@ -272,29 +274,10 @@ function findTarget(x,y,extra=0){
  }
  return closest;
 }
-function pluckBarnacle(){
- const p=pinched,{x,y}=centerOf(p);
- stop();hit(p,x,y);
-}
 function scrape(e){
- if(window.zenPaused||adBusy)return;
- if(level===1){movePimpleSqueeze(e);return}
- if(drag!==e.pointerId)return;
+ if(window.zenPaused||adBusy||drag!==e.pointerId)return;
  noteTouch(e);
- const aim=aimEvent(e),{x,y}=aim;
- if(pendingTap)return;
- if(pinched){
-  if(touchGesture){
-   const c=centerOf(pinched);
-   showTouchAim(c,true,'target');
-   // Keep the real target selected and pluck only when the finger leaves.
-   return;
-  }
-  last??={x,y};
-  Object.assign($('finger').style,{left:x+'px',top:y+'px'});
-  if(Math.hypot(x-last.x,y-last.y)>=8)pluckBarnacle();
-  return;
- }
+ const aim=aimEvent(e);
  if(held){const point=sortAim(e,held);moveSort(held,point.x,point.y);return}
  if(touchGesture&&surface?.tool!=='spray')showTouchAim(aim);
  const a=last||aim,b=aim;last=b;
@@ -305,30 +288,20 @@ function scrape(e){
 function stop(){
  if(typeof pauseWash==='function')pauseWash();
  if(typeof stopWashAudio==='function')stopWashAudio();
- if(level===1)clearPimpleSqueeze();
  if(held){clearSort(held);held.el.style.left=held.x+'%';held.el.style.top=held.y+'%';held=null}
- if(pinched){pinched.el.classList.remove('pinched');pinched=null}
- if(pendingTap){pendingTap.p.el.classList.remove('touch-selected');pendingTap=null}
- $('finger').setAttribute('hidden','');
  $('brush').setAttribute('hidden','');showTouchAim(null,false);
- drag=null;last=null;touchGesture=false;document.body.style.cursor='';
+ drag=null;last=null;touchGesture=false;
 }
 window.onpointerdown=e=>{
  if(window.zenWelcome||window.zenPaused||adBusy||loading||menu.open||e.target.closest('header,footer,dialog,#loading,#compare')||(!left.length&&!surface)||drag!==null||e.button!==0)return;
  noteTouch(e);
- if(level===1){startPimpleSqueeze(e);return}
  const touch=e.pointerType==='touch';
- if((level===2&&phase)||newTapLevels.includes(level)){
-  const p=touch?touchTarget(e):level===2?findTarget(e.clientX,e.clientY):left.find(p=>p.el.contains(e.target));
-  if(!p)return;
-  if(!touch){if(level===2)strikeHoof(e,p);else tapTarget(p);return}
-  pendingTap={p,level};p.el.classList.add('touch-selected');
-  beginPlay();drag=e.pointerId;touchGesture=true;document.body.setPointerCapture(drag);return;
+ if(level===1||level===2||newTapLevels.includes(level)||left[0]?.barnacle){
+  const p=left.find(p=>p.el.contains(e.target))||findTarget(e.clientX,e.clientY,level===1?(touch?10:6):touch?7:0);
+  tapTarget(p);
+  return;
  }
- if(left[0]?.barnacle){
-  pinched=touchTarget(e);if(!pinched)return;
-  acceptSceneGuide();pinched.el.classList.add('pinched');if(!touch)$('finger').removeAttribute('hidden');
- }else if(left[0]?.dock){
+ if(left[0]?.dock){
   held=left.find(p=>p.el.contains(e.target))||(touch?touchTarget(e):null);if(!held)return;
   const c=centerOf(held);
   held.grab=c;held.origin={x:e.clientX,y:e.clientY,center:c};
@@ -337,20 +310,12 @@ window.onpointerdown=e=>{
   if(touch)held.bin.classList.add('touch-slot');
  }
  beginPlay();drag=e.pointerId;touchGesture=touch;
- document.body.setPointerCapture(drag);if(pinched)document.body.style.cursor='none';scrape(e)
+ document.body.setPointerCapture(drag);scrape(e)
 };
 window.onpointermove=scrape;
 window.onpointerup=e=>{
- if(level===1){endPimpleSqueeze(e);return}
  if(e.pointerId!==drag)return;
  noteTouch(e);
- if(pendingTap){
-  const {p,level:n}=pendingTap;
-  stop();
-  if(n===level&&left.includes(p)){if(n===2)strikeHoof(e,p);else tapTarget(p)}
-  return;
- }
- if(pinched){pluckBarnacle();return}
  if(held){
   const {x,y}=sortAim(e,held);
   if(sortFits(held,x,y)){const p=held;held=null;hit(p,x,y)}
@@ -359,16 +324,15 @@ window.onpointerup=e=>{
  stop()
 };
 window.onpointercancel=window.onlostpointercapture=e=>{
- if(level===1){if(squeezePointers.has(e.pointerId))clearPimpleSqueeze()}
- else if(e.pointerId===drag)stop()
+ if(e.pointerId===drag)stop()
 };window.onblur=()=>{stop();hideSceneCues()};
 const ratio=[0,1.777,1.777,1.777],zoom=[0,2.08,2.05,1.18];
 const nails=[[33.5,41],[33.2,57],[36.6,73],[42.3,84],[56.4,84],[62,73],[65.4,57],[65,41]];
 function shoe(){
- phase=1;$('msg').textContent='用小锤子敲钉子，每颗两下';
+ phase=1;$('msg').textContent='轻点每颗钉子，用小锤子敲紧';
  let iron=place('iron',50,50,'<svg viewBox="0 0 500 281" preserveAspectRatio="none" width="100%" height="100%"><defs><linearGradient id="steel" x2=".35" y2="1"><stop stop-color="#94b2cd"/><stop offset=".4" stop-color="#f6fcff"/><stop offset=".55" stop-color="#98acc6"/><stop offset="1" stop-color="#daedff"/></linearGradient></defs>'+['#465372','url(#steel)','#8198af'].map((color,i)=>'<path d="M183 85 C140 153 176 247 246 247 S353 153 310 85" fill="none" stroke="'+color+'" stroke-width="'+[32,28,3][i]+'" stroke-linecap="round"/>').join('')+'</svg>');
  iron.style.cssText+=';width:100%;height:100%;pointer-events:none';
- left=nails.map(([x,y])=>({el:place('nail',x,y),strikes:0}));
+ left=nails.map(([x,y])=>({el:place('nail',x,y),tool:'hammer'}));
  showSceneGuide()
 }
 function setup(n){
@@ -376,7 +340,7 @@ function setup(n){
  let pores=[[46,24],[50,21],[54,25],[43,28],[49,29],[57,29],[38,58],[41,61],[36,64],[40,68],[46,58],[49,55],[52,59],[54,55],[59,62],[62,58],[64,64],[60,68],[48,81],[52,81]];
  left=pores.map(([x,y])=>{let el=place('pore',x,y);el.style.scale=.8+rand()*.45;return {el}})
  }else if(n===2){
- left=[[39,36],[37,48],[43,51],[41,62],[36,60],[43,74],[50,72],[55,79],[58,64],[61,51],[59,36],[54,55]].map(([x,y])=>({el:place('mud',x,y,'<svg viewBox="0 0 60 60"><path d="M6 32Q-1 14 17 13Q25 -3 40 11Q58 9 54 28Q65 46 43 49Q28 60 18 49Q1 49 6 32" fill="#94512f" stroke="#653623" stroke-width="4"/><path d="M10 28Q16 13 31 14M38 18L44 22" fill="none" stroke="#cf8950" stroke-linecap="round" stroke-width="6"/><ellipse cx="34" cy="40" rx="12" ry="6" fill="#713822"/></svg>')}))
+ left=[[39,36],[37,48],[43,51],[41,62],[36,60],[43,74],[50,72],[55,79],[58,64],[61,51],[59,36],[54,55]].map(([x,y])=>({el:place('mud',x,y,'<svg viewBox="0 0 60 60"><path d="M6 32Q-1 14 17 13Q25 -3 40 11Q58 9 54 28Q65 46 43 49Q28 60 18 49Q1 49 6 32" fill="#94512f" stroke="#653623" stroke-width="4"/><path d="M10 28Q16 13 31 14M38 18L44 22" fill="none" stroke="#cf8950" stroke-linecap="round" stroke-width="6"/><ellipse cx="34" cy="40" rx="12" ry="6" fill="#713822"/></svg>'),tool:'shovel'}))
  }else tidyRoom()
 }
 

@@ -20,8 +20,9 @@
  if(Number.isInteger(window.zenSaved.lastLevel))lastLevel=window.zenSaved.lastLevel;
  function candidate(){
   if(lastLevel!==null&&!finished.has(lastLevel))return lastLevel;
-  if(lastLevel!==null&&lastLevel+1<levels.length&&!finished.has(lastLevel+1))return lastLevel+1;
-  const next=levels.findIndex((_,i)=>!finished.has(i));return next<0?0:next;
+  const next=lastLevel===null?undefined:nextLevelId(lastLevel);
+  if(next!==undefined&&!finished.has(next))return next;
+  return playOrder.find(id=>!finished.has(id))??playOrder[0];
  }
  function refresh(){
   const continuing=lastLevel!==null||finished.size>0;
@@ -56,7 +57,7 @@
   unlockAudio();music();pop(523);
  };
  $('welcome-start').onclick=()=>start(candidate());
- $('welcome-restart').onclick=()=>start(0);
+ $('welcome-restart').onclick=()=>start(playOrder[0]);
  $('welcome-sound').onclick=()=>$('sound').click();
  $('welcome-language').onclick=()=>{$('language').click();refresh()};
  $('home').onclick=()=>{

@@ -17,6 +17,7 @@ function showReview(){
 }
 function endReview(){
  hideSceneCues();
+ document.querySelectorAll('.tap-effect').forEach(el=>el.remove());
  previous?.remove();
  stage.classList.remove('review');
  $('compare').textContent='按住看之前'
@@ -41,11 +42,10 @@ try{
  if(Array.isArray(saved))saved.forEach(key=>seenGuides.add(key));
 }catch{}
 const guideLabels={
- pluck:['轻点或短拉','Tap or tug','Нажмите или потяните'],
- pinch:['双指合拢','Pinch with two fingers','Сведите два пальца'],
- hold:['按住再松开','Press and release','Нажмите и отпустите'],
- scoop:['短拖铲起泥块','Drag to scoop the mud','Сдвиньте, чтобы убрать грязь'],
- knock:['每颗钉敲两下','Tap each nail twice','Дважды ударьте по гвоздю'],
+ pluck:['轻点藤壶','Tap a barnacle','Нажмите на нарост'],
+ pimple:['轻点痘痘','Tap a spot','Нажмите на прыщик'],
+ scoop:['轻点泥块','Tap a clump of mud','Нажмите на комок грязи'],
+ knock:['轻点钉子','Tap a nail','Нажмите на гвоздь'],
  drop:['拖到对应位置','Drag to the matching spot','Перетащите на нужное место'],
  spray:['按住拖动冲洗','Hold and sweep to rinse','Удерживайте и ведите, чтобы смыть'],
  sponge:['用海绵来回擦','Move the sponge back and forth','Водите губкой туда и обратно'],
@@ -74,26 +74,6 @@ const washGuidePaths={
 };
 const repeatGuide=new Set(['sponge','toothbrush','brush','cloth','polish','eraser','grooves']);
 for(const labels of Object.values(guideLabels))newTranslation(...labels);
-const overviewLabels={
- 'overview-open':['完成总览','Completion overview','Итоги игры'],
- 'overview-title':['一段放松时光，圆满完成','A quiet journey, complete','Путешествие завершено'],
- 'overview-note':['所有关卡都已完成。可以继续欣赏成果，也可以回到首页。','Every level is complete. Enjoy the finished scene or return home.','Все уровни пройдены. Можно полюбоваться результатом или вернуться на главную.'],
- 'overview-close':['继续欣赏','Enjoy the result','Остаться здесь'],
- 'overview-home':['返回首页']
-};
-for(const [id,labels] of Object.entries(overviewLabels)){
- if(labels.length>1)newTranslation(...labels);
- $(id).textContent=translate(labels[0]);
-}
-const overview=$('overview');
-$('overview-open').onclick=()=>{
- if(loading||window.zenWelcome||window.zenPaused||adBusy||finished.size!==levels.length)return;
- stop();endReview();
- $('overview-count').textContent=finished.size+' / '+levels.length;
- overview.showModal();
-};
-$('overview-close').onclick=()=>overview.close();
-$('overview-home').onclick=()=>{overview.close();$('home').click()};
 let sceneGuide, residueCue;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function showPolishCue(cls,x,y,lifetime){
@@ -111,7 +91,7 @@ function hideSceneCues(){
 }
 window.addEventListener('resize',hideSceneCues);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hideSceneCues()});
-function sceneGuideKey(){return level+':'+(surface?surface.index+Number(washAfterTargets.has(level)):phase)}
+function sceneGuideKey(){return level+':'+(surface?surface.index+Number(washAfterTargets.has(level)):phase)+((level===1||level===2)?':tap':'')}
 function acceptSceneGuide(){
  sceneGuide?.remove();sceneGuide=null;
  const key=sceneGuideKey();
@@ -136,10 +116,8 @@ function showSceneGuide(){
   const targets=left.map(p=>({p,...centerOf(p)})).filter(({x,y})=>x>22&&x<innerWidth-22&&y>54&&y<innerHeight-52);
   targets.sort((a,b)=>Math.hypot(a.x-innerWidth/2,a.y-innerHeight/2)-Math.hypot(b.x-innerWidth/2,b.y-innerHeight/2));
   point=targets[0];if(!point)return;
-  kind=point.p.barnacle?'pluck':point.p.dock?'drop':level===1?(matchMedia('(pointer: coarse)').matches?'pinch':'hold'):level===2?(phase?'knock':'scoop'):({10:'cutter',26:'key',32:'shears',38:'light'})[level]||targetTools[level];
+  kind=point.p.barnacle?'pluck':point.p.dock?'drop':({1:'pimple',2:phase?'knock':'scoop',10:'cutter',26:'key',32:'shears',38:'light'})[level]||targetTools[level];
   if(kind==='drop')to=centerOf({el:point.p.bin});
-  if(kind==='scoop')to={x:point.x+22,y:point.y-23};
-  if(kind==='pluck')to={x:point.x+10,y:point.y-21};
   if(kind==='net'||kind==='comb'||kind==='glue'){
     const dx=kind==='net'?25:kind==='glue'?11:0,dy=kind==='net'?-8:kind==='glue'?15:24;
     to={x:point.x+dx,y:point.y+dy};point={x:point.x-dx,y:point.y-dy};
@@ -161,7 +139,7 @@ function showSceneGuide(){
  const margin=Math.min(104,innerWidth/2);
  label.style.left=Math.max(margin-point.x,Math.min(innerWidth-margin-point.x,0))+'px';
  if(point.y>innerHeight-115)el.classList.add('above');
- el.innerHTML='<i class="zen-guide-track"></i><i class="zen-guide-contact"></i><i class="zen-guide-contact second"></i>';
+ el.innerHTML='<i class="zen-guide-track"></i><i class="zen-guide-contact"></i>';
  el.append(label)
 }
 function polishEffect(x,y,kind){
@@ -194,99 +172,16 @@ function nudgeSort(p,x,y){
  }
 }
 
-const squeezePointers=new Map();
-let squeezeTarget=null,squeezeTimer;
-function nearestPimple(x,y,extra=0){
- let target=null,nearest=Infinity;
- for(const p of left){
-  const r=p.el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  const distance=Math.hypot(x-cx,y-cy);
-  if(distance<=Math.max(17,r.width/2+6+extra)&&distance<nearest){target={p,x:cx,y:cy};nearest=distance}
- }
- return target;
-}
-function showPimpleSqueeze(target,span=0){
- clearTimeout(squeezeTimer);
- squeezeTarget?.p.el.classList.remove('squeezed');
- squeezeTarget=target&&{...target,span};
- const hands=$('squeeze-hands');
- hands.toggleAttribute('hidden',!target);
- hands.classList.toggle('holding',!!target&&!span);
- if(!target)return;
- target.p.el.classList.add('squeezed');
- Object.assign(hands.style,{left:target.x+'px',top:target.y+'px'});
- hands.style.setProperty('--squeeze-gap',(span?Math.min(38,span/2):30)+'px');
-}
-function clearPimpleSqueeze(){
- squeezePointers.clear();
- showPimpleSqueeze(null);
- showTouchAim(null,false);
-}
-function finishPimpleSqueeze(){
- const target=squeezeTarget;
- clearPimpleSqueeze();
- if(target&&!window.zenPaused&&!document.hidden&&!adBusy&&level===1)hit(target.p,target.x,target.y);
-}
-function startPimpleSqueeze(e){
- if(squeezePointers.size>=2)return;
- const x=e.clientX,y=e.clientY,touch=e.pointerType==='touch';
- const r=stage.getBoundingClientRect();
- if(x<r.left||x>r.right||y<r.top||y>r.bottom+56)return;
- const first=squeezePointers.values().next().value;
- if(first&&(!first.touch||!touch))return;
- const span=first?Math.hypot(x-first.x,y-first.y):0;
- if(first&&(span<12||span>150))return;
- const a=aimEvent(e);
- const target=first?nearestPimple((first.x+x)/2,(first.y+y)/2,5):nearestPimple(x,y,touch?5:0)||(touch?nearestPimple(a.x,a.y,5):null);
- if(!target&&!touch)return;
- squeezePointers.set(e.pointerId,{x,y,touch,startX:x,startY:y,started:performance.now()});
- document.body.setPointerCapture(e.pointerId);
- showPimpleSqueeze(target,span);
- if(touch){if(!target)showTouchAim(a);else showTouchAim(null,false)}
- if(target){
-  acceptSceneGuide();beginPlay();
-  if(!touch&&!first)squeezeTimer=setTimeout(finishPimpleSqueeze,440);
- }
-}
-function movePimpleSqueeze(e){
- const pointer=squeezePointers.get(e.pointerId);
- if(!pointer||squeezeTarget?.releasing)return;
- noteTouch(e);
- pointer.x=e.clientX;pointer.y=e.clientY;
- if(squeezePointers.size===1){
-  const moved=Math.hypot(pointer.x-pointer.startX,pointer.y-pointer.startY)>18;
-  if(moved){showPimpleSqueeze(null);showTouchAim(null,false)}
-  return;
- }
- const [a,b]=squeezePointers.values();
- const span=Math.hypot(a.x-b.x,a.y-b.y),x=(a.x+b.x)/2,y=(a.y+b.y)/2;
- if(squeezeTarget&&Math.hypot(x-squeezeTarget.x,y-squeezeTarget.y)>30){showPimpleSqueeze(null);return}
- if(!squeezeTarget){const target=nearestPimple(x,y,6);if(target)showPimpleSqueeze(target,span);return}
- const initial=squeezeTarget.span||span;
- const progress=Math.min(1,Math.max(0,(initial-span)/Math.max(8,initial*.28)));
- const gap=6+(Math.min(38,initial/2)-6)*(1-progress);
- $('squeeze-hands').style.setProperty('--squeeze-gap',gap+'px');
- if(progress>=.7&&!squeezeTarget.armed){squeezeTarget.armed=true;haptic(8)}
-}
-function endPimpleSqueeze(e){
- const pointer=squeezePointers.get(e.pointerId);
- if(!pointer)return;
- noteTouch(e);
- if(pointer.touch){
-  // A successful pinch or single-finger press releases after lifting.
-  if(squeezePointers.size===2){
-   if(!squeezeTarget?.armed){clearPimpleSqueeze();return}
-   squeezeTarget.releasing=true;squeezePointers.delete(e.pointerId);return;
-  }
-  const stayed=Math.hypot(e.clientX-pointer.startX,e.clientY-pointer.startY)<=18;
-  if(squeezeTarget&&(squeezeTarget.releasing||(stayed&&performance.now()-pointer.started>=180)))finishPimpleSqueeze();else clearPimpleSqueeze();
- }else clearPimpleSqueeze();
- showTouchAim(null,false);
-}
-function pimpleBurst(x,y){
- const el=document.createElement('span');el.className='pimple-burst';
+function animatePimple(p,x,y){
+ if(reduceMotion.matches){p.el.remove();return}
+ const hands=$('squeeze-hands').cloneNode(true);
+ hands.removeAttribute('id');hands.removeAttribute('hidden');hands.classList.add('squeeze-hands','tap-effect');
+ Object.assign(hands.style,{left:x+'px',top:y+'px'});document.body.append(hands);
+ hands.animate([{opacity:1},{opacity:1,offset:.62},{opacity:0}],{duration:310}).onfinish=()=>hands.remove();
+ p.el.animate([{transform:'scale(1)'},{transform:'scale(.72,1.08)',offset:.4},{transform:'scale(1.3,.62)',opacity:.72,offset:.55},{transform:'scale(.35)',opacity:0}],{duration:380,easing:'ease-out'}).onfinish=()=>p.el.remove();
+ const el=document.createElement('span');el.className='pimple-burst tap-effect';
  Object.assign(el.style,{left:x+'px',top:y+'px'});document.body.append(el);
- el.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{offset:.28,transform:'translate(-50%,-19px) scale(1.18)',opacity:1},{transform:'translate(8px,-65px) rotate(35deg) scale(.55)',opacity:0}],{duration:560,easing:'ease-out'}).onfinish=()=>el.remove();
+ el.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{offset:.28,transform:'translate(-50%,-19px) scale(1.18)',opacity:1},{transform:'translate(8px,-65px) rotate(35deg) scale(.55)',opacity:0}],{delay:155,duration:460,easing:'ease-out',fill:'backwards'}).onfinish=()=>el.remove();
 }
 const actionTools={
  shovel:`<path d="M3-8 21-26c3-3 7-2 8 1 1 2 0 4-2 6L10 0Z" fill="url(#tool-wood)" stroke="#824c32"/>
@@ -406,22 +301,7 @@ function showActionTool(tool,x,y){
  el.removeAttribute('hidden');
  return el;
 }
-let hammerSwing;
-function strikeHoof(e,selected){
- const x=e.clientX,y=e.clientY;
- const p=selected||findTarget(x,y);if(!p)return;
- const r=p.el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
- beginPlay();
- const tool=showActionTool('hammer',cx,cy);
- hammerSwing?.cancel();
- hammerSwing=tool.animate([{rotate:'-26deg',translate:'0 -12px'},{rotate:'8deg',translate:'0 0',offset:.56},{rotate:'0deg',opacity:0}],{duration:230});
- hammerSwing.onfinish=()=>{if(tool.dataset.tool==='hammer')tool.setAttribute('hidden','')};
- acceptSceneGuide();
- if(++p.strikes===2){hit(p,cx,cy);return}
- p.el.classList.add('seated');
- haptic(9);texture('hammer');polishEffect(cx,cy,'metal');
-}
-const targetTools={2:'shovel',12:'net',16:'comb',21:'net',27:'glue'};
+const targetTools={12:'net',16:'comb',21:'net',27:'glue'};
 function strokeTargets(a,b){
  const tool=targetTools[level];if(!tool)return;
  showActionTool(tool,b.x,b.y);
@@ -434,7 +314,7 @@ function strokeTargets(a,b){
   if(Math.hypot(cx-a.x-t*dx,cy-a.y-t*dy)>radius)continue;
   acceptSceneGuide();
   p.work=(p.work||0)+Math.min(distance,radius);
-  const required=tool==='glue'?Math.max(12,r.height*.58):tool==='shovel'?9:5;
+  const required=tool==='glue'?Math.max(12,r.height*.58):5;
   if(tool==='glue')p.el.style.setProperty('--mended',String(Math.min(100,100*p.work/required)));
   if(p.work>=required){hit(p,cx,cy);if(drag===null)return}
  }
@@ -1023,12 +903,15 @@ function laterTargets(n){
 function tapTarget(p){
  if(!p||!left.includes(p))return;
  beginPlay();
- const r=p.el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
- if(p.tool){
-   const tool=document.createElementNS('http://www.w3.org/2000/svg','svg');
-   tool.setAttribute('class','snip-tool');tool.setAttribute('aria-hidden','true');tool.setAttribute('viewBox','-34 -34 68 68');
-   tool.innerHTML=actionTools[p.tool];Object.assign(tool.style,{left:x+'px',top:y+'px'});document.body.append(tool);
-   tool.animate([{opacity:0,rotate:'16deg'},{opacity:1,rotate:'-9deg',offset:.28},{opacity:0,rotate:'-14deg'}],{duration:230}).onfinish=()=>tool.remove()
+ const {x,y}=centerOf(p);
+ if(p.tool&&!reduceMotion.matches){
+  const tool=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  tool.setAttribute('class','tap-tool tap-effect');tool.setAttribute('aria-hidden','true');tool.setAttribute('viewBox','-34 -34 68 68');
+  tool.innerHTML=actionTools[p.tool];Object.assign(tool.style,{left:x+'px',top:y+'px'});document.body.append(tool);
+  const frames=p.tool==='hammer'?[{rotate:'-26deg',transform:'translateY(-12px)'},{rotate:'8deg',transform:'none',offset:.52},{opacity:0,rotate:'0deg'}]:
+   p.tool==='shovel'?[{transform:'translate(-8px,9px)',rotate:'18deg'},{transform:'none',rotate:'0deg',offset:.34},{transform:'translate(11px,-16px)',rotate:'-18deg',opacity:0}]:
+   [{opacity:0,rotate:'16deg'},{opacity:1,rotate:'-9deg',offset:.28},{opacity:0,rotate:'-14deg'}];
+  tool.animate(frames,{duration:230,easing:'ease-out'}).onfinish=()=>tool.remove();
  }
  hit(p,x,y)
 }
