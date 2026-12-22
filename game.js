@@ -24,10 +24,10 @@ function touchAim(x,y,height=innerHeight){
  return {x,y:y-lift};
 }
 function aimEvent(e){return e.pointerType==='touch'?touchAim(e.clientX,e.clientY):{x:e.clientX,y:e.clientY}}
-function showTouchAim(point,visible=true){
+function showTouchAim(point,visible=true,mode=''){
  const el=$('touch-aim');
  el.hidden=!visible;
- if(visible)Object.assign(el.style,{left:point.x+'px',top:point.y+'px'});
+ if(visible){el.dataset.mode=mode;Object.assign(el.style,{left:point.x+'px',top:point.y+'px'})}
 }
 function centerOf(p){
  const r=p.el.getBoundingClientRect();
@@ -152,7 +152,8 @@ function layout(){
  let w=Math.min(Math.max(innerWidth,Math.min(innerWidth*zoom[level],innerHeight*1.55)),innerHeight*ratio[level]*(level===2?.85:1)),h=w/ratio[level]*(level===3&&innerHeight>innerWidth?1.28:1);
  Object.assign(stage.style,{width:w+'px',height:h+'px',left:(innerWidth-w)/2+'px',right:'auto',top:(innerHeight-h)/2+'px',bottom:'auto'})
 }
-window.onresize=layout;
+window.onresize=()=>{stop();layout()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 let loadVersion = 0;
 let loading = false;
 let upcoming;
@@ -177,7 +178,7 @@ async function start(n) {
   indicator.disabled = true;
   indicator.textContent = '正在加载…';
   indicator.hidden = version !== 1;
-  const delay = setTimeout(() => { indicator.hidden = false }, 250);
+  const delay = setTimeout(() => { if (version === loadVersion) indicator.hidden = false }, 250);
   const image = upcoming?.index === n ? upcoming.image : prepareScene(n, 'high');
   upcoming = null;
   image.fetchPriority = 'high';
@@ -204,12 +205,17 @@ async function start(n) {
   window.zenReady();
   beginPlay();showSceneGuide();
   const next = (n + 1) % levels.length;
-  upcoming = {index: next, image: prepareScene(next, 'low')};
+  const prefetch=()=>{
+    if(version!==loadVersion||window.zenWelcome||document.hidden||navigator.connection?.saveData)return;
+    if(upcoming?.index!==next)upcoming={index:next,image:prepareScene(next,'low')};
+  };
+  if(window.requestIdleCallback)window.requestIdleCallback(prefetch,{timeout:1500});
+  else setTimeout(prefetch,450);
 }
 
 function renderScene(n, image){
  stop();endReview();surface=null;
- $('compare').hidden=true;
+ $('compare').hidden=true;$('overview-open').hidden=true;
  level=n;score=phase=0;left=[];stage.replaceChildren();stage.classList.remove('result-stars');delete stage.dataset.sortStyle;$('targets').replaceChildren();
  const [name,msg]=levels[n];document.body.classList.toggle('other',!!n);$('game').hidden=!!n;
  stage.hidden = !n;
@@ -252,7 +258,7 @@ function complete(material){
  stop();
  finished.add(level);zenSave(['done'],[JSON.stringify([...finished])]);
  $('hint').className='done';$('msg').textContent=finished.size===levels.length?'全部关卡完成！':levels[level][2];$('again').textContent=level===levels.length-1?'从头再玩':'下一关';
- hideSceneCues();$('compare').hidden=false;
+ hideSceneCues();$('compare').hidden=false;$('overview-open').hidden=finished.size!==levels.length;
  if(level===38)stage.classList.add('result-stars');
  showSceneFinish();playFinish(material||stage.dataset.sortStyle);
 }
@@ -280,7 +286,7 @@ function scrape(e){
  if(pinched){
   if(touchGesture){
    const c=centerOf(pinched);
-   Object.assign($('finger').style,{left:c.x+'px',top:c.y+'px'});
+   showTouchAim(c,true,'target');
    // Keep the real target selected and pluck only when the finger leaves.
    return;
   }
@@ -289,14 +295,15 @@ function scrape(e){
   if(Math.hypot(x-last.x,y-last.y)>=8)pluckBarnacle();
   return;
  }
- if(held){moveSort(held,x,y);return}
- if(touchGesture)showTouchAim(aim);
+ if(held){const point=sortAim(e,held);moveSort(held,point.x,point.y);return}
+ if(touchGesture&&surface?.tool!=='spray')showTouchAim(aim);
  const a=last||aim,b=aim;last=b;
  if(surface){wash(a,b);return}
  if(level===10){sliceSoap(a,b);return}
  strokeTargets(a,b);
 }
 function stop(){
+ if(typeof pauseWash==='function')pauseWash();
  if(typeof stopWashAudio==='function')stopWashAudio();
  if(level===1)clearPimpleSqueeze();
  if(held){clearSort(held);held.el.style.left=held.x+'%';held.el.style.top=held.y+'%';held=null}
@@ -320,13 +327,14 @@ window.onpointerdown=e=>{
  }
  if(left[0]?.barnacle){
   pinched=touchTarget(e);if(!pinched)return;
-  acceptSceneGuide();pinched.el.classList.add('pinched');$('finger').removeAttribute('hidden');
+  acceptSceneGuide();pinched.el.classList.add('pinched');if(!touch)$('finger').removeAttribute('hidden');
  }else if(left[0]?.dock){
   held=left.find(p=>p.el.contains(e.target))||(touch?touchTarget(e):null);if(!held)return;
   const c=centerOf(held);
-  held.grab=aimEvent(e);
+  held.grab=c;held.origin={x:e.clientX,y:e.clientY,center:c};
   offset=touch?{x:0,y:0}:{x:e.clientX-c.x,y:e.clientY-c.y};
-  acceptSceneGuide();held.el.classList.add('lifted');held.bin.classList.add('glow')
+  acceptSceneGuide();held.el.classList.add('lifted');held.bin.classList.add('glow');
+  if(touch)held.bin.classList.add('touch-slot');
  }
  beginPlay();drag=e.pointerId;touchGesture=touch;
  document.body.setPointerCapture(drag);if(pinched)document.body.style.cursor='none';scrape(e)
@@ -344,10 +352,10 @@ window.onpointerup=e=>{
  }
  if(pinched){pluckBarnacle();return}
  if(held){
-  const {x,y}=aimEvent(e);
+  const {x,y}=sortAim(e,held);
   if(sortFits(held,x,y)){const p=held;held=null;hit(p,x,y)}
   else nudgeSort(held,x,y);
- }
+ }else if(surface)flushWash(surface,false);
  stop()
 };
 window.onpointercancel=window.onlostpointercapture=e=>{

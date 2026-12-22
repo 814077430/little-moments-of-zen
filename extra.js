@@ -74,6 +74,26 @@ const washGuidePaths={
 };
 const repeatGuide=new Set(['sponge','toothbrush','brush','cloth','polish','eraser','grooves']);
 for(const labels of Object.values(guideLabels))newTranslation(...labels);
+const overviewLabels={
+ 'overview-open':['完成总览','Completion overview','Итоги игры'],
+ 'overview-title':['一段放松时光，圆满完成','A quiet journey, complete','Путешествие завершено'],
+ 'overview-note':['所有关卡都已完成。可以继续欣赏成果，也可以回到首页。','Every level is complete. Enjoy the finished scene or return home.','Все уровни пройдены. Можно полюбоваться результатом или вернуться на главную.'],
+ 'overview-close':['继续欣赏','Enjoy the result','Остаться здесь'],
+ 'overview-home':['返回首页']
+};
+for(const [id,labels] of Object.entries(overviewLabels)){
+ if(labels.length>1)newTranslation(...labels);
+ $(id).textContent=translate(labels[0]);
+}
+const overview=$('overview');
+$('overview-open').onclick=()=>{
+ if(loading||window.zenWelcome||window.zenPaused||adBusy||finished.size!==levels.length)return;
+ stop();endReview();
+ $('overview-count').textContent=finished.size+' / '+levels.length;
+ overview.showModal();
+};
+$('overview-close').onclick=()=>overview.close();
+$('overview-home').onclick=()=>{overview.close();$('home').click()};
 let sceneGuide, residueCue;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function showPolishCue(cls,x,y,lifetime){
@@ -219,7 +239,7 @@ function startPimpleSqueeze(e){
  const a=aimEvent(e);
  const target=first?nearestPimple((first.x+x)/2,(first.y+y)/2,5):nearestPimple(x,y,touch?5:0)||(touch?nearestPimple(a.x,a.y,5):null);
  if(!target&&!touch)return;
- squeezePointers.set(e.pointerId,{x,y,touch,startX:x,startY:y});
+ squeezePointers.set(e.pointerId,{x,y,touch,startX:x,startY:y,started:performance.now()});
  document.body.setPointerCapture(e.pointerId);
  showPimpleSqueeze(target,span);
  if(touch){if(!target)showTouchAim(a);else showTouchAim(null,false)}
@@ -235,16 +255,13 @@ function movePimpleSqueeze(e){
  pointer.x=e.clientX;pointer.y=e.clientY;
  if(squeezePointers.size===1){
   const moved=Math.hypot(pointer.x-pointer.startX,pointer.y-pointer.startY)>18;
-  if(pointer.touch&&moved){
-   const a=aimEvent(e),target=nearestPimple(a.x,a.y,6);
-   if(target?.p!==squeezeTarget?.p)showPimpleSqueeze(target);
-   showTouchAim(a,!target);
-  }else if(!pointer.touch&&moved)showPimpleSqueeze(null);
+  if(moved){showPimpleSqueeze(null);showTouchAim(null,false)}
   return;
  }
  const [a,b]=squeezePointers.values();
- const span=Math.hypot(a.x-b.x,a.y-b.y);
- if(!squeezeTarget){const target=nearestPimple((a.x+b.x)/2,(a.y+b.y)/2,6);if(target)showPimpleSqueeze(target,span);return}
+ const span=Math.hypot(a.x-b.x,a.y-b.y),x=(a.x+b.x)/2,y=(a.y+b.y)/2;
+ if(squeezeTarget&&Math.hypot(x-squeezeTarget.x,y-squeezeTarget.y)>30){showPimpleSqueeze(null);return}
+ if(!squeezeTarget){const target=nearestPimple(x,y,6);if(target)showPimpleSqueeze(target,span);return}
  const initial=squeezeTarget.span||span;
  const progress=Math.min(1,Math.max(0,(initial-span)/Math.max(8,initial*.28)));
  const gap=6+(Math.min(38,initial/2)-6)*(1-progress);
@@ -257,8 +274,12 @@ function endPimpleSqueeze(e){
  noteTouch(e);
  if(pointer.touch){
   // A successful pinch or single-finger press releases after lifting.
-  if(squeezePointers.size===2){if(squeezeTarget){squeezeTarget.releasing=true;squeezeTarget.wasPinch=true;}squeezePointers.delete(e.pointerId);return}
-  if(squeezeTarget&&(!squeezeTarget.wasPinch||squeezeTarget.armed))finishPimpleSqueeze();else clearPimpleSqueeze();
+  if(squeezePointers.size===2){
+   if(!squeezeTarget?.armed){clearPimpleSqueeze();return}
+   squeezeTarget.releasing=true;squeezePointers.delete(e.pointerId);return;
+  }
+  const stayed=Math.hypot(e.clientX-pointer.startX,e.clientY-pointer.startY)<=18;
+  if(squeezeTarget&&(squeezeTarget.releasing||(stayed&&performance.now()-pointer.started>=180)))finishPimpleSqueeze();else clearPimpleSqueeze();
  }else clearPimpleSqueeze();
  showTouchAim(null,false);
 }
@@ -647,28 +668,49 @@ function residuePoint(pixels){
  }
  return best&&[(best[0]+.5)*2,(best[1]+.5)*225/112]
 }
-function coachWash(pixels,fraction,a,b,now){
- const guide=surface.coaching;
- if(fraction>=1||fraction-guide.progress>=.0035){
-   guide.progress=fraction;guide.stalled=guide.distance=0;
-   residueCue?.remove();residueCue=null;
- }else{
-   const elapsed=now-guide.last;
-   if(elapsed>950)guide.stalled=guide.distance=0;
-   else guide.stalled+=Math.min(120,elapsed);
-   guide.distance+=Math.min(48,Math.hypot(b.x-a.x,b.y-a.y));
-   if(guide.stalled>=1300&&guide.distance>=28&&now>=guide.nextHint){
-     const patch=residuePoint(pixels||washPixels(surface.c));
-     if(patch){
-       const {x,y}=washScreenPoint(surface.canvas,...patch);
-       residueCue?.remove();
-       residueCue=showPolishCue('zen-residue',x,y,1250);
-       guide.nextHint=now+3600;
-     }
-     guide.stalled=guide.distance=0;
+function resetWashEffort(guide){guide.stalled=guide.distance=guide.wrong=0;guide.near=null}
+function nearbyResidue(pixels,x,y,radius){
+ const px=x/2-.5,py=y*112/225-.5,range=radius/2;
+ let best=null,closest=range**2;
+ for(let j=Math.max(0,Math.ceil(py-range));j<Math.min(112,py+range);j++){
+   for(let i=Math.max(0,Math.ceil(px-range));i<Math.min(200,px+range);i++){
+     const d=(i-px)**2+(j-py)**2;
+     if(d<closest&&pixels[(j*200+i)*4+3]>=12){closest=d;best=[2*(i+.5),225*(j+.5)/112]}
    }
  }
- guide.last=now
+ return best;
+}
+function trackWash(s,a,b,now,near){
+ const guide=s.coaching,d=Math.hypot(b.x-a.x,b.y-a.y),elapsed=now-guide.last;
+ if(d<=.5)return;
+ if(elapsed>550)resetWashEffort(guide);
+ else guide.stalled+=Math.min(120,elapsed);
+ guide.distance+=Math.min(48,d);
+ if(near){guide.near=near;guide.wrong+=Math.min(48,d)}
+ guide.last=now;
+}
+function coachWash(s,now){
+ const guide=s.coaching;
+ if(guide.stalled<1300||guide.distance<28||now<guide.nextHint)return;
+ const direction=guide.near&&guide.wrong>=guide.distance*.55;
+ const patch=direction?guide.near:residuePoint(s.pixels);
+ if(patch){
+   const {x,y}=washScreenPoint(s.canvas,...patch);
+   residueCue?.remove();
+   residueCue=showPolishCue(direction?'zen-residue zen-direction':'zen-residue',x,y,direction?1700:1250);
+   if(direction){
+     const vertical=s.tool==='squeegee'||level===37;
+     const label=document.createElement('b');
+     const kind=s.tool==='squeegee'?'squeegee':vertical?'grooves':'polish';
+     label.textContent=translate(guideLabels[kind][0]);
+     label.style.left=Math.max(85-x,Math.min(innerWidth-85-x,0))+'px';
+     residueCue.dataset.axis=s.tool==='squeegee'?'down':vertical?'vertical':'horizontal';
+     if(y<74)residueCue.dataset.label='below';
+     residueCue.removeAttribute('aria-hidden');residueCue.append(label);
+   }
+   guide.nextHint=now+3600;
+ }
+ resetWashEffort(guide);
 }
 const washDetails={
  tea:'<svg viewBox="0 0 60 30"><path pathLength="1" d="M4 10Q25 28 56 17"/><path pathLength="1" d="M15 7Q31 18 46 13"/></svg>',
@@ -707,63 +749,56 @@ function beginWash(index=0){
  canvas.className='surface';
  canvas.width=800;canvas.height=450;
  stage.append(canvas);
- const c=canvas.getContext('2d',{willReadFrequently:true});
+ const c=canvas.getContext('2d');
  c.scale(2,2);
  const [kind,msg,tool]=washes[level][index];
  paintMaterial(c,kind);
  const pixels=washPixels(c),initial=washAlpha(pixels);
  const detail=washDetails[kind]&&(kind!=='rinse'||level===30)?kind:null;
- surface={canvas,c,kind,tool,index,initial,detail,pixels:detail?pixels:null,stamp:0,coaching:{alpha:initial,progress:0,stalled:0,distance:0,last:performance.now(),nextHint:0}};
+ const now=performance.now();
+ surface={canvas,c,kind,tool,index,initial,detail,pixels,detailPixels:detail?pixels:null,stamp:-Infinity,lastRead:now,timer:null,contact:null,coaching:{alpha:initial,stalled:0,distance:0,wrong:0,last:now,nextHint:0}};
  $('msg').textContent=msg;
  $('total').textContent='%';
  updateWash(0)
 }
 function updateWash(fraction){
  const progress=Math.floor(100*(surface.index+fraction)/washes[level].length);
- $('num').textContent=progress;
+ if(surface.shown===progress)return;
+ surface.shown=progress;$('num').textContent=progress;
  $('bar').style.width=progress+'%'
 }
-function wash(a,b){
- const {canvas,c,kind,tool,index,initial,detail,coaching}=surface;
- const r=canvas.getBoundingClientRect();
- const local=p=>[(p.x-r.left)*400/r.width,(p.y-r.top)*225/r.height];
- const [x,y]=local(b);
- if(x<0||x>400||y<0||y>225)return;
- showActionTool(tool,b.x,b.y);
- if(!washTravel(tool,a,b)){
-   if(Math.hypot(b.x-a.x,b.y-a.y)>.5)coachWash(null,coaching.progress,a,b,performance.now());
-   return;
- }
- c.globalCompositeOperation='destination-out';
- const width=toolWidths[tool];
- c.lineWidth=Math.max(width*.82,Math.min(width*1.35,width*410/r.width));
- c.lineCap='round';
- if(tool==='squeegee'){
-   const [ax,ay]=local(a),half=width*.46;
-   c.beginPath();c.moveTo(ax-half,ay);c.lineTo(ax+half,ay);c.lineTo(x+half,y);c.lineTo(x-half,y);c.closePath();c.fill();
- }else{c.beginPath();c.moveTo(...local(a));c.lineTo(x+.01,y);c.stroke()}
- const now=performance.now(),pixels=washPixels(c),alpha=washAlpha(pixels);
+// 每笔仍立即擦除；合并像素读取，松手时结算最后一笔。
+const washSampleInterval=48;
+function flushWash(s=surface,activeStroke=true){
+ if(!s?.contact)return;
+ clearTimeout(s.timer);s.timer=null;
+ if(s!==surface||loading||window.zenWelcome||window.zenPaused||adBusy||document.hidden||menu.open)return;
+ const b=s.contact;s.contact=null;
+ const {canvas,c,kind,tool,index,initial,detail,coaching}=s;
+ const now=s.lastRead=performance.now(),pixels=s.pixels=washPixels(c),alpha=washAlpha(pixels);
  const fraction=initial?Math.min(1,(1-alpha/initial)/.93):1;
  const contact=tool==='spray'?'water':kind==='lather'?'foam':kind;
  if(alpha<coaching.alpha){
    acceptSceneGuide();
-   if(fraction<1)washAudio(({tea:'tea',tarnish:'tarnish',sand:'sand'})[detail]||tool);
-   if(now-surface.stamp>=(detail?145:95)||fraction===1){
+   resetWashEffort(coaching);
+   residueCue?.remove();residueCue=null;
+   if(activeStroke&&fraction<1)washAudio(({tea:'tea',tarnish:'tarnish',sand:'sand'})[detail]||tool);
+   if(now-s.stamp>=(detail?145:95)||fraction===1){
      if(detail){
-       const point=clearedPatch(surface.pixels,pixels);
+       const point=clearedPatch(s.detailPixels,pixels);
        if(point)washDetail(detail,...point);
-       surface.pixels=pixels;
+       s.detailPixels=pixels;
      }else{
        const material=({spray:'water',sponge:'sponge',cloth:'fabric',eraser:'chalk',squeegee:'water',clippers:'fabric',polish:'metal'})[tool]||({foam:'sponge',water:'water'})[kind]||'earth';
        polishEffect(b.x,b.y,material);
        if(!reduceMotion.matches)for(let i=0;i<2;i++)particle(b.x,b.y,contact);
      }
-     surface.stamp=now;
+     s.stamp=now;
    }
- }
- coachWash(pixels,fraction,a,b,now);coaching.alpha=alpha;
+ }else if(activeStroke)coachWash(s,now);
+ coaching.alpha=alpha;
  updateWash(fraction);
- const tick=Math.floor(fraction*10);if(tick>(surface.hapticStep||0)){surface.hapticStep=tick;haptic(7)}
+ const tick=Math.floor(fraction*10);if(tick>(s.hapticStep||0)){s.hapticStep=tick;haptic(7)}
  if(fraction<1)return;
  hideSceneCues();canvas.remove();surface=null;
  if(!detail){
@@ -775,6 +810,41 @@ function wash(a,b){
    beginWash(index+1);
    stop();showSceneGuide();
  }else complete(kind)
+}
+function pauseWash(){
+ if(!surface)return;
+ clearTimeout(surface.timer);surface.timer=null;surface.rect=null;
+ resetWashEffort(surface.coaching);surface.coaching.last=performance.now();
+}
+function wash(a,b){
+ const s=surface,{canvas,c,tool}=s;
+ const r=s.rect??=canvas.getBoundingClientRect();
+ const local=p=>[(p.x-r.left)*400/r.width,(p.y-r.top)*225/r.height];
+ const [x,y]=local(b);
+ if(x<0||x>400||y<0||y>225){
+   $('brush').setAttribute('hidden','');showTouchAim(null,false);resetWashEffort(s.coaching);return;
+ }
+ showActionTool(tool,b.x,b.y);
+ if(tool==='spray')showTouchAim(b,true,'spray');
+ const now=performance.now(),valid=washTravel(tool,a,b),width=toolWidths[tool];
+ const strokeWidth=Math.max(width*.82,Math.min(width*1.35,width*410/r.width));
+ const moving=Math.hypot(b.x-a.x,b.y-a.y)>.5;
+ if(moving){
+   const near=valid?null:nearbyResidue(s.pixels,x,y,strokeWidth*.6);
+   trackWash(s,a,b,now,near);
+ }
+ if(!valid){if(moving&&s.timer===null)coachWash(s,now);return}
+ c.globalCompositeOperation='destination-out';
+ c.lineWidth=strokeWidth;
+ c.lineCap='round';
+ if(tool==='squeegee'){
+   const [ax,ay]=local(a),half=width*.46;
+   c.beginPath();c.moveTo(ax-half,ay);c.lineTo(ax+half,ay);c.lineTo(x+half,y);c.lineTo(x-half,y);c.closePath();c.fill();
+ }else{c.beginPath();c.moveTo(...local(a));c.lineTo(x+.01,y);c.stroke()}
+ s.contact=b;
+ const wait=washSampleInterval-(now-s.lastRead);
+ if(wait<=0)flushWash(s);
+ else if(s.timer===null)s.timer=setTimeout(()=>flushWash(s),wait);
 }
 function sortPaint(d,color,edge){
  return `<path d="${d}" fill="${color}"/><path d="${d}" fill="url(#sort-coat)" stroke="${edge}"/>`
@@ -848,6 +918,13 @@ function tidyRoom(){
    return p
  })
 }
+function sortAim(e,p){
+ const aim=aimEvent(e);
+ if(e.pointerType!=='touch')return aim;
+ const {x,y,center}=p.origin,dx=e.clientX-x,dy=e.clientY-y;
+ const lift=Math.min(1,Math.hypot(dx,dy)/38);
+ return {x:aim.x+(center.x-x)*(1-lift),y:e.clientY+(center.y-y)*(1-lift)+(aim.y-e.clientY)*lift};
+}
 function sortFits(p,x,y){
  const r=p.bin.getBoundingClientRect();
  const dx=Math.abs(x-offset.x-r.left-r.width/2),dy=Math.abs(y-offset.y-r.top-r.height/2);
@@ -855,14 +932,14 @@ function sortFits(p,x,y){
  return dx<=r.width/2+px&&dy<=r.height/2+py
 }
 function moveSort(p,x,y){
- const r=stage.getBoundingClientRect();
+ const r=stage.getBoundingClientRect(),ready=sortFits(p,x,y);
  p.el.style.left=(x-offset.x-r.left)/r.width*100+'%';
  p.el.style.top=(y-offset.y-r.top)/r.height*100+'%';
- p.bin.classList.toggle('ready',sortFits(p,x,y))
+ p.bin.classList.toggle('ready',ready)
 }
 function clearSort(p){
  p.el.classList.remove('lifted');
- p.bin.classList.remove('glow','ready')
+ p.bin.classList.remove('glow','ready','touch-slot')
 }
 function seatSort(p){
  clearSort(p);
