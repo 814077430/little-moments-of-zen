@@ -25,11 +25,22 @@ dialog::backdrop{background:#032e548c;backdrop-filter:blur(6px)}
 .squeeze-left{--squeeze-direction:-1}.squeeze-right{--squeeze-direction:1}
 .squeeze-hands>g{animation:squeeze-in .31s ease-in-out both}
 @keyframes squeeze-in{0%{transform:translateX(calc(var(--squeeze-direction)*30px))}48%,65%{transform:translateX(calc(var(--squeeze-direction)*6px))}100%{transform:translateX(calc(var(--squeeze-direction)*19px))}}
-.mud{width:10cqh;cursor:pointer;filter:drop-shadow(0 3px 2px #45291377)}
-.nail{border-radius:50%;width:max(4cqh,16px);aspect-ratio:1;background:linear-gradient(135deg,#fff,#a4b5ce 70%);border:2px solid #52657b;box-shadow:0 4px 0 #394151,0 0 0 5px #ffdb61;animation:pulse 1s infinite alternate}
+.mud{width:10cqh;cursor:pointer}
+.mud svg{display:block;width:100%;transform:rotate(var(--mud-angle));filter:drop-shadow(0 2px 1px #45291370)}
+#stage .iron{width:100%;height:100%;pointer-events:none}
+.hoof-glint{opacity:0;stroke-dasharray:12 112;stroke-dashoffset:12}
+.hoof-finished .hoof-glint{animation:hoof-glint .62s .16s ease-out both}
+@keyframes hoof-glint{22%,65%{opacity:.76}to{opacity:0;stroke-dashoffset:-100}}
+.nail{display:grid;place-items:center;border-radius:50%;width:max(4cqh,16px);aspect-ratio:1;cursor:pointer}
+.nail::before,.nail-head{grid-area:1/1;border-radius:50%;aspect-ratio:1}
+.nail::before{content:'';width:74%;background:#44516a;box-shadow:inset 0 1px 2px #273648,0 0 0 3px #ffdb61b3;animation:hoof-nail-guide 1s infinite alternate}
+.nail-head{width:84%;translate:0 -22%;background:linear-gradient(145deg,#fff 8%,#dbe7f2 36%,#8499af 80%);border:1px solid #5b6b7d;box-shadow:0 3px 0 #465365,0 4px 3px #252c4199;transition:translate .15s,scale .15s,box-shadow .15s}
+#stage .nail.fixed{cursor:default;pointer-events:none}
+.nail.fixed::before{animation:none;box-shadow:inset 0 1px 2px #273648}
+.nail.fixed .nail-head{translate:0 0;scale:.79;background:linear-gradient(145deg,#edf4f9,#879aaf 78%);box-shadow:inset 0 1px 1px #fff9}
+@keyframes hoof-nail-guide{to{box-shadow:inset 0 1px 2px #273648,0 0 0 6px #ffdb6144}}
 @keyframes pulse{to{box-shadow:0 3px 0 #394151,0 0 0 8px #ffd84d55}}
-.nail{cursor:pointer;transition:scale .15s,background .15s}
-.nail.fixed{animation:none;box-shadow:inset 0 1px 3px #364463;scale:.66;background:linear-gradient(#a6bbcc,#5c7087);border-color:#5b7185;cursor:default;pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){.hoof-finished .hoof-glint,.nail::before{animation:none}.nail-head{transition:none}}
 #stage[data-sort-style]{--tray:#ffe8bd;--slot-light:#fff0da;--slot-shadow:#624738;--piece-shadow:#59372d}
 #stage[data-sort-style="fridge"]{--tray:#c8eee7;--slot-light:#ddfff9;--slot-shadow:#276b77;--piece-shadow:#204e61}
 #stage[data-sort-style="case"]{--tray:#d5e9f7;--slot-light:#dff4ff;--slot-shadow:#345a84;--piece-shadow:#284769}
@@ -102,6 +113,15 @@ body:not(.other) #compare{bottom:calc(7vh + 76px)}
 .before>*{position:absolute;translate:-50% -50%}
 .before .surface{left:50%;top:50%;width:100%;height:100%}
 #stage.review>:not(.before):not(img){visibility:hidden}
+#scene.whale-review :is(#whale-face,#targets,.whale-celebration){visibility:hidden}
+.whale-celebration{pointer-events:none}
+.whale-celebration circle{opacity:0;transform-box:fill-box;transform-origin:center}
+#scene.whale-relieved #fin{animation:whale-relief .78s .22s ease-in-out}
+.whale-relieved .whale-celebration circle{animation:whale-bubble .95s .22s ease-out}
+.whale-relieved .whale-celebration circle:nth-child(2){animation-delay:.3s}
+.whale-relieved .whale-celebration circle:nth-child(3){animation-delay:.4s}
+@keyframes whale-relief{0%,100%{rotate:none}36%{rotate:-9deg}69%{rotate:3deg}}
+@keyframes whale-bubble{0%{opacity:0;transform:translateY(8px) scale(.55)}22%{opacity:.88}100%{opacity:0;transform:translateY(-40px) scale(1.16)}}
 #brush{position:fixed;z-index:5;pointer-events:none;width:72px;height:72px;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 1px #32263159) drop-shadow(0 4px 5px #2c344633)}
 #brush[data-tool="hammer"],#brush[data-tool="shovel"]{width:84px;height:84px}
 #brush[data-tool="spray"]{width:132px;height:99px;translate:30% 4%}
@@ -243,24 +263,44 @@ html[lang=ru] footer{white-space:normal;text-align:center;width:max-content;max-
 @keyframes rim-trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes copper-glint{from{translate:-16% 0;scale:.7 1}to{translate:18% 0;scale:1.12 1}}
 @keyframes sand-slide{from{opacity:.9;transform:scale(1.1)}to{opacity:0;transform:translate(calc(var(--sand-drift,0px) + 7.5px - var(--grain,0) * 5px),28px) scale(.56)}}
-#stage>.lamp-sheen,#stage>.package-ribbon{inset:0;translate:none;pointer-events:none;z-index:2}
-.lamp-sheen svg,.package-ribbon svg{width:100%;height:100%;display:block}
-.lamp-sheen svg{fill:#fff0b3;opacity:.37;animation:lamp-reflection .75s ease-out both}
-.lamp-sheen path+path{fill:none;stroke:#fff5c8;stroke-width:1.25;stroke-linecap:round}
-@keyframes lamp-reflection{0%{opacity:0}45%{opacity:.85}100%{opacity:.37}}
-#stage .gift-empty{opacity:0;transition:opacity .3s ease-out}
+#stage>.package-ribbon{inset:0;translate:none;pointer-events:none;z-index:2}
+.package-ribbon svg{width:100%;height:100%;display:block}
+#stage>.before .sort-tray,#stage>.sort-tray{opacity:var(--sort-tray,1);transition:opacity .26s ease-out}
+#stage>.sort-tray.gift-empty{opacity:0}
 .package-ribbon svg{fill:#ec8f9c;stroke:#fff0c9;stroke-width:1.1;stroke-linejoin:round;filter:drop-shadow(0 2px 1px #973c604d)}
 .package-ribbon .ribbon-left,.package-ribbon .ribbon-right{transform-box:view-box;transform-origin:62% 77%;animation:ribbon-tighten .4s .14s ease-out both}
 .package-ribbon .ribbon-bow{transform-box:fill-box;transform-origin:center;animation:ribbon-knot .42s .32s ease-out both}
 .package-ribbon ellipse{fill:#f5b3a9}
 @keyframes ribbon-tighten{0%{opacity:0;scale:1.13 1.12}70%{opacity:1;scale:.98 .98}100%{scale:1}}
 @keyframes ribbon-knot{0%{opacity:0;scale:.35 .85}73%{opacity:1;scale:1.07 .94}100%{scale:1}}
+#stage>:is(.car-glaze,.bento-finish){inset:0;translate:none;pointer-events:none}
+.car-glaze svg,.bento-finish svg{display:block;width:100%;height:100%}
+.car-reflections{opacity:calc(var(--car-gloss,0)*.7);transition:opacity .22s ease-out}
+.car-finish-line{opacity:0}
+.car-finished .car-finish-line{opacity:.36;animation:car-finish .75s ease-out both}
+@keyframes car-finish{0%{opacity:0}42%{opacity:.74}100%{opacity:.36}}
+#stage>:is(.scene-care,.girl-expression),.before>:is(.scene-care,.girl-expression){inset:0;translate:none;pointer-events:none}
+.scene-care svg{display:block;width:100%;height:100%}
+.girl-expression>:is(canvas,svg){position:absolute;inset:0;display:block;width:100%;height:100%}
+.care-progress{stroke-dasharray:1 1;stroke-dashoffset:calc(1 - var(--care-progress,0));opacity:calc(var(--care-progress,0) * .55);transition:stroke-dashoffset .24s ease-out,opacity .24s ease-out}
+.care-finish{opacity:0;stroke-dasharray:1 1}
+.care-done .care-finish{opacity:.56;animation:scene-care-settle .58s .12s ease-out both}
+@keyframes scene-care-settle{0%{opacity:0;stroke-dashoffset:1}68%{opacity:.84}100%{opacity:.56;stroke-dashoffset:0}}
+.care-brows{opacity:calc(.86 - var(--care-progress,0) * .54);transition:opacity .18s ease-out}
+.care-cheeks{filter:blur(2px);opacity:calc(var(--care-progress,0) * .34);transition:opacity .25s ease-out}
+.care-dusk{opacity:calc(.24 - var(--care-progress,0) * .18);transition:opacity .35s ease-out}
+.care-light{filter:blur(24px);opacity:calc(var(--care-progress,0) * .25);transition:opacity .35s ease-out}
+.bento-finish{z-index:2;animation:bento-reveal .55s .18s ease-out both}
+.bento-rim{opacity:.64}
+.bento-sprig{opacity:.9}
+@keyframes bento-reveal{from{opacity:0}to{opacity:1}}
 #stage.result-stars .star-light.fixed>.sort-art{animation:zen-star-settle .55s var(--star-delay,0ms) ease-out both}
 @keyframes zen-star-settle{48%{filter:drop-shadow(0 0 7px #fff0ad) drop-shadow(0 0 19px #ffd18e);scale:1.08}}
 @keyframes zen-material-bloom{from{transform:scale(.55);opacity:1}to{transform:scale(1.65);opacity:0}}
 @media(prefers-reduced-motion:reduce){
  .zen-gesture,.zen-gesture .zen-guide-contact,.zen-residue,.zen-material,#stage.result-stars .star-light.fixed>.sort-art{animation:none}
- #stage>.wash-detail,.wash-detail[data-finish] svg,.wash-detail[data-finish] path,.wash-detail[data-finish="sand"] i,.lamp-sheen svg,.package-ribbon :is(.ribbon-left,.ribbon-right,.ribbon-bow){animation:none}
- #stage .gift-empty{transition:none}
+ #stage>.wash-detail,.wash-detail[data-finish] svg,.wash-detail[data-finish] path,.wash-detail[data-finish="sand"] i,.package-ribbon :is(.ribbon-left,.ribbon-right,.ribbon-bow),.care-done .care-finish{animation:none}
+ #stage>.sort-tray,.car-reflections,.scene-care svg>*{transition:none}
+ #scene.whale-relieved #fin,.whale-relieved .whale-celebration circle,.car-finished .car-finish-line,.bento-finish{animation:none}
  .zen-gesture[data-gesture="pinch"] .zen-guide-contact{transform:translateX(calc(17px * var(--side)))}
 }

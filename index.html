@@ -14,14 +14,14 @@ footer{position:absolute;bottom:max(7vh,env(safe-area-inset-bottom));left:50%;tr
 footer svg{position:absolute;width:70px;left:-4px;top:-11px;filter:drop-shadow(0 4px 3px #00244155)}
 #again{width:auto;padding:0 24px;background:#ffcc63;color:#103951;display:none;border:2px solid #fff2bc}
 .done{padding:7px 8px 7px 22px;pointer-events:auto}.done svg{display:none}.done #again{display:flex}
-#eye{transform-origin:211px 251px;animation:blink 6s infinite}@keyframes blink{0%,43%,47%,100%{scale:1}45%{scale:1 .04}}
+#whale-face .whale-eye{transform-origin:211px 251px;animation:blink 6s infinite}@keyframes blink{0%,43%,47%,100%{scale:1}45%{scale:1 .04}}
 #fin{transform-origin:435px 305px;animation:wave 5s ease-in-out infinite}@keyframes wave{50%{rotate:-5deg}}
 i{position:fixed;pointer-events:none;border-radius:100%;background:radial-gradient(circle at 30% 23%,#fff 0 6%,transparent 12% 50%,#b2ffff77);border:1px solid #eaffff99;box-shadow:inset -2px -2px 4px #b6faff55;aspect-ratio:1}
 @media(max-aspect-ratio:1/1){body{background-size:145% 100%}main{width:99vw;transform:translate(-50%,-50%) rotate(-12deg) scaleY(1.14)}section{top:calc(100% + 20px);padding:10px 17px}header{top:max(20px,env(safe-area-inset-top))}button{width:43px;height:43px}aside{gap:8px}footer{bottom:12%;font-size:15px}#rail{width:30vw}}
 @media(max-height:540px){header{top:10px}section{padding:7px 12px}footer{bottom:10px;padding-block:8px;font-size:14px}footer svg{width:54px}button{width:38px;height:38px}main{width:141vh}}
-@media(prefers-reduced-motion:reduce){main,#fin,#eye{animation:none}}
+@media(prefers-reduced-motion:reduce){main,#fin,#whale-face .whale-eye{animation:none}}
 </style>
-<link rel="stylesheet" href="levels.css?v=27"><link rel="stylesheet" href="welcome.css?v=10"><body class="welcome-open"><div id="back"></div><button id="loading" role="status" disabled hidden>正在加载…</button><div id="stage" hidden></div><dialog id="menu"><div class="head">选择关卡<button id="close" aria-label="关闭">×</button></div><div id="cards"></div></dialog><div id="water"></div>
+<link rel="stylesheet" href="levels.css?v=30"><link rel="stylesheet" href="welcome.css?v=10"><body class="welcome-open"><div id="back"></div><button id="loading" role="status" disabled hidden>正在加载…</button><div id="stage" hidden></div><dialog id="menu"><div class="head">选择关卡<button id="close" aria-label="关闭">×</button></div><div id="cards"></div></dialog><div id="water"></div>
 <header><h1><svg viewBox="0 0 56 48" fill="white"><path d="M24 37C23 20 6 30 2 6Q19 5 28 18Q36 3 54 3C51 26 34 19 32 37Q28 33 24 37M1 39Q8 33 15 37T29 37T43 37T55 36Q50 47 40 43T26 43T12 43T1 39"/></svg>一点点治愈</h1>
 <section><span id="level"></span><div id="rail"><div id="bar"></div></div><b aria-live="polite"><span id="num">0</span> <small id="total">/ 24</small></b></section>
 <aside><button id="home" aria-label="返回首页"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></button><button id="language" aria-label="English / 中文">EN</button><button id="choose" aria-label="选择关卡"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button><button id="sound" aria-label="关闭声音"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="white"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button><button id="reset" aria-label="重新开始"><svg viewBox="0 0 24 24"><path d="M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10"/></svg></button></aside></header>
@@ -44,11 +44,15 @@ i{position:fixed;pointer-events:none;border-radius:100%;background:radial-gradie
 <path d="M756 22Q778 88 840 111Q770 102 756 22M894 125Q945 113 984 54Q962 115 894 125" fill="#294f99" opacity=".42"/>
 <g fill="#b8ecff" opacity=".65" id="spots"></g>
 </g>
-<path d="M29 287Q68 331 150 302M141 294Q151 295 155 308" stroke="#193967" fill="none" stroke-width="6" stroke-linecap="round"/>
-<ellipse cx="232" cy="282" rx="45" ry="21" fill="url(#pink)"/>
-<g id="eye"><ellipse cx="211" cy="251" rx="18" ry="21" fill="#142854" stroke="#225397" stroke-width="3"/><ellipse cx="211" cy="262" rx="11" ry="6" fill="#29528b"/><circle cx="205" cy="242" r="6" fill="white"/><circle cx="218" cy="255" r="3" fill="white"/></g>
-<path d="M194 212Q205 200 221 207" stroke="#245698" stroke-width="6" stroke-linecap="round" fill="none"/>
+<g id="whale-face" aria-hidden="true">
+<path class="whale-mouth" d="M29 287Q68 331 150 302M141 294Q151 295 155 308" stroke="#193967" fill="none" stroke-width="6" stroke-linecap="round"/>
+<ellipse class="whale-cheek" cx="232" cy="282" rx="45" ry="21" fill="url(#pink)"/>
+<g class="whale-gaze"><g class="whale-eye"><ellipse cx="211" cy="251" rx="18" ry="21" fill="#142854" stroke="#225397" stroke-width="3"/><ellipse cx="211" cy="262" rx="11" ry="6" fill="#29528b"/><circle cx="205" cy="242" r="6" fill="white"/><circle cx="218" cy="255" r="3" fill="white"/></g></g>
+<path class="whale-happy-eye" d="M194 255Q211 230 228 255" opacity="0" stroke="#142854" stroke-width="6" stroke-linecap="round" fill="none"/>
+<path class="whale-brow" d="M194 212Q205 200 221 207" stroke="#245698" stroke-width="6" stroke-linecap="round" fill="none"/>
+</g>
 <g id="fin"><path d="M392 304C403 382 507 473 601 453Q629 445 580 415Q546 392 517 340" fill="#103875" opacity=".3"/><path d="M391 301C396 366 502 464 599 449C640 440 543 410 507 315" fill="url(#flipper)" stroke="#214a92" stroke-width="4"/><path d="M401 311Q424 390 553 436Q422 409 401 311" fill="#8aceee"/></g>
+<g class="whale-celebration" aria-hidden="true" fill="#ddffff4d" stroke="#edffff" stroke-width="1.8"><circle cx="170" cy="76" r="5"/><circle cx="186" cy="70" r="8"/><circle cx="203" cy="72" r="4"/></g>
 <g id="targets"></g></svg></main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="stone" x2=".8" y2=".5"><stop stop-color="#fff8d8"/><stop offset=".38" stop-color="#e4b597"/><stop offset=".7" stop-color="#bb7c67"/><stop offset="1" stop-color="#794454"/></linearGradient>
@@ -106,4 +110,4 @@ i{position:fixed;pointer-events:none;border-radius:100%;background:radial-gradie
     <div id="welcome-progress" hidden></div>
     <button id="welcome-restart" class="welcome-tertiary" hidden>从第一关开始</button>
   </div>
-</div><script src="site-start.js?v=17"></script><script src="release.js?v=22"></script><script src="game.js?v=28"></script><script src="expansion.js?v=20"></script><script src="extra.js?v=26"></script><script src="welcome.js?v=11"></script></body></html>
+</div><script src="site-start.js?v=17"></script><script src="release.js?v=23"></script><script src="game.js?v=29"></script><script src="expansion.js?v=20"></script><script src="extra.js?v=30"></script><script src="welcome.js?v=11"></script></body></html>

@@ -1,25 +1,157 @@
-let surface=null, previous, audioTime=0;
-function remember(){
+let surface=null, previous, beforeWhaleFace, audioTime=0;
+const whaleFace=$('whale-face'),whaleScene=$('scene');
+const whaleMouth=whaleFace.querySelector('.whale-mouth'),whaleBrow=whaleFace.querySelector('.whale-brow');
+const whaleGaze=whaleFace.querySelector('.whale-gaze'),whaleSmile=whaleFace.querySelector('.whale-happy-eye'),whaleCheek=whaleFace.querySelector('.whale-cheek');
+let whaleMood=0,whaleFrame;
+function paintWhaleMood(mood){
+ whaleMood=mood;
+ const mix=(a,b)=>(a+(b-a)*mood).toFixed(2);
+ whaleMouth.setAttribute('d',`M29 287Q${mix(79,68)} ${mix(273,331)} 150 ${mix(300,302)}M141 ${mix(293,294)}Q${mix(151,151)} ${mix(294,295)} 155 ${mix(304,308)}`);
+ whaleBrow.setAttribute('d',`M194 ${mix(217,212)}Q205 ${mix(213,200)} 221 ${mix(198,207)}`);
+ const smile=Math.max(0,(mood-.76)/.24);
+ const open=.68+.31*Math.sin(Math.PI*mood*.84)-.58*smile;
+ whaleGaze.setAttribute('transform',`translate(0 251) scale(1 ${open.toFixed(3)}) translate(0 -251)`);
+ whaleGaze.setAttribute('opacity',(1-smile).toFixed(3));
+ whaleSmile.setAttribute('opacity',smile.toFixed(3));
+ whaleCheek.setAttribute('opacity',mix(.4,1));
+}
+function stopWhaleMood(){
+ if(whaleFrame!==undefined)cancelAnimationFrame(whaleFrame);
+ whaleFrame=undefined;
+}
+function easeWhaleMood(to){
+ stopWhaleMood();
+ if(reduceMotion.matches){paintWhaleMood(to);return}
+ const from=whaleMood,start=performance.now();
+ const tick=now=>{
+   const t=Math.max(0,Math.min(1,(now-start)/240));
+   paintWhaleMood(from+(to-from)*(1-(1-t)**2));
+   whaleFrame=t<1?requestAnimationFrame(tick):undefined;
+ };
+ whaleFrame=requestAnimationFrame(tick);
+}
+// 底图已画好笑脸，只重建五官覆盖的窄条皮肤，保留周围光影。
+const girlSkinBands=[
+ [[531,366,384],[553,334,371],[598,303,344],[648,284,334],[701,282,332],[740,294,345],[754,321,349]],
+ [[497,473,502],[511,438,514],[550,418,522],[579,416,517],[616,425,495],[663,426,484],[700,431,492],[731,454,506],[755,483,514],[766,495,515]]
+];
+let girlSkinPatch,girlFace;
+function buildGirlSkin(image){
+ const w=836,h=471;
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ ctx.drawImage(image,0,0,w,h);
+ const source=ctx.getImageData(0,0,w,h).data,patch=ctx.createImageData(w,h);
+ const mouth=[[716,617,653],[733,611,666],[765,615,704],[803,621,732],[844,621,737],[890,617,723],[924,614,685],[942,611,663],[952,617,642]];
+ for(const [band,mirror] of [...girlSkinBands.map(b=>[b,false]),...girlSkinBands.map(b=>[b,true]),[mouth,false]]){
+   for(let i=1;i<band.length;i++){
+     const [from,top,bottom]=band[i-1],[to,nextTop,nextBottom]=band[i];
+     for(let x=Math.ceil(from/2);x<to/2;x++){
+       const t=(2*x-from)/(to-from),px=mirror?834-x:x;
+       const minY=(top+(nextTop-top)*t)/2,maxY=(bottom+(nextBottom-bottom)*t)/2;
+       const a=(Math.floor(minY)*w+px)*4,b=(Math.ceil(maxY)*w+px)*4;
+       const skinA=source[a]>190?a:b,skinB=source[b]>190?b:skinA;
+       for(let y=Math.ceil(minY);y<maxY;y++){
+         const blend=(y-minY)/(maxY-minY),alpha=Math.min(1,(y-minY)/3,(maxY-y)/3,(x-band[0][0]/2)/3,(band[band.length-1][0]/2-x)/3);
+         const p=(y*w+px)*4;
+         for(let c=0;c<3;c++)patch.data[p+c]=source[skinA+c]+(source[skinB+c]-source[skinA+c])*blend;
+         patch.data[p+3]=255*alpha;
+       }
+     }
+   }
+ }
+ ctx.putImageData(patch,0,0);return canvas
+}
+function mountGirlFace(image){
+ girlSkinPatch??=buildGirlSkin(image);if(!girlSkinPatch)return;
+ const eye='<path class="girl-eye" fill="#ffefe1"/><g class="girl-iris" clip-path="url(#girl-eye-opening)"><g transform="translate(649 479)"><ellipse rx="32" ry="34" fill="#965533"/><ellipse rx="20" ry="24" fill="#49241c"/><ellipse cx="-8" cy="-10" rx="6" ry="5" fill="#fff3e2"/></g></g><path class="girl-lid" fill="#542116"/><path class="girl-lashes" fill="#542116" d="M12-14Q-18-9-32-33Q-28-8-11 0Q-27 3-42-10Q-34 15-3 16Z"/><path class="girl-brow" fill="#884422"/>';
+ const layer=sceneOverlay('girl-expression',`<svg viewBox="0 0 1672 941" preserveAspectRatio="none"><defs><clipPath id="girl-eye-opening"><path/></clipPath></defs><g>${eye}</g><g transform="translate(1668) scale(-1 1)">${eye}</g><path class="girl-mouth" fill="#a83938"/><path class="girl-tongue" fill="#f16c79"/></svg>`);
+ const canvas=document.createElement('canvas');canvas.width=girlSkinPatch.width;canvas.height=girlSkinPatch.height;
+ canvas.getContext('2d').drawImage(girlSkinPatch,0,0);layer.prepend(canvas);stage.prepend(layer);
+ const pair=cls=>layer.querySelectorAll('.girl-'+cls);
+ girlFace={layer,value:0,target:0,brows:pair('brow'),eyes:pair('eye'),eyeClip:layer.querySelector('#girl-eye-opening path'),lids:pair('lid'),lashes:pair('lashes'),mouth:pair('mouth')[0],tongue:pair('tongue')[0]};
+ paintGirlMood(girlFace,0)
+}
+function paintGirlMood(face,mood){
+ face.value=mood;
+ const m=(a,b)=>+(a+(b-a)*mood).toFixed(2);
+ const relax=Math.min(1,mood/.46),smile=Math.max(0,(mood-.46)/.54);
+ const squint=Math.max(0,Math.min(1,(mood-.4)/.46));
+ const close=squint*squint*(3-2*squint),eyeMix=(a,b)=>a+(b-a)*close;
+ const outerY=eyeMix(484,504),innerY=eyeMix(494,503);
+ const x1=eyeMix(584,611),x2=eyeMix(691,681),y1=eyeMix(449,448),y2=eyeMix(435,445);
+ const outer=`548 ${outerY}`,inner=`751 ${innerY}`;
+ const opening=`M${outer} C${x1} ${y1} ${x2} ${y2} ${inner} C${x2} ${eyeMix(527,445)} ${x1} ${eyeMix(534,448)} ${outer}Z`;
+ const lid=`M${outer} C${eyeMix(584,610)} ${eyeMix(440,417)} ${eyeMix(691,690)} ${eyeMix(427,409)} ${inner} C${x2} ${y2} ${x1} ${y1} ${outer}Z`;
+ face.eyeClip.setAttribute('d',opening);
+ for(let i=0;i<2;i++){
+   face.brows[i].setAttribute('d',`M${m(545,538)} ${m(363,374)} C${m(603,583)} ${m(345,306)} ${m(670,716)} ${m(327,259)} ${m(733,741)} ${m(304,331)} C${m(725,668)} ${m(328,307)} ${m(625,593)} ${m(369,322)} ${m(545,538)} ${m(363,374)}Z`);
+   face.eyes[i].setAttribute('d',opening);
+   face.lids[i].setAttribute('d',lid);
+   face.lashes[i].setAttribute('transform',`translate(548 ${outerY-8})`);
+ }
+ const left=773-15*relax-28*smile,right=897+16*relax+28*smile;
+ const edge=664-10*relax-29*smile,top=634+19*relax-7*smile,base=667-10*relax+99*smile;
+ const start=`M${left} ${edge}`,bottom=`C${868+49*smile} ${base} ${806-50*smile} ${base} ${left} ${edge}Z`;
+ face.mouth.setAttribute('d',`${start} C${808-63*smile} ${top} ${860+65*smile} ${top} ${right} ${edge} ${bottom}`);
+ face.tongue.setAttribute('d',`${start} C${808-63*smile} ${top+16*smile} ${860+65*smile} ${top+16*smile} ${right} ${edge} ${bottom}`);
+ face.tongue.setAttribute('opacity',smile);
+ face.layer.style.opacity=Math.min(1,Math.max(0,(1-mood)/.1));
+}
+function stopGirlMood(){
+ if(girlFace?.frame!==undefined)cancelAnimationFrame(girlFace.frame);
+ girlFace=null;
+}
+function easeGirlMood(to){
+ const face=girlFace;if(!face||face.target===to)return;
+ face.target=to;
+ if(face.frame!==undefined)cancelAnimationFrame(face.frame);
+ face.frame=undefined;
+ if(reduceMotion.matches){paintGirlMood(face,to);return}
+ const from=face.value,start=performance.now();
+ const tick=now=>{
+   const t=Math.max(0,Math.min(1,(now-start)/270));
+   paintGirlMood(face,from+(to-from)*(1-(1-t)**2));
+   face.frame=t<1?requestAnimationFrame(tick):undefined;
+ };
+ face.frame=requestAnimationFrame(tick);
+}
+function remember(image){
+ stopWhaleMood();stopGirlMood();stopSceneBrows();beforeWhaleFace=null;whaleScene.classList.remove('whale-relieved');
  previous=level?document.createElement('div'):$('targets').cloneNode(true);
- if(!level){previous.removeAttribute('id');return}
+ if(!level){
+   paintWhaleMood(0);
+   beforeWhaleFace=whaleFace.cloneNode(true);beforeWhaleFace.removeAttribute('id');
+   previous.removeAttribute('id');return
+ }
+ if(level===1)mountGirlFace(image);else mountSceneCare();
  previous.className='before';
  for(const child of stage.children){
+   if(child.classList.contains('car-glaze'))continue;
    const copy=child.cloneNode(true);
    if(child.tagName==='CANVAS')copy.getContext('2d').drawImage(child,0,0);
+   if(child.classList.contains('girl-expression')){
+     copy.querySelector('canvas').getContext('2d').drawImage(child.querySelector('canvas'),0,0);
+     copy.querySelector('#girl-eye-opening').id='girl-before-eye-opening';
+     copy.querySelectorAll('.girl-iris').forEach(iris=>iris.setAttribute('clip-path','url(#girl-before-eye-opening)'));
+   }
    previous.append(copy)
  }
 }
 function showReview(){
  endReview();
  if(level){stage.append(previous);stage.classList.add('review')}
- else $('scene').append(previous);
+ else{
+   whaleFace.after(beforeWhaleFace);
+   whaleScene.append(previous);whaleScene.classList.add('whale-review');
+ }
  $('compare').textContent='开局画面'
 }
 function endReview(){
  hideSceneCues();
  document.querySelectorAll('.tap-effect').forEach(el=>el.remove());
- previous?.remove();
- stage.classList.remove('review');
+ previous?.remove();beforeWhaleFace?.remove();
+ whaleScene.classList.remove('whale-review');stage.classList.remove('review');
  $('compare').textContent='按住看之前'
 }
 const compare=$('compare'),compareKeys=[' ','Enter'];
@@ -36,6 +168,7 @@ compare.onkeydown=e=>{
 compare.onkeyup=e=>{if(compareKeys.includes(e.key))endReview()};
 
 const washAfterTargets=new Set([12,14,21]);
+const sceneCareWashStart=.4;
 const guideKey='zenGestureGuideV1',seenGuides=new Set();
 try{
  const saved=JSON.parse(localStorage.getItem(guideKey)||'[]');
@@ -146,6 +279,24 @@ function polishEffect(x,y,kind){
  const el=showPolishCue('zen-material',x,y,560);
  el.dataset.material=kind
 }
+function placeHoofMud(){
+ const clumps=[[39,36,-32],[37,48,-17],[43,51,57],[41,62,20],[36,60,-49],[43,74,-21],[50,72,75],[55,79,14],[58,64,39],[61,51,25],[59,36,32],[54,55,-29]];
+ const shapes=['M6 31L9 19 19 16 24 9 39 12 44 19 52 22 54 35 46 46 33 50 25 45 16 47 8 40Z','M5 34L11 25 11 17 25 11 34 14 42 10 50 20 48 27 55 33 50 44 37 47 28 52 19 46 10 46Z','M5 26L13 22 18 12 28 14 37 8 45 16 47 23 54 28 51 41 41 49 29 46 22 51 12 44 9 35Z'];
+ return clumps.map(([x,y,angle],i)=>{
+   const el=place('mud',x,y,`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M1 37L3 24 15 13 34 7 49 13 59 25 56 42 46 53 23 56 7 49Z" fill="#704324" opacity=".45"/><path d="${shapes[i%3]}" fill="${['#785033','#89603c','#6e492d'][i%3]}" stroke="#533624" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 25L20 21 27 21M34 34L30 29 33 22M30 29L24 32 23 39M34 34L42 35 46 31M34 34L32 43" fill="none" stroke="#4e3121" stroke-width="1.7" stroke-linecap="round" opacity=".68"/><path d="M12 29L16 21 20 20M35 16L42 19 44 24M39 43L45 40" fill="none" stroke="#c3966b" stroke-width="2.2" stroke-linecap="round" opacity=".76"/><path d="M15 34h1m6-14h1m15 7h1m4 11h1m-17 4h1m-13-1h1m31-21h1" stroke="#d1ae82" stroke-width="1.5" stroke-linecap="round" opacity=".65"/></svg>`);
+   el.style.setProperty('--mud-angle',angle+'deg');
+   return {el,tool:'shovel'}
+ });
+}
+function clearHoofMud(el){
+ if(reduceMotion.matches){el.remove();return}
+ el.animate([{transform:'scale(1)'},{transform:'translateY(-3px) scale(1.06)',offset:.24},{transform:'translate(6px,12px) rotate(12deg) scale(.66)',opacity:0}],{duration:190,easing:'ease-out'}).onfinish=()=>el.remove()
+}
+function placeHorseshoe(){
+ const curve='M183 85 C140 153 176 247 246 247 S353 153 310 85';
+ const metal=[['#383238',33],['#536275',31],['url(#steel)',27],['#eef9ff',2,.36]];
+ place('iron',50,50,`<svg viewBox="0 0 500 281" preserveAspectRatio="none" width="100%" height="100%" fill="none" stroke-linecap="round" aria-hidden="true"><defs><linearGradient id="steel" x1=".15" y1="0" x2=".88" y2="1"><stop stop-color="#a6b7c2"/><stop offset=".26" stop-color="#f3f9fb"/><stop offset=".43" stop-color="#9aafbd"/><stop offset=".68" stop-color="#748a9c"/><stop offset="1" stop-color="#d5e4eb"/></linearGradient></defs>${metal.map(([color,width,opacity=1])=>`<path d="${curve}" stroke="${color}" stroke-width="${width}" opacity="${opacity}"/>`).join('')}<path class="hoof-glint" d="${curve}" pathLength="100" stroke="#fff8e5" stroke-width="5"/></svg>`);
+}
 function animateBarnacle(p){
  const frames=[{translate:'0 -2px',rotate:'-5deg',scale:'1.08'},{translate:'-2px -7px',rotate:'8deg',scale:'1.15',offset:.25},{translate:'0 -25px',rotate:'-28deg',scale:'.6',opacity:0}];
  p.el.firstElementChild.animate(frames,{duration:280,easing:'ease-out'}).onfinish=()=>p.el.remove()
@@ -155,6 +306,9 @@ const targetMaterials={1:'soft',12:'water',16:'fabric',21:'water',26:'key',27:'c
 const materialDebris={earth:'sludge',water:'water',leaf:'leaf',cut:'cut'};
 function polishHit(p,x,y){
  acceptSceneGuide();
+ if(!level)easeWhaleMood(score/total);
+ else if(level===1)easeGirlMood(score/total);
+ else advanceSceneCare(score/total*(washAfterTargets.has(level)?sceneCareWashStart:1));
  if(p.dock){residueCue?.remove();residueCue=null}
  const kind=p.barnacle?'shell':p.dock?(sortMaterials[stage.dataset.sortStyle]||'slot'):level===2?(phase?'metal':'earth'):targetMaterials[level]||'slot';
  if(kind==='light')pop([523,587,659,784][(score-1)%4]);
@@ -394,18 +548,19 @@ function washAudio(kind){
  washVoice.until=t+.33;source.stop(washVoice.until);
 }
 function playFinish(kind){
- const scene=loadVersion;
- const [root,interval,type]=({tea:[622,1.5,'sine'],rinse:[622,1.5,'sine'],tarnish:[587,1.5,'triangle'],sand:[493,1.5,'sine'],yarn:[415,1.5,'sine'],bento:[466,1.5,'triangle'],macarons:[523,1.25,'sine']})[kind]||[523,1.5,'sine'];
+ const scene=loadVersion,metal=kind==='hoof';
+ const [root,interval,type]=({hoof:[940,2.41,'sine'],tea:[622,1.5,'sine'],rinse:[622,1.5,'sine'],tarnish:[587,1.5,'triangle'],sand:[493,1.5,'sine'],yarn:[415,1.5,'sine'],bento:[466,1.5,'triangle'],macarons:[523,1.25,'sine']})[kind]||[523,1.5,'sine'];
  playSound(()=>{
    if(scene!==loadVersion||window.zenWelcome||menu.open)return;
    [root,root*interval].forEach((frequency,i)=>{
-     const t=ctx.currentTime+.045+i*.058,note=ctx.createOscillator(),gain=ctx.createGain();
+     const t=ctx.currentTime+.045+i*(metal?.008:.058),note=ctx.createOscillator(),gain=ctx.createGain();
+     const release=metal?(i?.09:.19):.34;
      note.type=type;note.frequency.value=frequency;
-     gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(i?.023:.038,t+.022);
-     gain.gain.exponentialRampToValueAtTime(.0001,t+.34);
+     gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(i?.023:.038,t+(metal?.006:.022));
+     gain.gain.exponentialRampToValueAtTime(.0001,t+release);
      note.connect(gain).connect(masterGain);
      note.onended=()=>{note.disconnect();gain.disconnect()};
-     note.start(t);note.stop(t+.36);
+     note.start(t);note.stop(t+release+.02);
    });
  });
 }
@@ -614,17 +769,119 @@ function washDetail(kind,x,y){
  if(kind==='sand')el.style.setProperty('--sand-drift',Math.max(-24,Math.min(24,(200-x)*.46))+'px');
  setTimeout(()=>el.remove(),540);
 }
+function sceneOverlay(cls,art){
+ const el=document.createElement('div');el.className=cls;el.innerHTML=art;
+ el.setAttribute('aria-hidden','true');stage.append(el);return el
+}
+// 每关的收尾线条贴合原画；固定 ID 与显示顺序分离。
+const sceneCareArt={
+ 2:['#fff2c1','M151 141q16 35 42 47m52-44q-11 23-28 35','M172 171l4 2m56-4l4-4'],
+ 3:['#fff2cf','M24 173q69-18 112-15m126-1q52 3 103 18','M54 147l9-2m265-2l10 2'],
+ 5:['#fff0da','M180 105q21-8 45-7m-65 17q6-3 14-5','M177 128q9-3 17-1m10-7q11-2 19-1'],
+ 6:['#e3fffa','M113 73h132M114 126h131','M125 179h29m63 0h29'],
+ 7:['#f7ffff','M89 62q21-9 46-13m71-7q24 1 41 5m25 7 16 6','M113 150q21 5 45 8m110-5 19-5'],
+ 8:['#ffe9bd','M77 49q-9 0-9 9v18m14 87q0 8 10 8h27m193-120h18q7 0 7 9','M107 71l16 5m157 78 16 5'],
+ 9:['#fff5e5','M143 93q6-4 12-1m82 0q6-4 11 0','M147 100l8 1m81 0 8-1'],
+ 10:['#fff7d7','M82 112q18-3 32-3m159 0 39 2','M99 159l14 2m85 8 11-2m64-5 13-3'],
+ 11:['#fff5d9','M153 117Q241 110 337 117','M232 126q48 0 86-5'],
+ 12:['#c7fff3','M93 114q20-7 40 0t42 0m55 35q25-7 47 0t48 0','M116 133q21-5 43 0m86-13q20-5 40 0'],
+ 13:['#eaf6ff','M91 44q21-8 42-8m129 4q30 1 47 13','M118 177h23m115 0h24'],
+ 14:['#edffc1','M56 106q4-4 8-2m58-31q26-30 56-37','M192 35q33 0 55 16m59 76q15-4 24-12'],
+ 15:['#e8fbff','M133 58q-8 27-10 47m93-50q3 26 5 46','M117 150q17 5 34 3m109-5q19 0 37-4'],
+ 16:['#fff2d6','M160 90q6-3 11-1m52 0q6-3 11 0m-54 35q10 6 20 6','M169 147q7 7 17 10m42-9q-6 5-13 8'],
+ 17:['#ffdaad','M112 97q12-37 44-53m-32 78q2 40 37 64','M224 187q38-7 60-47'],
+ 18:['#eeffdb','M100 54h20m68 0h20m67 0h20','M109 157h16m64 0h16m65 0h16'],
+ 19:['#f6ffff','M104 97q8-43 57-64m-42 101q9 25 30 40','M236 187q30-9 49-38'],
+ 20:['#fff2c8','M123 47l34-26m-21 46 52-40m18 134 51-36','M236 163l30-23m3-19 12-9'],
+ 21:['#d4fff1','M90 143q17-5 35 0m92-38q21-4 40 1','M91 155q34-4 55 3m108-34q22-7 45-1'],
+ 22:['#d9ffc4','M92 162q9-11 20-12m58 36q9-12 18-14m78-20q12-13 21-14','M76 144q6-10 13-9m231 9q-7-10-14-9'],
+ 23:['#fff4cd','M161 86q6-3 12-2m53 0q7 0 12 3','M108 117q-9-9-3-17m180 12q10-6 8-16'],
+ 24:['#e9ffff','M109 128q25 5 47-2m83-34 35 8','M106 147q45 9 81 1m34 0 44-5'],
+ 25:['#fff1ce','M91 57l9-4m119 1 8 5m76 1 7 4','M92 148l7-6m178 8 5-8m-101 4 5-7'],
+ 26:['#d1ffed','M77 195q14 11 27 11h185q23-1 32-14','M146 36h46m8 0h35'],
+ 27:['#c9f8ff','M147 75q8-9 19-12m-23 33q-2 15 5 25','M153 165q31 12 63 2'],
+ 28:['#ffefdb','M92 59q21-9 40-8m130 0q22 2 39 10','M97 165q17 5 32 3m141-2q18 1 31-5'],
+ 29:['#fff0c2','M138 68q54-15 112 0m-115 86q64 16 131-1','M171 158q27 4 58 0'],
+ 30:['#fff2dc','M140 64q22-18 51-18m28 0q29 2 48 17','M169 133q30 10 63 2'],
+ 31:['#fff4d4','M125 128q23 14 50 17m58 0q27-3 50-17','M136 154q59 20 119 3'],
+ 32:['#d8f5a4','M150 46q16-11 33-14m48 9q14 3 25 14m-146 38q12-9 25-10','M224 103q17-10 34-6m-91 66q34 9 66 0'],
+ 33:['#fff0b3','M146 77q24-17 53-22m-43 26q21-9 45-11','M177 90q32-7 62-4'],
+ 35:['#f2d2a6','M79 82l39-8m139-28 19-4m-155 123 35-7','M274 141l34-8'],
+ 36:['#fff1da','M102 49q20-7 38-9m100-3q25 1 43 6','M120 156q14 5 33 5m102-1 23-4'],
+ 37:['#fff6e6','M145 70q3 58 49 119m-4-140q-3 59 10 119m53-98q-8 60-43 119','M168 158q32 25 63 0'],
+ 38:['#ffe5a0','M58 26Q90 174 200 174T331 27','M132 171q68 19 137-1'],
+ 39:['#fff3dd','M81 55q18-9 40-10m152 0q25 3 42 15','M100 180q16 4 34 3m140-2 26-6']
+};
+const animalBrows={
+ 5:['#845844',[[97,48,104,41,111,46]]],
+ 9:['#9e6535',[[165,58,173,53,182,49],[214,49,224,51,231,56]]],
+ 14:['#688241',[[66,89,73,84,81,86]]],
+ 16:['#925733',[[165,58,173,54,182,50],[214,49,220,54,227,57]]],
+ 23:['#a87526',[[170,53,178,50,187,46],[218,46,225,49,232,53]]]
+};
+const careCheeks={
+ 5:[[76,77,7,4]],
+ 9:[[159,87,9,4],[238,86,9,4]],
+ 14:[[88,115,8,4]],
+ 16:[[159,88,9,4],[238,88,9,4]],
+ 23:[[170,85,10,4],[232,85,10,4]]
+};
+let sceneBrowsFrame;
+function stopSceneBrows(){
+ if(sceneBrowsFrame!==undefined)cancelAnimationFrame(sceneBrowsFrame);
+ sceneBrowsFrame=undefined;
+}
+function mountSceneCare(){
+ const art=sceneCareArt[level];if(!art)return;
+ const [color,progress,finish]=art,animal=animalBrows[level];
+ const mood=animal?`<g class="care-brows" stroke="${animal[0]}" stroke-width="1.9">${animal[1].map(()=>'<path/>').join('')}</g>`:'';
+ const cheeks=careCheeks[level]?.map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`).join('');
+ const blush=cheeks?`<g class="care-cheeks" fill="#f39480" stroke="none">${cheeks}</g>`:'';
+ const light=level===38?'<rect class="care-dusk" width="400" height="225" fill="#271b63" stroke="none"/><ellipse class="care-light" cx="200" cy="154" rx="155" ry="65" fill="#ffd77b" stroke="none"/>':level===20?'<path class="care-light" d="M115 19H197L288 170H230Z" fill="#ffe6ad" stroke="none"/>':'';
+ const layer=sceneOverlay('scene-care',`<svg viewBox="0 0 400 225" preserveAspectRatio="none" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${light}<path class="care-progress" pathLength="1" d="${progress}"/><path class="care-finish" pathLength="1" d="${finish}"/>${blush}${mood}</svg>`);
+ stage.prepend(layer);advanceSceneCare(0);
+}
+function advanceSceneCare(value){
+ const layer=stage.querySelector('.scene-care');if(!layer)return;
+ const progress=Math.max(Number(layer.dataset.progress)||0,Math.min(1,value));
+ if(Number(layer.dataset.progress)===progress)return;
+ layer.dataset.progress=progress;layer.style.setProperty('--care-progress',progress);
+ const animal=animalBrows[level];if(!animal)return;
+ const brows=layer.querySelectorAll('.care-brows path');
+ const paint=value=>{
+   layer.dataset.browProgress=value;
+   const ease=value*value*(3-2*value);
+   animal[1].forEach(([x,y,cx,cy,endX,endY],i)=>{
+     const mid=(y+endY)/2;
+     brows[i].setAttribute('d',`M${x} ${y+(mid-y)*ease}Q${cx} ${cy+(mid-3-cy)*ease} ${endX} ${endY+(mid-endY)*ease}`)
+   });
+ };
+ stopSceneBrows();
+ if(!progress||reduceMotion.matches){paint(progress);return}
+ const from=Number(layer.dataset.browProgress)||0,start=performance.now();
+ const tick=now=>{
+   const t=Math.max(0,Math.min(1,(now-start)/180));
+   paint(from+(progress-from)*(1-(1-t)**2));
+   sceneBrowsFrame=t<1?requestAnimationFrame(tick):undefined;
+ };
+ sceneBrowsFrame=requestAnimationFrame(tick);
+}
 function showSceneFinish(){
- if(level===33){
-   const el=place('lamp-sheen',50,50,'<svg viewBox="0 0 400 225" preserveAspectRatio="none"><path d="M146 76Q159 48 208 44Q173 53 161 74Z"/><path d="M161 77Q205 72 244 76"/></svg>');
-   el.setAttribute('aria-hidden','true');
+ if(!level)whaleScene.classList.add('whale-relieved');
+ advanceSceneCare(1);stage.querySelector('.scene-care')?.classList.add('care-done');
+ if(level===2)stage.querySelector('.iron').classList.add('hoof-finished');
+ if(level===4)stage.querySelector('.car-glaze')?.classList.add('car-finished');
+ if(stage.dataset.sortStyle)stage.querySelector('.sort-tray')?.classList.add('gift-empty');
+ if(stage.dataset.sortStyle==='bento'){
+   sceneOverlay('bento-finish','<svg viewBox="0 0 400 225" preserveAspectRatio="none"><path class="bento-rim" d="M58 132Q60 173 98 179Q192 191 295 168Q310 164 318 155" fill="none" stroke="#fff1bc" stroke-width="2.5" stroke-linecap="round"/><g class="bento-sprig" transform="translate(35 66) rotate(-23)"><path d="M-1 12Q1 3 12-5" fill="none" stroke="#397b62" stroke-width="1.5"/><path d="M4 4Q-5 2-5-6Q5-5 4 4M5 3Q12-5 17-2Q13 5 5 3" fill="#86bd78" stroke="#397b62" stroke-width=".75"/><circle cx="0" cy="1" r="2.3" fill="#fff1cb"/></g></svg>');
  }
  if(stage.dataset.sortStyle!=='macarons')return;
- stage.querySelector('.sort-tray')?.classList.add('gift-empty');
- const ribbon=place('package-ribbon',50,50,'<svg viewBox="0 0 400 225" preserveAspectRatio="none"><path class="ribbon-left" d="M91 188Q173 201 249 170L254 175Q169 209 89 195Z"/><path class="ribbon-right" d="M248 171Q310 151 349 125L350 131Q304 161 251 178Z"/><g class="ribbon-bow"><path d="M247 174Q219 156 220 169Q221 180 247 175Q264 151 271 157Q275 170 247 175Z"/><path d="M245 174Q240 187 224 194L235 195 235 201Q249 190 249 176Q252 187 265 189L261 182 269 182Q256 176 251 173Z"/><ellipse cx="248" cy="174" rx="4.6" ry="3.8"/></g></svg>');
- ribbon.setAttribute('aria-hidden','true');
+ sceneOverlay('package-ribbon','<svg viewBox="0 0 400 225" preserveAspectRatio="none"><path class="ribbon-left" d="M91 188Q173 201 249 170L254 175Q169 209 89 195Z"/><path class="ribbon-right" d="M248 171Q310 151 349 125L350 131Q304 161 251 178Z"/><g class="ribbon-bow"><path d="M247 174Q219 156 220 169Q221 180 247 175Q264 151 271 157Q275 170 247 175Z"/><path d="M245 174Q240 187 224 194L235 195 235 201Q249 190 249 176Q252 187 265 189L261 182 269 182Q256 176 251 173Z"/><ellipse cx="248" cy="174" rx="4.6" ry="3.8"/></g></svg>');
 }
 function beginWash(index=0){
+ if(level===4&&index===0){
+   sceneOverlay('car-glaze','<svg viewBox="0 0 400 225" preserveAspectRatio="none" fill="none" stroke-linecap="round"><path class="car-reflections" d="M81 110Q118 94 153 98M162 109Q217 101 253 106M266 106Q303 100 323 114M159 61Q218 42 267 51M174 153Q210 160 254 152" stroke="#fff3db" stroke-width="2.4"/><path class="car-finish-line" d="M166 117Q213 113 247 117M178 162Q209 169 252 160" stroke="#ffe7d5" stroke-width="1.5"/></svg>');
+ }
  const canvas=document.createElement('canvas');
  canvas.className='surface';
  canvas.width=800;canvas.height=450;
@@ -645,7 +902,10 @@ function updateWash(fraction){
  const progress=Math.floor(100*(surface.index+fraction)/washes[level].length);
  if(surface.shown===progress)return;
  surface.shown=progress;$('num').textContent=progress;
- $('bar').style.width=progress+'%'
+ $('bar').style.width=progress+'%';
+ if(level===4)stage.querySelector('.car-glaze')?.style.setProperty('--car-gloss',progress/100);
+ const early=washAfterTargets.has(level)?sceneCareWashStart:0;
+ advanceSceneCare(early+(1-early)*progress/100);
 }
 // 每笔仍立即擦除；合并像素读取，松手时结算最后一笔。
 const washSampleInterval=48;
@@ -681,7 +941,7 @@ function flushWash(s=surface,activeStroke=true){
  const tick=Math.floor(fraction*10);if(tick>(s.hapticStep||0)){s.hapticStep=tick;haptic(7)}
  if(fraction<1)return;
  hideSceneCues();canvas.remove();surface=null;
- if(!detail){
+ if(!detail&&level!==4){
    const [x0,y0,x1,y1]=washGuidePaths[level];
    const point=washScreenPoint(stage,(x0+x1)/2,(y0+y1)/2);
    polishEffect(point.x,point.y,'shine');
@@ -827,6 +1087,7 @@ function seatSort(p){
  Object.assign(p.el.style,{left:x+'%',top:y+'%',rotate:'0deg'});
  p.el.classList.add('packed');
  if(!p.bin.classList.contains('sort-bin'))p.bin.classList.add('filled');
+ stage.querySelector('.sort-tray')?.style.setProperty('--sort-tray',.32+.68*left.length/total);
  const r=stage.getBoundingClientRect();
  return [r.left+r.width*x/100,r.top+r.height*y/100]
 }
@@ -950,6 +1211,7 @@ function sliceSoap(a,b){
    haptic(10);p.el.classList.add('cut');p.el.style.backgroundImage='';
    left.splice(left.indexOf(p),1);
    score++;$('num').textContent=score;$('bar').style.width=score/total*100+'%';
+   advanceSceneCare(score/total);
    polishEffect(b.x,b.y,'cut');
    if(!reduceMotion.matches)for(let i=0;i<4;i++)particle(b.x,b.y,'cut');
    if(!left.length)complete();

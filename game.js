@@ -234,7 +234,7 @@ function renderScene(n, image){
  $('targets').innerHTML=left.map(({x,y,s})=>'<g transform="translate('+x+' '+y+') rotate('+(rand()*50-25)+') scale('+s+')"><use href="#shell"/></g>').join('');
  left.forEach((p,i)=>p.el=$('targets').children[i])
  }else if(n<4) setup(n);else setupExtra(n);
- remember();
+ remember(image);
  if (n) stage.prepend(image);
  else $('back').append(image);
  total=surface?100:left.length+(n===2?nails.length:0);$('total').textContent=surface?'%':'/ '+total;$('num').textContent=0;$('bar').style.width='0%'
@@ -247,6 +247,7 @@ function hit(p,x,y){
  else if(p.stays||(level===2&&phase)||level===26||level===27)p.el.classList.add('fixed');
  else if(p.barnacle)animateBarnacle(p);
  else if(level===1)animatePimple(p,x,y);
+ else if(level===2)clearHoofMud(p.el);
  else p.el.animate([{scale:'1.16'},{translate:(rand()*80-40)+'px 130px',rotate:'165deg',scale:'0.2',opacity:0}],{duration:340,easing:'ease-in'}).onfinish=()=>p.el.remove();
  polishHit(p,x,y);
  if(left.length)return;
@@ -262,7 +263,7 @@ function complete(material){
  $('hint').className='done';$('msg').textContent=levels[level][2];$('again').textContent=nextLevelId(level)===undefined?'从头再玩':'下一关';
  hideSceneCues();$('compare').hidden=false;
  if(level===38)stage.classList.add('result-stars');
- showSceneFinish();playFinish(material||stage.dataset.sortStyle);
+ showSceneFinish();playFinish(material||(level===2?'hoof':stage.dataset.sortStyle));
 }
 function findTarget(x,y,extra=0){
  let closest=null,best=1;
@@ -330,9 +331,8 @@ const ratio=[0,1.777,1.777,1.777],zoom=[0,2.08,2.05,1.18];
 const nails=[[33.5,41],[33.2,57],[36.6,73],[42.3,84],[56.4,84],[62,73],[65.4,57],[65,41]];
 function shoe(){
  phase=1;$('msg').textContent='轻点每颗钉子，用小锤子敲紧';
- let iron=place('iron',50,50,'<svg viewBox="0 0 500 281" preserveAspectRatio="none" width="100%" height="100%"><defs><linearGradient id="steel" x2=".35" y2="1"><stop stop-color="#94b2cd"/><stop offset=".4" stop-color="#f6fcff"/><stop offset=".55" stop-color="#98acc6"/><stop offset="1" stop-color="#daedff"/></linearGradient></defs>'+['#465372','url(#steel)','#8198af'].map((color,i)=>'<path d="M183 85 C140 153 176 247 246 247 S353 153 310 85" fill="none" stroke="'+color+'" stroke-width="'+[32,28,3][i]+'" stroke-linecap="round"/>').join('')+'</svg>');
- iron.style.cssText+=';width:100%;height:100%;pointer-events:none';
- left=nails.map(([x,y])=>({el:place('nail',x,y),tool:'hammer'}));
+ placeHorseshoe();
+ left=nails.map(([x,y])=>({el:place('nail',x,y,'<span class="nail-head" aria-hidden="true"></span>'),tool:'hammer'}));
  showSceneGuide()
 }
 function setup(n){
@@ -340,7 +340,7 @@ function setup(n){
  let pores=[[46,24],[50,21],[54,25],[43,28],[49,29],[57,29],[38,58],[41,61],[36,64],[40,68],[46,58],[49,55],[52,59],[54,55],[59,62],[62,58],[64,64],[60,68],[48,81],[52,81]];
  left=pores.map(([x,y])=>{let el=place('pore',x,y);el.style.scale=.8+rand()*.45;return {el}})
  }else if(n===2){
- left=[[39,36],[37,48],[43,51],[41,62],[36,60],[43,74],[50,72],[55,79],[58,64],[61,51],[59,36],[54,55]].map(([x,y])=>({el:place('mud',x,y,'<svg viewBox="0 0 60 60"><path d="M6 32Q-1 14 17 13Q25 -3 40 11Q58 9 54 28Q65 46 43 49Q28 60 18 49Q1 49 6 32" fill="#94512f" stroke="#653623" stroke-width="4"/><path d="M10 28Q16 13 31 14M38 18L44 22" fill="none" stroke="#cf8950" stroke-linecap="round" stroke-width="6"/><ellipse cx="34" cy="40" rx="12" ry="6" fill="#713822"/></svg>'),tool:'shovel'}))
+ left=placeHoofMud()
  }else tidyRoom()
 }
 

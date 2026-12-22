@@ -217,7 +217,7 @@ function applyLanguage(){
  document.documentElement.lang=language==='zh'?'zh-CN':language;
  document.title=language==='ru'?'Маленькие моменты дзена':language==='en'?'Little Moments of Zen':'一点点治愈';
  const languageButton=document.getElementById('language');
- languageButton.textContent=language==='ru'?'RU':language==='en'?'EN':'中文';
+ languageButton.textContent=language==='ru'?'RU':language==='en'?'EN':'中';
  languageButton.setAttribute('aria-label','Language / Язык / 语言');
  localize(document.body);
  window.zenWelcomeRefresh?.()
