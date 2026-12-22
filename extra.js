@@ -159,7 +159,8 @@ function polishHit(p,x,y){
  acceptSceneGuide();
  if(p.dock){residueCue?.remove();residueCue=null}
  const kind=p.barnacle?'shell':p.dock?(sortMaterials[stage.dataset.sortStyle]||'slot'):level===2?(phase?'metal':'earth'):targetMaterials[level]||'slot';
- if(kind==='light')pop([523,587,659,784][(score-1)%4]);else texture(kind);
+ if(kind==='light')pop([523,587,659,784][(score-1)%4]);
+ else if(!p.dock||left.length)texture(({yarn:'fabric',bento:'soft',macarons:'treat'})[stage.dataset.sortStyle]||kind);
  polishEffect(x,y,kind);
  const debris=materialDebris[kind];
  if(debris&&!reduceMotion.matches)for(let i=0;i<3;i++)particle(x,y,debris);
@@ -447,6 +448,66 @@ function texture(kind){
  sound.start()
  });
 }
+const washVoices={
+ spray:[1700,.7,.031],sponge:[650,1,.025],clippers:[420,1.8,.019],toothbrush:[2350,1.2,.018],
+ brush:[1350,1.4,.023],squeegee:[820,1.6,.019],cloth:[490,.9,.024],polish:[1900,1.3,.022],
+ eraser:[970,.8,.020],tea:[930,1.2,.024],tarnish:[1430,1.55,.025],sand:[2400,1.7,.019]
+};
+let washVoice,washNoise;
+function stopWashAudio(immediate=false){
+ if(!washVoice)return;
+ const {source,gain,context}=washVoice,t=context.currentTime;
+ gain.gain.cancelScheduledValues(t);
+ if(immediate){
+   washVoice=null;gain.gain.setValueAtTime(0,t);source.stop(t);
+ }else{
+   gain.gain.setTargetAtTime(0,t,.025);
+   washVoice.pulse=-Infinity;washVoice.until=Math.min(washVoice.until,t+.11);
+   source.stop(washVoice.until);
+ }
+}
+function washAudio(kind){
+ if(!canPlayAudio()||ctx?.state!=='running')return;
+ const t=ctx.currentTime,[frequency,q,volume]=washVoices[kind];
+ if(washVoice&&(washVoice.context!==ctx||washVoice.kind!==kind||t>=washVoice.until))stopWashAudio(true);
+ if(!washVoice){
+   if(washNoise?.context!==ctx){
+     const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.63),ctx.sampleRate),data=buffer.getChannelData(0);
+     for(let i=0;i<data.length;i++)data[i]=(rand()*2-1)*Math.min(1,i/70,(data.length-1-i)/70);
+     washNoise={context:ctx,buffer};
+   }
+   const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+   source.buffer=washNoise.buffer;source.loop=true;
+   filter.type='bandpass';filter.frequency.value=frequency;filter.Q.value=q;
+   gain.gain.value=0;source.connect(filter).connect(gain).connect(masterGain);
+   const voice=washVoice={source,gain,kind,context:ctx,pulse:-Infinity};
+   source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();if(washVoice===voice)washVoice=null};
+   source.start(t);
+ }
+ if(t-washVoice.pulse<.04)return;
+ washVoice.pulse=t;
+ const {source,gain}=washVoice;
+ gain.gain.cancelScheduledValues(t);
+ gain.gain.setTargetAtTime(volume,t,.032);
+ gain.gain.setTargetAtTime(0,t+.14,.038);
+ washVoice.until=t+.33;source.stop(washVoice.until);
+}
+function playFinish(kind){
+ const scene=loadVersion;
+ const [root,interval,type]=({tea:[622,1.5,'sine'],rinse:[622,1.5,'sine'],tarnish:[587,1.5,'triangle'],sand:[493,1.5,'sine'],yarn:[415,1.5,'sine'],bento:[466,1.5,'triangle'],macarons:[523,1.25,'sine']})[kind]||[523,1.5,'sine'];
+ playSound(()=>{
+   if(scene!==loadVersion||window.zenWelcome||menu.open)return;
+   [root,root*interval].forEach((frequency,i)=>{
+     const t=ctx.currentTime+.045+i*.058,note=ctx.createOscillator(),gain=ctx.createGain();
+     note.type=type;note.frequency.value=frequency;
+     gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(i?.023:.038,t+.022);
+     gain.gain.exponentialRampToValueAtTime(.0001,t+.34);
+     note.connect(gain).connect(masterGain);
+     note.onended=()=>{note.disconnect();gain.disconnect()};
+     note.start(t);note.stop(t+.36);
+   });
+ });
+}
 function particle(x,y,kind){
  const el=document.createElement('span');
  el.className='fx';
@@ -609,6 +670,38 @@ function coachWash(pixels,fraction,a,b,now){
  }
  guide.last=now
 }
+const washDetails={
+ tea:'<svg viewBox="0 0 60 30"><path pathLength="1" d="M4 10Q25 28 56 17"/><path pathLength="1" d="M15 7Q31 18 46 13"/></svg>',
+ rinse:'<svg viewBox="0 0 60 30"><path pathLength="1" d="M5 13Q30 30 55 13"/><path pathLength="1" d="M12 7Q30 21 48 8"/></svg>',
+ tarnish:'<svg viewBox="0 0 60 30"><path d="M3 21Q28 4 57 11Q28 8 3 24Z"/><path d="M39 4l2 5 6 1-6 2-2 5-2-5-6-2 6-1Z"/></svg>',
+ sand:'<i></i><i></i><i></i><i></i>'
+};
+function clearedPatch(before,after){
+ let x=0,y=0,weight=0;
+ for(let i=3;i<after.length;i+=4){
+   const removed=before[i]-after[i];if(removed<=0)continue;
+   const p=(i-3)/4;
+   x+=((p%200)+.5)*removed;y+=(Math.floor(p/200)+.5)*removed;weight+=removed;
+ }
+ return weight&&[2*x/weight,225*y/(112*weight)];
+}
+function washDetail(kind,x,y){
+ const el=place('wash-detail',x/4,y/2.25,washDetails[kind]);
+ el.dataset.finish=kind;el.setAttribute('aria-hidden','true');
+ if(kind==='tea')el.style.rotate=(Math.max(-16,Math.min(16,(200-x)*.31)))+'deg';
+ if(kind==='sand')el.style.setProperty('--sand-drift',Math.max(-24,Math.min(24,(200-x)*.46))+'px');
+ setTimeout(()=>el.remove(),540);
+}
+function showSceneFinish(){
+ if(level===33){
+   const el=place('lamp-sheen',50,50,'<svg viewBox="0 0 400 225" preserveAspectRatio="none"><path d="M146 76Q159 48 208 44Q173 53 161 74Z"/><path d="M161 77Q205 72 244 76"/></svg>');
+   el.setAttribute('aria-hidden','true');
+ }
+ if(stage.dataset.sortStyle!=='macarons')return;
+ stage.querySelector('.sort-tray')?.classList.add('gift-empty');
+ const ribbon=place('package-ribbon',50,50,'<svg viewBox="0 0 400 225" preserveAspectRatio="none"><path class="ribbon-left" d="M91 188Q173 201 249 170L254 175Q169 209 89 195Z"/><path class="ribbon-right" d="M248 171Q310 151 349 125L350 131Q304 161 251 178Z"/><g class="ribbon-bow"><path d="M247 174Q219 156 220 169Q221 180 247 175Q264 151 271 157Q275 170 247 175Z"/><path d="M245 174Q240 187 224 194L235 195 235 201Q249 190 249 176Q252 187 265 189L261 182 269 182Q256 176 251 173Z"/><ellipse cx="248" cy="174" rx="4.6" ry="3.8"/></g></svg>');
+ ribbon.setAttribute('aria-hidden','true');
+}
 function beginWash(index=0){
  const canvas=document.createElement('canvas');
  canvas.className='surface';
@@ -618,8 +711,9 @@ function beginWash(index=0){
  c.scale(2,2);
  const [kind,msg,tool]=washes[level][index];
  paintMaterial(c,kind);
- const initial=washAlpha(washPixels(c));
- surface={canvas,c,kind,tool,index,initial,stamp:0,coaching:{alpha:initial,progress:0,stalled:0,distance:0,last:performance.now(),nextHint:0}};
+ const pixels=washPixels(c),initial=washAlpha(pixels);
+ const detail=washDetails[kind]&&(kind!=='rinse'||level===30)?kind:null;
+ surface={canvas,c,kind,tool,index,initial,detail,pixels:detail?pixels:null,stamp:0,coaching:{alpha:initial,progress:0,stalled:0,distance:0,last:performance.now(),nextHint:0}};
  $('msg').textContent=msg;
  $('total').textContent='%';
  updateWash(0)
@@ -630,7 +724,7 @@ function updateWash(fraction){
  $('bar').style.width=progress+'%'
 }
 function wash(a,b){
- const {canvas,c,kind,tool,index,initial,coaching}=surface;
+ const {canvas,c,kind,tool,index,initial,detail,coaching}=surface;
  const r=canvas.getBoundingClientRect();
  const local=p=>[(p.x-r.left)*400/r.width,(p.y-r.top)*225/r.height];
  const [x,y]=local(b);
@@ -653,11 +747,17 @@ function wash(a,b){
  const contact=tool==='spray'?'water':kind==='lather'?'foam':kind;
  if(alpha<coaching.alpha){
    acceptSceneGuide();
-   if(now-surface.stamp>95){
-     const material=({spray:'water',sponge:'sponge',cloth:'fabric',eraser:'chalk',squeegee:'water',clippers:'fabric',polish:'metal'})[tool]||({sand:'sand',foam:'sponge',water:'water'})[kind]||'earth';
-     texture(tool==='clippers'?'wool':material);
-     polishEffect(b.x,b.y,material);
-     if(!reduceMotion.matches)for(let i=0;i<2;i++)particle(b.x,b.y,contact);
+   if(fraction<1)washAudio(({tea:'tea',tarnish:'tarnish',sand:'sand'})[detail]||tool);
+   if(now-surface.stamp>=(detail?145:95)||fraction===1){
+     if(detail){
+       const point=clearedPatch(surface.pixels,pixels);
+       if(point)washDetail(detail,...point);
+       surface.pixels=pixels;
+     }else{
+       const material=({spray:'water',sponge:'sponge',cloth:'fabric',eraser:'chalk',squeegee:'water',clippers:'fabric',polish:'metal'})[tool]||({foam:'sponge',water:'water'})[kind]||'earth';
+       polishEffect(b.x,b.y,material);
+       if(!reduceMotion.matches)for(let i=0;i<2;i++)particle(b.x,b.y,contact);
+     }
      surface.stamp=now;
    }
  }
@@ -666,13 +766,15 @@ function wash(a,b){
  const tick=Math.floor(fraction*10);if(tick>(surface.hapticStep||0)){surface.hapticStep=tick;haptic(7)}
  if(fraction<1)return;
  hideSceneCues();canvas.remove();surface=null;
- const [x0,y0,x1,y1]=washGuidePaths[level];
- const point=washScreenPoint(stage,(x0+x1)/2,(y0+y1)/2);
- polishEffect(point.x,point.y,'shine');
+ if(!detail){
+   const [x0,y0,x1,y1]=washGuidePaths[level];
+   const point=washScreenPoint(stage,(x0+x1)/2,(y0+y1)/2);
+   polishEffect(point.x,point.y,'shine');
+ }
  if(index+1<washes[level].length){
    beginWash(index+1);
    stop();showSceneGuide();
- }else complete()
+ }else complete(kind)
 }
 function sortPaint(d,color,edge){
  return `<path d="${d}" fill="${color}"/><path d="${d}" fill="url(#sort-coat)" stroke="${edge}"/>`

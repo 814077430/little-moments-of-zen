@@ -77,8 +77,10 @@ for(const event of ['pointerdown','pointerup','touchend','click','keydown']){
 }
 function canPlayAudio(){return active&&window.zenAudioEnabled&&!window.zenPaused&&!adBusy&&!document.hidden}
 function syncPlatformAudio(){
- if(!canPlayAudio()){pendingSounds=[];if(masterGain)masterGain.gain.value=0;}
- else if(masterGain)masterGain.gain.value=1;
+ if(!canPlayAudio()){
+   pendingSounds=[];if(masterGain)masterGain.gain.value=0;
+   if(typeof stopWashAudio==='function')stopWashAudio(true);
+ }else if(masterGain)masterGain.gain.value=1;
 }
 document.addEventListener('visibilitychange',syncPlatformAudio);
 window.zenApplyPlatformState=()=>{
@@ -245,15 +247,14 @@ function hit(p,x,y){
  if(washAfterTargets.has(level)){beginWash();showSceneGuide();return}
  complete()
 }
-function complete(){
+function complete(material){
  pausePlay();recordLevel('completions');completions++;
  stop();
  finished.add(level);zenSave(['done'],[JSON.stringify([...finished])]);
  $('hint').className='done';$('msg').textContent=finished.size===levels.length?'全部关卡完成！':levels[level][2];$('again').textContent=level===levels.length-1?'从头再玩':'下一关';
  hideSceneCues();$('compare').hidden=false;
  if(level===38)stage.classList.add('result-stars');
- const scene=loadVersion;
- [659,784,1047].forEach((n,i)=>setTimeout(()=>{if(scene===loadVersion&&!window.zenWelcome)pop(n)},130*i+100))
+ showSceneFinish();playFinish(material||stage.dataset.sortStyle);
 }
 function findTarget(x,y,extra=0){
  let closest=null,best=1;
@@ -296,6 +297,7 @@ function scrape(e){
  strokeTargets(a,b);
 }
 function stop(){
+ if(typeof stopWashAudio==='function')stopWashAudio();
  if(level===1)clearPimpleSqueeze();
  if(held){clearSort(held);held.el.style.left=held.x+'%';held.el.style.top=held.y+'%';held=null}
  if(pinched){pinched.el.classList.remove('pinched');pinched=null}
