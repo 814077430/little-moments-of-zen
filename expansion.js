@@ -24,7 +24,13 @@ const expansion = [
  ['纽扣归位','把纽扣放进针线盒的对应位置','针线盒整整齐齐！','sewing-box.jpg','Button Box','Match each button to its spot in the sewing box','The sewing box is neat and tidy!','Шкатулка для пуговиц','Разложите пуговицы по местам в шкатулке','В шкатулке порядок!'],
  ['贝壳拂沙','顺着贝壳纹路刷掉细沙','贝壳露出珍珠光泽啦！','scallop.jpg','Seashell Brush','Brush the sand off the grooves of the shell','A pearly clean shell!','Чистим ракушку','Смахните песок вдоль бороздок ракушки','Ракушка сияет, как жемчуг!'],
  ['星星点灯','轻点小星星，逐颗点亮窗边','晚安，星光亮起来啦！','twilight-lights.jpg','Twilight Star Lights','Tap the stars to light up the window','Good night, little stars!','Зажигаем звёздочки','Нажимайте на звёздочки, чтобы зажечь их','Спокойной ночи, звёздочки!'],
- ['马卡龙礼盒','把不同口味的马卡龙摆进礼盒','甜甜的礼物准备好啦！','macaron-box.jpg','Macaron Gift Box','Match each macaron to its place in the gift box','A sweet gift is ready!','Подарочная коробка макарон','Разложите макарон по местам в подарочной коробке','Сладости упакованы!']
+ ['马卡龙礼盒','把不同口味的马卡龙摆进礼盒','甜甜的礼物准备好啦！','macaron-box.jpg','Macaron Gift Box','Match each macaron to its place in the gift box','A sweet gift is ready!','Подарочная коробка макарон','Разложите макарон по местам в подарочной коробке','Сладости упакованы!'],
+ ['兔兔顺毛','按住向下梳开兔兔身上的打结软毛','兔兔舒服得眯起了眼！','rabbit-grooming','Rabbit Grooming','Hold and brush downward through the little tangles','One very cozy bunny!','Причёсываем кролика','Удерживайте и ведите щётку вниз по колтунам','Кролик довольно щурится!'],
+ ['松鼠剥榛果','轻点榛果两次，先敲裂外壳，再剥出果仁','给松鼠剥好了一份秋日零食！','squirrel-hazelnuts','Hazelnuts for a Squirrel','Tap each hazelnut twice to crack and peel it','An autumn snack for the squirrel!','Фундук для белочки','Нажмите на каждый орех дважды: расколите, затем очистите','Осеннее угощение готово!'],
+ ['蜡封信笺','按住融化印蜡，圆环满后松手盖印','三枚印章盖好了，信可以寄出啦！','wax-letter','Wax-Sealed Letters','Hold the wax and release when the ring fills to stamp it','Sealed and ready to send!','Письма с сургучом','Удерживайте сургуч и отпустите, когда заполнится кольцо','Письма запечатаны!'],
+ ['雨夜调频','拖动调频旋钮，依次锁定三段电台信号','雨声里响起了熟悉的旋律。','rain-radio','Rainy Night Radio','Drag the tuning knob to lock onto three stations','A familiar melody in the rain.','Радио в дождливый вечер','Двигайте ручку настройки и найдите три станции','Знакомая мелодия под шум дождя.'],
+ ['彩窗描光','沿虚线描过花瓣边缘，让彩窗逐片亮起来','彩窗把夕阳染成了花的颜色。','sunroom-glass','Stained Glass Tracing','Follow each dotted petal edge to bring out its color','Sunset glows through every petal.','Цветной витраж','Обведите пунктир по краям лепестков, чтобы раскрасить витраж','Закат заиграл цветами лепестков.'],
+ ['风铃回声','照着亮起的顺序轻点风铃，不用赶时间','风铃轻轻唱完了最后一句。','porch-chimes','Wind Chime Echo','Tap the chimes in the order they light up. Take your time','One last soft phrase on the breeze.','Эхо колокольчиков','Нажимайте на трубочки в порядке подсветки. Не спешите','Ветер доиграл последнюю фразу.']
 ];
 for(const row of expansion){
  levels.push(row.slice(0,4));
@@ -35,7 +41,8 @@ const playOrder=[
  0,1,2,3,4,5,6,7,10,13,
  9,11,12,16,22,15,26,14,
  20,28,21,27,17,32,19,23,
- 29,8,24,30,35,33,37,38
+ 29,8,24,30,35,33,37,38,
+ 40,41,42,43,44,45
 ];
 function levelNumber(id){return playOrder.indexOf(id)+1}
 function nextLevelId(id){const number=levelNumber(id);return number?playOrder[number]:undefined}
@@ -43,9 +50,16 @@ function newTranslation(cn,en,ru){
  glossary.set(cn,en);russian.set(cn,ru);canonical.set(cn,cn);canonical.set(en,cn);canonical.set(ru,cn)
 }
 newTranslation('未通关','Not completed','Не пройдено');
+newTranslation('祝你一切都好！','Best wishes!','Всего доброго!');
+newTranslation('愿你今天有个好心情。','Wishing you a lovely day.','Пусть день будет добрым.');
+newTranslation('印蜡已融化，松手盖印','The wax has melted. Release to stamp.','Сургуч расплавился. Отпустите, чтобы поставить печать.');
+newTranslation('信号已锁定，松手后继续调频','Station locked. Release, then drag again to tune.','Станция найдена. Отпустите и продолжайте настройку.');
+newTranslation('按住沿边缘描，松手也会保留进度','Trace the edge. You can let go and pick up where you left off.','Ведите вдоль края. Если отпустите, прогресс сохранится.');
+newTranslation('金圈标出下一铃，点回放箭头可重看音序','Tap the outlined chime next. Use the replay arrow to hear the sequence again.','Золотой контур отмечает следующую трубку. Стрелка повторит мелодию.');
+newTranslation('没关系，进度还在。试试有金圈的风铃','Your progress is safe. Try the chime with the gold outline.','Прогресс сохранён. Попробуйте трубку с золотым контуром.');
 function levelImage(n,thumbnail=false){
  const name=thumbnail&&!n?'whale':levels[n][3];
- return (thumbnail?'thumbs/':'')+(name.endsWith('.jpg')?name+'?v=18':name.includes('.')?name:name+'.webp')
+ return (thumbnail?'thumbs/':'')+(name.endsWith('.jpg')?name+'?v=18':name.includes('.')?name:name+'.webp'+(n>=40?'?v=2':''))
 }
 const newWash = {
  15:[['water','刷掉雨靴上的泥巴，再冲洗泡沫','brush'],['foam','用清水冲掉泡沫','spray']],

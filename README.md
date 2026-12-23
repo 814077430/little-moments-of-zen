@@ -1,6 +1,6 @@
 # Little Moments of Zen · 一点点治愈
 
-A relaxing, multilingual HTML5 mini-game collection with 34 levels, a gently animated whale welcome screen, and soothing ambient audio. Includes animal care, cleaning, organizing, gardening, repairs, and cake decorating.
+A relaxing, multilingual HTML5 mini-game collection with 40 levels, a gently animated whale welcome screen, and soothing ambient audio. Includes animal care, cleaning, organizing, repairs, wax sealing, radio tuning, stained glass tracing, and wind chime melodies.
 
 ## Run locally
 
@@ -14,7 +14,7 @@ Open http://localhost:8000 in your browser. Mouse and touch controls are support
 
 ## Source and release
 
-- `index.html`, `game.js`, `extra.js`, `expansion.js`, `levels.css`: game and 34 playable levels.
+- `index.html`, `game.js`, `extra.js`, `expansion.js`, `levels.css`: game and 40 playable levels.
 - `welcome.js`, `welcome.css`: animated welcome page, music, and navigation.
 - `site-start.js`, `release.js`: standalone storage, localization, and game lifecycle.
 - `*.webp`, `*.jpg`, `thumbs/`: scenes and level thumbnails.

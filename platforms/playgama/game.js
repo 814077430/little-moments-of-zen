@@ -80,6 +80,7 @@ function syncPlatformAudio(){
  if(!canPlayAudio()){
    pendingSounds=[];if(masterGain)masterGain.gain.value=0;
    if(typeof stopWashAudio==='function')stopWashAudio(true);
+   if(typeof stopRadioMusic==='function')stopRadioMusic();
  }else if(masterGain)masterGain.gain.value=1;
 }
 document.addEventListener('visibilitychange',syncPlatformAudio);
@@ -123,7 +124,7 @@ const levels=[
  ['整理行李箱','把用品拖到对应的位置','准备出发！','case'],
  ['海龟清理','点一下或轻拉，用手抠掉藤壶','海龟可以出发啦！','turtle']
 ];
-let level=0,score,total,phase,held,offset,finished=new Set();
+let level=0,score,total,phase,held,offset,workshop,finished=new Set();
 finished=new Set(window.zenSaved.done);
 const stage=$('stage'),menu=$('menu');
 $('choose').onclick=()=>{
@@ -220,7 +221,7 @@ async function start(n) {
 }
 
 function renderScene(n, image){
- stop();endReview();surface=null;
+ stop();endReview();surface=workshop=null;
  $('compare').hidden=true;
  level=n;score=phase=0;left=[];stage.replaceChildren();stage.classList.remove('result-stars');delete stage.dataset.sortStyle;$('targets').replaceChildren();
  const [name,msg]=levels[n];document.body.classList.toggle('other',!!n);$('game').hidden=!!n;
@@ -238,7 +239,7 @@ function renderScene(n, image){
  remember(image);
  if (n) stage.prepend(image);
  else $('back').append(image);
- total=surface?100:left.length+(n===2?nails.length:0);$('total').textContent=surface?'%':'/ '+total;$('num').textContent=0;$('bar').style.width='0%'
+ total=workshop?.total??(surface?100:left.length+(n===2?nails.length:0));$('total').textContent=surface?'%':'/ '+total;$('num').textContent=0;$('bar').style.width='0%'
 }
 function hit(p,x,y){
  if(!p||!left.includes(p))return;
@@ -280,6 +281,7 @@ function findTarget(x,y,extra=0){
 function scrape(e){
  if(window.zenPaused||adBusy||drag!==e.pointerId)return;
  noteTouch(e);
+ if(workshop){workshop.move?.(workshopPoint(e));return}
  const aim=aimEvent(e);
  if(held){const point=sortAim(e,held);moveSort(held,point.x,point.y);return}
  if(touchGesture&&surface?.tool!=='spray')showTouchAim(aim);
@@ -289,6 +291,7 @@ function scrape(e){
  strokeTargets(a,b);
 }
 function stop(){
+ if(workshop){workshop.cancel?.();workshop.svg.classList.remove('workshop-dragging');stopRadioMusic?.()}
  if(typeof pauseWash==='function')pauseWash();
  if(typeof stopWashAudio==='function')stopWashAudio();
  if(held){clearSort(held);held.el.style.left=held.x+'%';held.el.style.top=held.y+'%';held=null}
@@ -296,8 +299,16 @@ function stop(){
  drag=null;last=null;touchGesture=false;
 }
 window.onpointerdown=e=>{
- if(window.zenWelcome||window.zenPaused||adBusy||loading||menu.open||e.target.closest('header,footer,dialog,#loading,#compare')||(!left.length&&!surface)||drag!==null||e.button!==0)return;
+ if(window.zenWelcome||window.zenPaused||adBusy||loading||menu.open||e.target.closest('header,footer,dialog,#loading,#compare')||(!left.length&&!surface&&!workshop?.active())||drag!==null||e.button!==0)return;
  noteTouch(e);
+ if(workshop){
+   if(!stage.contains(e.target))return;
+   beginPlay();
+   if(workshop.down(workshopPoint(e))&&workshop.active()){
+     drag=e.pointerId;document.body.setPointerCapture(drag);workshop.svg.classList.add('workshop-dragging')
+   }
+   return
+ }
  const touch=e.pointerType==='touch';
  if(level===1||level===2||newTapLevels.includes(level)||left[0]?.barnacle){
   const p=left.find(p=>p.el.contains(e.target))||findTarget(e.clientX,e.clientY,level===1?(touch?10:6):touch?7:0);
@@ -319,6 +330,11 @@ window.onpointermove=scrape;
 window.onpointerup=e=>{
  if(e.pointerId!==drag)return;
  noteTouch(e);
+ if(workshop){
+   if(workshop.active())workshop.up?.(workshopPoint(e));
+   if(drag===e.pointerId)stop();
+   return
+ }
  if(held){
   const {x,y}=sortAim(e,held);
   if(sortFits(held,x,y)){const p=held;held=null;hit(p,x,y)}

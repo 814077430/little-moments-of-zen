@@ -12,12 +12,13 @@
   }
   function normalize(input){
     const data=input&&typeof input==='object'?input:{};
-    const levels=parse(data.done);
+    const levels=parse(data.done),lastLevel=parse(data.lastLevel);
+    const storedId=n=>Number.isInteger(n)&&n>=0&&n<=45;
     return {
-      done:Array.isArray(levels)?[...new Set(levels.filter(n=>Number.isInteger(n)&&n>=0&&n<40))]:[],
+      done:Array.isArray(levels)?[...new Set(levels.filter(storedId))]:[],
       language:['zh','en','ru'].includes(data.language)?data.language:null,
       sound:parse(data.sound)!==false,
-      lastLevel:Number.isInteger(parse(data.lastLevel))&&parse(data.lastLevel)>=0&&parse(data.lastLevel)<40?parse(data.lastLevel):null
+      lastLevel:storedId(lastLevel)?lastLevel:null
     };
   }
   function restore(values){

@@ -359,6 +359,10 @@ html[lang=ru] footer{white-space:normal;text-align:center;width:max-content;max-
 .scene-reward .reward-blade-sweep{opacity:0;animation:scene-reward-sweep .92s .12s ease-out both}
 .scene-reward .reward-pop{transform-box:fill-box;transform-origin:center;animation:scene-reward-pop .48s var(--reward-delay,0s) ease-out both}
 .scene-reward .reward-chalk{stroke-dasharray:1 1;animation:scene-reward-write .7s var(--reward-delay,0s) ease-out both}
+.reward-chalk-hand,.reward-chalk-text:lang(en){display:none}
+.reward-chalk-hand:lang(en){display:inline}
+.scene-reward .reward-chalk-text{font:600 14px 'KaiTi','Noto Serif CJK SC','PingFang SC','Microsoft YaHei',Georgia,serif;animation:scene-reward-in .65s ease-out both}
+.scene-reward .reward-chalk-text:lang(ru){font-style:italic}
 .scene-reward .reward-lamp-glow{animation:scene-reward-in .9s .1s ease-out both}
 #stage.review>.scene-reward :where(*){animation-play-state:paused}
 @keyframes scene-reward-in{from{opacity:0}to{opacity:1}}
@@ -379,3 +383,35 @@ html[lang=ru] footer{white-space:normal;text-align:center;width:max-content;max-
 @keyframes scene-reward-pop{0%{opacity:0;scale:.48}69%{opacity:1;scale:1.08}100%{scale:1}}
 @keyframes scene-reward-write{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){#stage>.scene-reward :where(svg,svg *){animation:none}}
+#stage>.workshop-scene,#stage>.before>.workshop-scene{inset:0;width:100%;height:100%;translate:none;pointer-events:none}
+#stage:has(>.workshop-scene:not(.workshop-done)){pointer-events:auto;cursor:pointer}
+#stage:has(>.workshop-scene.workshop-dragging){cursor:grabbing}
+#stage.review>.workshop-scene{opacity:0}
+@media(prefers-reduced-motion:no-preference){.squirrel-eyes{transition:opacity .24s ease-out}}
+.wax-message{font:600 16px 'KaiTi','Noto Serif CJK SC','PingFang SC','Microsoft YaHei',Georgia,serif}
+.wax-message:lang(en),.wax-message:lang(ru){font-style:italic}
+.workshop-done .wax-message{animation:scene-reward-in .68s ease-out both}
+.workshop-done [data-radio-bar]{transform-box:fill-box;transform-origin:center bottom;animation:radio-meter .77s ease-in-out 6}
+.workshop-done [data-radio-bar]:nth-of-type(2n){animation-delay:.13s}
+.workshop-done [data-radio-bar]:nth-of-type(3n){animation-delay:.27s}
+.workshop-done .radio-wave{animation:radio-wave 1.1s var(--beat,0s) ease-out 4 both}
+.workshop-done .radio-song-note{animation:radio-song-note 1.45s var(--beat,0s) ease-out 3 both}
+.workshop-done .wg-rosette{transform-box:view-box;transform-origin:50% 47.111111%;animation:glass-turn 20s linear infinite}
+#stage.review>.workshop-scene *,body:has(#menu[open]) #stage>.workshop-scene *{animation-play-state:paused}
+@keyframes radio-meter{0%,100%{scale:1}30%{scale:1 .35}68%{scale:1 .78}}
+@keyframes radio-wave{0%{opacity:.27}50%{opacity:.9}100%{opacity:.36}}
+@keyframes radio-song-note{0%,100%{translate:0 0;opacity:1}65%{translate:11px -49px;opacity:.72}82%{translate:17px -62px;opacity:0}83%{translate:0 7px;opacity:0}}
+@keyframes glass-turn{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){.workshop-done :is(.wax-message,[data-radio-bar],.radio-wave,.radio-song-note,.wg-rosette){animation:none}}
+body:has(.workshop-scene) #level{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body:has(.workshop-scene) #rail{min-width:26px}
+body:has(.workshop-scene) #hint{width:max-content;max-width:94vw;white-space:normal;text-align:center}
+@media(min-width:851px){
+ body:has(.workshop-scene) header section{position:relative;inset:auto;transform:none;min-width:0;margin-inline:12px;padding-inline:14px;gap:10px}
+ body:has(.workshop-scene) header aside{flex:none}
+ body:has(.workshop-scene) #rail{width:clamp(48px,7.5vw,110px)}
+}
+@media(max-width:650px){
+ body:has(.workshop-scene) #level{white-space:normal;line-height:1.15}
+ body:has(.workshop-scene) #rail{width:15vw;flex-shrink:0}
+}
