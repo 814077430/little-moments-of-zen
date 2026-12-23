@@ -9,6 +9,8 @@ function bubble(x,y,size,ambient=false){
 for(let i=0;i<42;i++)bubble(rand()*innerWidth,innerHeight+10,4+rand()**2*27,true);
 let active=window.zenSaved.sound!==false,ctx,left,drag=null,last;
 let masterGain, pendingSounds=[];
+let backgroundMusic,backgroundGain,backgroundMusicStarted=false;
+const backgroundVolume=.04;
 let touchFeedbackUntil=0,lastHaptic=0,touchGesture=false;
 function noteTouch(e){if(e.pointerType==='touch')touchFeedbackUntil=performance.now()+650;else touchFeedbackUntil=0}
 function haptic(ms=10){
@@ -46,6 +48,8 @@ function unlockAudio(){
  if(!AudioContextClass)return;
  try{
    if(!ctx||ctx.state==='closed'){
+     backgroundMusic?.pause();
+     backgroundMusic=backgroundGain=null;
      ctx=new AudioContextClass();
      masterGain=ctx.createGain();
      masterGain.gain.value=canPlayAudio()?1:0;
@@ -54,6 +58,7 @@ function unlockAudio(){
    }
    if(ctx.state==='running')flushSounds();
    else ctx.resume().then(flushSounds).catch(()=>{});
+   syncBackgroundMusic();
  }catch{}
 }
 function flushSounds(){
@@ -76,12 +81,31 @@ for(const event of ['pointerdown','pointerup','touchend','click','keydown']){
  document.addEventListener(event,unlockAudio,{capture:true,passive:true});
 }
 function canPlayAudio(){return active&&window.zenAudioEnabled&&!window.zenPaused&&!adBusy&&!document.hidden}
+function syncBackgroundMusic(){
+ if(!backgroundMusicStarted||!canPlayAudio()){
+   backgroundMusic?.pause();return;
+ }
+ if(!ctx||ctx.state==='closed')return;
+ if(!backgroundMusic){
+   const track=new Audio('cattails.mp3');
+   track.loop=true;
+   backgroundGain=ctx.createGain();
+   backgroundGain.gain.value=backgroundVolume;
+   ctx.createMediaElementSource(track).connect(backgroundGain).connect(masterGain);
+   backgroundMusic=track;
+ }
+ if(backgroundMusic.paused)backgroundMusic.play().catch(()=>{});
+}
+function duckBackgroundMusic(duck){
+ if(backgroundGain)backgroundGain.gain.setTargetAtTime(duck ? backgroundVolume*.15 : backgroundVolume,ctx.currentTime,.15);
+}
 function syncPlatformAudio(){
  if(!canPlayAudio()){
    pendingSounds=[];if(masterGain)masterGain.gain.value=0;
    if(typeof stopWashAudio==='function')stopWashAudio(true);
    if(typeof stopRadioMusic==='function')stopRadioMusic();
  }else if(masterGain)masterGain.gain.value=1;
+ syncBackgroundMusic();
 }
 document.addEventListener('visibilitychange',syncPlatformAudio);
 window.zenApplyPlatformState=()=>{
@@ -108,14 +132,14 @@ $('sound').onclick=()=>{
 };
 if(!active){$('waves').setAttribute('d','M16 9L22 15M22 9L16 15');$('sound').ariaLabel='开启声音'}
 const levels=[
- ['鲸鱼去藤壶','点一下或轻拉，用手抠掉藤壶','鲸鱼干干净净啦！','sea'],
+ ['鲸鱼去藤壶','点一下或轻拉，用小铲子铲掉藤壶','鲸鱼干干净净啦！','sea'],
  ['双手挤痘痘','轻点痘痘，把它挤掉','肌肤清爽啦！','face'],
  ['修马掌','轻点泥块，用小铲子铲掉','新马掌装好啦！','hoof'],
  ['整理房间','把物品拖到对应的收纳箱','房间收好啦！','room'],
  ['高压洗车','移动水枪，冲掉泥浆','车身闪闪发亮！','car'],
  ['绵羊剪毛','滑动推剪，剪下羊毛','轻松又凉快！','sheep'],
  ['冰箱补货','拖动食物，填满对应位置','冰箱装满啦！','fridge'],
- ['清洁牙齿','来回刷掉牙垢','笑容亮晶晶！','teeth'],
+ ['清洁牙齿','来回刷掉牙垢','笑容亮晶晶！','mint-dental-v2'],
  ['清洗地毯','滑动刷子，洗掉污渍','地毯焕然一新！','rug'],
  ['小猫洗澡','轻轻搓洗，洗掉泥点','小猫香喷喷！','cat'],
  ['切彩虹肥皂','沿虚线向下划，切出彩虹条','切得真整齐！','soap'],
@@ -149,6 +173,11 @@ function place(cls,x,y,html=''){
 }
 function layout(){
  if(!level)return;
+ if(level===42&&(innerWidth<=650||innerHeight<=520)){
+   const width=Math.min(innerWidth*(innerWidth<innerHeight?1.18:1),innerHeight*.70*16/9),height=width*9/16;
+   Object.assign(stage.style,{width:width+'px',height:height+'px',left:(innerWidth-width)/2+'px',top:((innerHeight-height)/2-Math.min(24,innerHeight*.08))+'px',right:'auto',bottom:'auto'});
+   return
+ }
  if(level>=4){
    const width=Math.min(innerWidth*1.08,innerHeight*1.6);
    const height=Math.min(innerHeight*.84,width*.64);
@@ -224,7 +253,7 @@ function renderScene(n, image){
  stop();endReview();surface=workshop=null;
  $('compare').hidden=true;
  level=n;score=phase=0;left=[];stage.replaceChildren();stage.classList.remove('result-stars');delete stage.dataset.sortStyle;$('targets').replaceChildren();
- const [name,msg]=levels[n];document.body.classList.toggle('other',!!n);$('game').hidden=!!n;
+ const [name,msg]=levels[n];document.body.classList.toggle('other',!!n);document.body.classList.toggle('wax-level',n===42);$('game').hidden=!!n;
  stage.hidden = !n;
  $('hint').hidden = false;
  $('back').replaceChildren();
@@ -232,6 +261,7 @@ function renderScene(n, image){
  layout();
  $('level').textContent='第'+levelNumber(n)+'关 · '+name;$('hint').className='';$('msg').textContent=msg;
  if(!n){
+ $('whale-scoop-icon').innerHTML=actionTools.shovel;
  left=points.map(([x,y,s])=>({x:x+rand()*10-5,y:y+rand()*10-5,s,barnacle:true}));
  $('targets').innerHTML=left.map(({x,y,s})=>'<g transform="translate('+x+' '+y+') rotate('+(rand()*50-25)+') scale('+s+')"><use href="#shell"/></g>').join('');
  left.forEach((p,i)=>p.el=$('targets').children[i])
@@ -348,7 +378,7 @@ window.onlostpointercapture=e=>{
 };
 window.onblur=()=>{stop();hideSceneCues()};
 const ratio=[0,1.777,1.777,1.777],zoom=[0,2.08,2.05,1.18];
-const nails=[[33.5,41],[33.2,57],[36.6,73],[42.3,84],[56.4,84],[62,73],[65.4,57],[65,41]];
+const nails=[[33.5,41],[33.2,57],[36.6,73],[42.3,84],[49.2,87.7],[56.4,84],[62,73],[65.4,57],[65,41]];
 function shoe(){
  phase=1;$('msg').textContent='轻点每颗钉子，用小锤子敲紧';
  placeHorseshoe();

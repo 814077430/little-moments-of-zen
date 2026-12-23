@@ -137,6 +137,7 @@ function remember(image){
    }
    previous.append(copy)
  }
+ if(level===21)mountAquariumFronds();
 }
 function showReview(){
  stopRadioMusic?.();endReview();
@@ -176,6 +177,7 @@ try{
 }catch{}
 const guideLabels={
  pluck:['轻点藤壶','Tap a barnacle','Нажмите на нарост'],
+ scrapeShell:['用小铲子轻铲藤壶','Scoop off a barnacle','Снимите нарост лопаткой'],
  pimple:['轻点痘痘','Tap a spot','Нажмите на прыщик'],
  scoop:['轻点泥块','Tap a clump of mud','Нажмите на комок грязи'],
  knock:['轻点钉子','Tap a nail','Нажмите на гвоздь'],
@@ -201,9 +203,9 @@ const guideLabels={
 // 剑与地毯沿用各自底图，显示顺序不参与洗涤分支。
 const swordWashId=levels[8][3]==='sword'?8:11,rugWashId=swordWashId===8?11:8;
 const washGuidePaths={
- 4:[151,108,237,112],5:[153,108,240,103],7:[151,69,236,71],[rugWashId]:[105,93,219,97],
- 9:[167,130,239,123],[swordWashId]:[194,119,287,116],12:[120,116,219,118],14:[157,102,239,104],
- 15:[141,112,164,138],17:[145,113,234,109],19:[143,113,239,108],20:[191,55,191,141],
+ 4:[151,108,237,112],5:[153,108,240,103],7:[165,129,233,129],[rugWashId]:[101,94,174,112],
+ 9:[167,130,239,123],[swordWashId]:[194,119,287,116],12:[118,94,185,113],14:[160,102,226,107],
+ 15:[141,112,164,138],17:[145,113,234,109],19:[143,113,239,108],20:[144,48,144,141],
  21:[177,166,209,164],23:[169,124,231,122],24:[145,138,218,132],30:[164,71,229,72],
  33:[163,64,228,59],35:[126,91,219,73],37:[204,64,204,139]
 };
@@ -218,6 +220,13 @@ function appendPluckHand(container){
  hand.setAttribute('viewBox','0 0 80 80');
  art.setAttribute('href','#pluck-hand');
  hand.append(art);container.append(hand)
+}
+function appendWhaleScoop(container){
+ const scoop=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ scoop.setAttribute('class','whale-scoop');
+ scoop.setAttribute('viewBox','-32 -32 64 64');
+ scoop.innerHTML=actionTools.shovel;
+ container.append(scoop)
 }
 function showPolishCue(cls,x,y,lifetime){
  const el=document.createElement('span');
@@ -260,7 +269,7 @@ function showSceneGuide(){
   const targets=left.map(p=>({p,...centerOf(p)})).filter(({x,y})=>x>22&&x<innerWidth-22&&y>54&&y<innerHeight-52);
   targets.sort((a,b)=>Math.hypot(a.x-innerWidth/2,a.y-innerHeight/2)-Math.hypot(b.x-innerWidth/2,b.y-innerHeight/2));
   point=targets[0];if(!point)return;
-  kind=point.p.barnacle?'pluck':point.p.dock?'drop':({1:'pimple',2:phase?'knock':'scoop',10:'cutter',26:'key',32:'shears',38:'light'})[level]||targetTools[level];
+  kind=point.p.barnacle?(level?'pluck':'scrapeShell'):point.p.dock?'drop':({1:'pimple',2:phase?'knock':'scoop',10:'cutter',26:'key',32:'shears',38:'light'})[level]||targetTools[level];
   if(kind==='drop')to=centerOf({el:point.p.bin});
   if(kind==='net'||kind==='comb'||kind==='glue'){
     const dx=kind==='net'?25:kind==='glue'?11:0,dy=kind==='net'?-8:kind==='glue'?15:24;
@@ -285,6 +294,7 @@ function showSceneGuide(){
  if(point.y>innerHeight-115)el.classList.add('above');
  el.innerHTML='<i class="zen-guide-track"></i><i class="zen-guide-contact"></i>';
  if(kind==='pluck')appendPluckHand(el);
+ if(kind==='scrapeShell')appendWhaleScoop(el);
  el.append(label)
 }
 function polishEffect(x,y,kind){
@@ -292,11 +302,15 @@ function polishEffect(x,y,kind){
  el.dataset.material=kind
 }
 function placeHoofMud(){
- const clumps=[[39,36,-32],[37,48,-17],[43,51,57],[41,62,20],[36,60,-49],[43,74,-21],[50,72,75],[55,79,14],[58,64,39],[61,51,25],[59,36,32],[54,55,-29]];
+ const clumps=[
+   [39,36,-32],[37,51,-17,9],[40,68,57],[46,80,-21],
+   [50,55,-29,8],[53,73,75,9],[59,37,32],[61,52,25],[60,68,39,9]
+ ];
  const shapes=['M6 31L9 19 19 16 24 9 39 12 44 19 52 22 54 35 46 46 33 50 25 45 16 47 8 40Z','M5 34L11 25 11 17 25 11 34 14 42 10 50 20 48 27 55 33 50 44 37 47 28 52 19 46 10 46Z','M5 26L13 22 18 12 28 14 37 8 45 16 47 23 54 28 51 41 41 49 29 46 22 51 12 44 9 35Z'];
- return clumps.map(([x,y,angle],i)=>{
+ return clumps.map(([x,y,angle,width],i)=>{
    const el=place('mud',x,y,`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M1 37L3 24 15 13 34 7 49 13 59 25 56 42 46 53 23 56 7 49Z" fill="#704324" opacity=".45"/><path d="${shapes[i%3]}" fill="${['#785033','#89603c','#6e492d'][i%3]}" stroke="#533624" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 25L20 21 27 21M34 34L30 29 33 22M30 29L24 32 23 39M34 34L42 35 46 31M34 34L32 43" fill="none" stroke="#4e3121" stroke-width="1.7" stroke-linecap="round" opacity=".68"/><path d="M12 29L16 21 20 20M35 16L42 19 44 24M39 43L45 40" fill="none" stroke="#c3966b" stroke-width="2.2" stroke-linecap="round" opacity=".76"/><path d="M15 34h1m6-14h1m15 7h1m4 11h1m-17 4h1m-13-1h1m31-21h1" stroke="#d1ae82" stroke-width="1.5" stroke-linecap="round" opacity=".65"/></svg>`);
    el.style.setProperty('--mud-angle',angle+'deg');
+   if(width)el.style.width=width+'cqh';
    return {el,tool:'shovel'}
  });
 }
@@ -311,7 +325,8 @@ function placeHorseshoe(){
 }
 function animateBarnacle(p,x,y){
  if(reduceMotion.matches){p.el.remove();return}
- appendPluckHand(showPolishCue('whale-hand-tap tap-effect',x,y,300));
+ if(!level)appendWhaleScoop(showPolishCue('whale-scoop-tap tap-effect',x,y,340));
+ else appendPluckHand(showPolishCue('whale-hand-tap tap-effect',x,y,300));
  const frames=[{translate:'0 -2px',rotate:'-5deg',scale:'1.08'},{translate:'-2px -7px',rotate:'8deg',scale:'1.15',offset:.25},{translate:'0 -25px',rotate:'-28deg',scale:'.6',opacity:0}];
  p.el.firstElementChild.animate(frames,{duration:280,easing:'ease-out'}).onfinish=()=>p.el.remove()
 }
@@ -325,7 +340,8 @@ function polishHit(p,x,y){
  else advanceSceneCare(score/total*(washAfterTargets.has(level)?sceneCareWashStart:1));
  if(p.dock){residueCue?.remove();residueCue=null}
  const kind=p.barnacle?'shell':p.dock?(sortMaterials[stage.dataset.sortStyle]||'slot'):level===2?(phase?'metal':'earth'):targetMaterials[level]||'slot';
- if(kind==='light')pop([523,587,659,784][(score-1)%4]);
+ if(level===1)playPimplePop();
+ else if(kind==='light')pop([523,587,659,784][(score-1)%4]);
  else if(!p.dock||left.length)texture(({yarn:'fabric',bento:'soft',macarons:'treat'})[stage.dataset.sortStyle]||kind);
  polishEffect(x,y,kind);
  const debris=materialDebris[kind];
@@ -489,6 +505,22 @@ function strokeTargets(a,b){
  }
 }
 
+function playPimplePop(){
+ const delay=reduceMotion.matches?0:.155;
+ playSound(()=>{
+   const t=ctx.currentTime+delay,voice=ctx.createOscillator(),gain=ctx.createGain();
+   voice.type='triangle';
+   voice.frequency.setValueAtTime(760,t);
+   voice.frequency.exponentialRampToValueAtTime(410,t+.026);
+   voice.frequency.exponentialRampToValueAtTime(260,t+.092);
+   gain.gain.setValueAtTime(.001,t);
+   gain.gain.exponentialRampToValueAtTime(.13,t+.007);
+   gain.gain.exponentialRampToValueAtTime(.001,t+.10);
+   voice.connect(gain).connect(masterGain);
+   voice.onended=()=>{voice.disconnect();gain.disconnect()};
+   voice.start(t);voice.stop(t+.11);
+ });
+}
 function texture(kind){
  const now=performance.now();
  if(!active||now-audioTime<65)return;
@@ -519,11 +551,11 @@ function texture(kind){
  });
 }
 const washVoices={
- spray:[1700,.7,.031],sponge:[650,1,.025],clippers:[420,1.8,.019],toothbrush:[2350,1.2,.018],
+ spray:[1700,.7,.031],sponge:[650,1,.025],clippers:[650,.85,.064],toothbrush:[2350,1.2,.018],
  brush:[1350,1.4,.023],squeegee:[820,1.6,.019],cloth:[490,.9,.024],polish:[1900,1.3,.022],
  eraser:[970,.8,.020],tea:[930,1.2,.024],tarnish:[1430,1.55,.025],sand:[2400,1.7,.019]
 };
-let washVoice,washNoise;
+let washVoice,washNoise,clipperNoise;
 function stopWashAudio(immediate=false){
  if(!washVoice)return;
  const {source,gain,context}=washVoice,t=context.currentTime;
@@ -538,16 +570,26 @@ function stopWashAudio(immediate=false){
 }
 function washAudio(kind){
  if(!canPlayAudio()||ctx?.state!=='running')return;
+ const clipping=kind==='clippers';
  const t=ctx.currentTime,[frequency,q,volume]=washVoices[kind];
  if(washVoice&&(washVoice.context!==ctx||washVoice.kind!==kind||t>=washVoice.until))stopWashAudio(true);
  if(!washVoice){
-   if(washNoise?.context!==ctx){
-     const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.63),ctx.sampleRate),data=buffer.getChannelData(0);
-     for(let i=0;i<data.length;i++)data[i]=(rand()*2-1)*Math.min(1,i/70,(data.length-1-i)/70);
-     washNoise={context:ctx,buffer};
+   let noise=clipping?clipperNoise:washNoise;
+   if(noise?.context!==ctx){
+     const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*(clipping?.2:.63)),ctx.sampleRate),data=buffer.getChannelData(0);
+     for(let i=0;i<data.length;i++){
+       const grit=(rand()*2-1)*Math.min(1,i/70,(data.length-1-i)/70);
+       if(clipping){
+         // Soft motor harmonics; an integer number of cycles keeps the loop seamless.
+         const p=2*Math.PI*36*i/data.length;
+         data[i]=.20*Math.sin(p)+.32*Math.sin(2*p)+.18*Math.sin(3*p)+.09*Math.sin(4*p)+.20*grit;
+       }else data[i]=grit;
+     }
+     noise={context:ctx,buffer};
+     if(clipping)clipperNoise=noise;else washNoise=noise;
    }
    const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
-   source.buffer=washNoise.buffer;source.loop=true;
+   source.buffer=noise.buffer;source.loop=true;
    filter.type='bandpass';filter.frequency.value=frequency;filter.Q.value=q;
    gain.gain.value=0;source.connect(filter).connect(gain).connect(masterGain);
    const voice=washVoice={source,gain,kind,context:ctx,pulse:-Infinity};
@@ -558,18 +600,19 @@ function washAudio(kind){
  washVoice.pulse=t;
  const {source,gain}=washVoice;
  gain.gain.cancelScheduledValues(t);
- gain.gain.setTargetAtTime(volume,t,.032);
- gain.gain.setTargetAtTime(0,t+.14,.038);
- washVoice.until=t+.33;source.stop(washVoice.until);
+ gain.gain.setTargetAtTime(volume,t,clipping?.012:.032);
+ gain.gain.setTargetAtTime(0,t+(clipping?.055:.14),clipping?.023:.038);
+ washVoice.until=t+(clipping?.16:.33);source.stop(washVoice.until);
 }
 let stopRadioMusic=null;
 function playRadioMusic(){
  if(!canPlayAudio())return;
  let output;
- const stopMusic=stopRadioMusic=()=>{output?.disconnect();stopRadioMusic=null};
+ const stopMusic=stopRadioMusic=()=>{output?.disconnect();stopRadioMusic=null;duckBackgroundMusic(false)};
  playSound(()=>{
    if(stopRadioMusic!==stopMusic)return;
    output=ctx.createGain();output.connect(masterGain);
+   duckBackgroundMusic(true);
    const phrase=[[0,392,.48],[.29,493.88,.45],[.58,587.33,.59],[1.03,659.25,.52],
      [1.44,587.33,.53],[1.75,493.88,.63],[2.23,440,.52],[2.59,523.25,.58],
      [2.97,493.88,.64],[3.39,392,1.02]];
@@ -607,7 +650,7 @@ function particle(x,y,kind){
  const el=document.createElement('span');
  el.className='fx';
  const size=kind==='wool'?13+rand()*15:4+rand()*8;
- const color=({water:'#74eaff',wool:'#fff4d8',polish:'#ffda78',foam:'#e5ffff',dry:'#ffe4bb',cut:'#ffa3cd',sludge:'#ad865a',chalk:'#fff5df',sand:'#e9c485',tea:'#dfae78',tarnish:'#ffe4a0',leaf:'#ffc281'})[kind]||'#fff9b0';
+ const color=({water:'#74eaff',wool:'#fff4d8',polish:'#ffda78',foam:'#e5ffff',dust:'#f5dfb5',dry:'#ffe4bb',cut:'#ffa3cd',sludge:'#ad865a',chalk:'#fff5df',sand:'#e9c485',tea:'#dfae78',tarnish:'#ffe4a0',leaf:'#ffc281'})[kind]||'#fff9b0';
  Object.assign(el.style,{left:x+'px',top:y+'px',background:color,width:size+'px',height:size*(kind==='sludge'?2:1)+'px'});
  document.body.append(el);
  const dx=(rand()-.5)*125;
@@ -620,13 +663,13 @@ function particle(x,y,kind){
 }
 newTranslation('用海绵搓洗','Scrub gently with the sponge','Потрите мягкой губкой');
 newTranslation('用清水冲掉泡沫','Rinse the suds with clean water','Смойте пену чистой водой');
-newTranslation('从上往下刮去污水','Pull the squeegee down to remove dirty water','Сгоните грязную воду скребком сверху вниз');
+newTranslation('刷掉地毯上的灰尘','Brush the dust out of the rug','Выщетайте пыль из ковра');
 newTranslation('用刷子刷去玻璃上的藻斑','Brush the algae off the aquarium glass','Удалите водоросли со стекла щёткой');
 const washes={
  4:[['water','冲掉车身泥浆','spray'],['lather','用海绵搓洗','sponge'],['foam','用清水冲掉泡沫','spray']],
  5:[['wool','移动推剪，剪下羊毛','clippers']],
  7:[['polish','来回刷掉牙垢','toothbrush'],['foam','轻刷牙齿，清除泡沫','toothbrush']],
- [rugWashId]:[['polish','刷掉地毯上的污渍','brush'],['sludge','从上往下刮去污水','squeegee']],
+ [rugWashId]:[['dust','刷掉地毯上的灰尘','brush']],
  9:[['water','冲掉小猫身上的泥巴','spray'],['lather','用海绵搓洗','sponge'],['foam','用清水冲掉泡沫','spray'],['dry','用毛巾擦干水珠','cloth']],
  [swordWashId]:[['polish','沿剑身打磨锈迹','polish']],
  12:[['water','刷洗池底的青苔','brush']],
@@ -645,18 +688,19 @@ function washTravel(tool,a,b){
 const outlines={
  4:'M54 158Q59 133 67 119Q85 98 126 92L165 54Q178 39 228 40Q275 37 297 53Q314 67 328 96Q345 108 352 126L359 154Q362 171 334 169Q335 139 307 135Q269 129 258 176L159 177Q152 134 122 134Q88 135 83 172L65 170Q54 169 54 158Z',
  5:'M116 91Q112 79 125 74Q133 72 141 80Q150 72 159 78Q168 71 177 75Q188 67 196 74Q206 65 216 71Q229 63 239 70Q251 64 261 72Q272 67 281 78Q294 75 300 91Q308 96 305 109Q311 119 301 131Q305 145 293 151Q290 167 271 165Q263 173 249 164Q232 172 224 163Q211 171 199 163Q182 170 173 160Q158 165 151 156Q136 157 131 145Q122 144 121 130Q110 120 117 110Q109 101 116 91Z',
- [rugWashId]:'M51 23H348V184H51Z',
+ [rugWashId]:'M56 20H343Q352 20 352 30V178Q352 189 342 189H57Q47 189 47 179V31Q47 20 56 20Z',
  9:'M149 89 Q183 120 242 92 L264 147 Q260 184 159 177 Q126 160 149 89 M143 80L169 84L174 98L147 94Z M230 85L256 76L248 94L232 100Z',
  [swordWashId]:'M177 107Q239 104 331 104Q355 104 373 117Q356 129 332 132L177 132Z',
- 12:'M68 48H333V177H68Z',
- 14:'M119 103C119 4 304 4 304 103S119 202 119 103',
- 21:'M70 144Q60 119 82 109Q118 124 112 155Q94 171 70 144Z M155 159Q176 130 209 147Q223 167 193 183Q159 184 155 159Z M267 152Q269 123 309 122Q334 140 319 166Q294 180 267 152Z'
+ 12:'M87 56H178V68Q178 73 184 73H218Q223 73 223 67V56H310Q328 56 328 75V167Q328 183 312 183H86Q72 183 72 165V77Q72 56 87 56Z',
+ 14:'M118 102C118 54 161 23 213 23C266 23 305 54 308 100C311 143 272 181 215 181C161 181 118 148 118 102Z',
+ 21:'M16 40Q68 32 117 38T221 39Q275 42 316 37T383 40V192Q383 197 378 197H22Q16 197 16 192Z'
 };
 Object.assign(outlines,newMasks);
+const toothRegions=[[161,125,1.5,1.6],[169,127,3.2,2.8],[179,128.5,3.7,3.2],[192,130,4.6,4.1],[208,130,4.6,4.1],[221,128.5,3.7,3.2],[231,127,3.2,2.8],[239,125,1.5,1.6],[175,139.7,2.2,1.5],[183,142.9,3,1.9],[194,145.3,3.7,2.2],[206,145.3,3.7,2.2],[217,142.9,3,1.9],[225,139.7,2.2,1.5]];
 function maskPath(){
  if(level!==7)return new Path2D(outlines[level]);
  const path=new Path2D();
- for(const [x,y,w,h] of [[76,63,12,13],[96,65,12,16],[127,66,15,17],[171,70,22,19],[227,70,22,19],[271,66,15,17],[302,64,11,15],[327,61,9,12],[118,146,11,10],[140,155,14,13],[180,161,17,14],[220,161,17,14],[256,155,13,11],[280,147,10,8]]){
+ for(const [x,y,w,h] of toothRegions){
    path.moveTo(x+w,y);
    path.ellipse(x,y,w,h,0,0,Math.PI*2)
  }
@@ -664,12 +708,19 @@ function maskPath(){
 }
 // 每个斑块的位置、长轴与方向贴合原画；颗粒只出现在污渍及其近旁。
 const stainAreas={
+ 7:{kind:'polish',profile:'plaque',colors:['#b68045','#e5b66d','#f9d79b'],load:.78,areas:toothRegions.map(([x,y,w,h],i)=>[x+(i%2?.7:-.7),y+.5,w*1.12,h*.82,(i%3-1)*.34])},
  4:{kind:'water',colors:['#432a20','#825436','#d19b68'],load:.93,areas:[[73,151,16,8,-.5],[97,122,25,9,-.32],[120,112,13,5,-.24],[150,129,14,7,.24],[166,153,17,10,.34],[194,160,29,11,-.11],[223,146,19,6,-.35],[247,164,18,8,-.22],[277,125,24,9,-.25],[321,116,17,7,.3],[347,148,15,13,-.7],[287,88,12,4,.23],[189,81,9,3,-.3]]},
  9:{kind:'water',colors:['#57361f','#885936','#cc9a60'],load:.77,areas:[[145,76,11,6,.53],[171,45,7,4,-.2],[245,73,7,4,-.46],[151,120,10,15,-.27],[170,145,11,7,.8],[179,164,12,8,-.4],[217,158,10,12,.25],[238,131,10,16,-.4],[255,158,14,7,.1]]},
- 15:{kind:'water',colors:['#50342a','#7b5539','#b7885f'],load:.68,areas:[[122,144,13,8,-.78],[113,162,18,5,.1],[144,162,16,6,-.35],[167,147,12,6,-.55],[146,120,8,3,-1],[178,98,6,3,.58],[220,144,10,8,.5],[249,154,16,6,.39],[287,163,23,6,.05],[300,157,15,5,.37],[267,124,9,4,.78],[222,105,8,3,-.61]]},
+ 12:{kind:'water',profile:'algae',colors:['#175742','#497e45','#bdd26b'],load:.77,areas:[[90,79,21,9,-.88],[110,103,29,14,.38],[141,73,18,6,-.25],[172,109,28,13,-.26],[216,86,18,8,.34],[264,72,28,10,.08],[300,96,25,13,.98],[290,135,25,12,-.5],[312,165,17,9,-.29],[239,160,35,13,.22],[195,145,17,6,-.4],[141,153,29,12,-.25],[90,161,16,9,.78]]},
+ 14:{kind:'water',profile:'algae',colors:['#254a25','#5b7832','#c2cc63'],load:.91,areas:[[159,59,17,8,-.58],[203,49,21,7,-.12],[250,59,16,8,.55],[279,84,19,9,.77],[268,115,23,11,.79],[250,145,17,8,-.49],[211,154,22,10,.11],[188,126,15,7,.42],[217,97,22,12,-.38],[156,106,23,11,-.31],[164,144,19,9,.65],[137,83,10,5,-1]]},
+ 15:{kind:'water',profile:'mud',colors:['#503129','#845639','#d5a979'],load:.89,areas:[[123,148,22,10,-.6],[113,169,16,5,.09],[146,170,24,8,-.17],[177,154,22,8,-.63],[147,119,14,5,-.86],[190,107,7,3,.54],[220,142,15,7,.5],[245,166,24,8,.52],[292,174,26,7,.02],[306,155,16,7,.48],[271,129,14,5,.72],[222,109,8,3,-.61]]},
  17:{kind:'polish',colors:['#431f19','#713c27','#a76945'],load:.72,areas:[[126,118,16,9,1.5],[137,154,21,11,.78],[165,178,18,8,.36],[195,149,24,13,-.18],[225,173,19,9,-.32],[260,139,22,10,-.8],[272,109,16,7,-1.45],[240,68,13,5,.48],[160,83,16,7,-.55]]},
  19:{kind:'polish',colors:['#a9622d','#c88e4d','#eec78a'],load:.61,areas:[[140,111,20,11,-.4],[156,135,30,13,.7],[184,147,20,9,.38],[213,137,19,7,-.38],[249,120,29,10,-.5],[237,89,13,8,.65],[165,85,11,5,-.71],[204,112,10,5,.66]]},
- 23:{kind:'water',colors:['#624220','#93643a','#cb9b5e'],load:.72,areas:[[176,37,8,4,-.36],[152,83,8,5,.58],[240,82,10,6,-.72],[151,120,12,7,.48],[173,127,12,8,-.6],[204,136,14,6,-.05],[237,121,14,8,.65],[218,111,8,4,-.38]]},
+ 20:{kind:'dust',profile:'dust',colors:['#9b8771','#e7d8b7','#fff2d4'],load:.72,areas:[[129,49,20,12,-.63],[167,68,25,13,.74],[236,42,25,14,-.13],[263,72,27,12,.73],[128,116,23,10,.15],[149,149,28,13,-.55],[113,163,16,9,1.1],[244,119,28,13,.19],[274,151,23,13,-.67],[283,172,20,7,.22]]},
+ 21:{kind:'water',profile:'glassAlgae',colors:['#274f3c','#6e8549','#b3b569'],load:.8,areas:[[22,148,11,5,-1.49,.67],[69,123,16,7,.76,.58],[90,142,24,12,.46,1],[110,153,13,6,-.27,.64],[173,159,17,6,-.43,.55],[194,166,30,10,-.14,1],[219,175,16,5,.21,.76],[268,155,17,8,-.48,.64],[290,141,27,12,-.43,.91],[310,129,15,6,-.63,.57],[327,157,15,7,.77,.6],[374,154,14,5,1.51,.74]]},
+ 23:{kind:'water',profile:'mud',colors:['#684021','#a96f38','#e2b26c'],load:.78,areas:[[171,47,8,4,-.71],[155,80,6,3,.61],[246,81,7,4,-.72],[152,122,9,6,.58],[167,130,13,7,-.6],[202,138,16,6,-.05],[238,125,12,7,.65],[218,114,10,4,-.38]]},
+ 24:{kind:'polish',profile:'mud',colors:['#69432e','#a77650','#daad76'],load:.88,areas:[[87,142,13,7,.67],[108,119,10,5,-.28],[126,148,16,7,.35],[168,157,17,5,-.18],[196,139,14,5,.28],[247,147,21,6,-.37],[270,115,11,5,-.49],[300,134,18,8,-.66],[307,160,14,6,-.15]]},
+ [rugWashId]:{kind:'dust',profile:'pile',colors:['#806655','#c5a681','#f2ddb7'],load:.85,areas:[[76,62,19,10,-.65],[122,55,27,9,.29],[101,95,34,13,.24],[166,116,30,11,-.28],[213,67,27,10,-.19],[209,162,29,12,.2],[250,110,34,13,.52],[290,54,27,10,.44],[312,84,25,10,-.12],[320,138,24,11,.81],[273,162,29,10,-.34],[128,152,32,12,.44],[78,166,21,8,-.63]]},
  30:{kind:'tea',colors:['#7f4226','#ac693c','#d39d69'],load:.64,areas:[[136,75,10,4,.62],[154,85,17,5,.25],[179,89,13,4,.11],[210,91,18,3,-.12],[235,84,18,5,-.3],[256,74,11,5,-.62],[166,70,9,4,.51],[221,76,13,5,-.17]]},
  [swordWashId]:{kind:'polish',colors:['#613d30','#9c5734','#d18450'],load:.78,areas:[[188,116,18,6,.14],[208,125,13,4,.02],[235,114,23,6,-.14],[265,123,19,4,.03],[288,113,14,5,.1],[311,122,19,4,-.12],[335,115,17,5,.08],[352,119,11,3,.08]]}
 };
@@ -688,9 +739,67 @@ const stainTracks={
  19:['M144 115Q136 132 154 143Q169 155 183 152M233 132Q249 128 260 111M179 100Q193 94 212 99','#ba824a'],
  30:['M127 70Q148 94 199 92Q239 93 264 76M148 80Q162 86 177 86M206 89Q232 89 250 82M156 64q-1 8 3 13','#9c5532']
 };
+function washRandom(seed){
+ return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+}
+function depositEdge(rng,x,y,rx,ry,n,roughness){
+ const start=rng()*Math.PI*2,edge=Array.from({length:n},(_,i)=>{
+   const a=start+i*Math.PI*2/n,r=1-roughness*rng();
+   return [x+rx*r*Math.cos(a),y+ry*r*Math.sin(a)]
+ });
+ const path=new Path2D(),mid=([ax,ay],[bx,by])=>[(ax+bx)/2,(ay+by)/2];
+ path.moveTo(...mid(edge[n-1],edge[0]));
+ edge.forEach((p,i)=>path.quadraticCurveTo(...p,...mid(p,edge[(i+1)%n])));path.closePath();
+ return path
+}
+function paintDeposits(c,stain){
+ const [shadow,body,grain]=stain.colors,{profile}=stain;
+ const glass=profile==='glassAlgae',algae=glass||profile==='algae',dust=profile==='dust'||profile==='pile';
+ for(const [i,[x,y,rx,ry,angle,strength=1]] of stain.areas.entries()){
+   const rng=washRandom((level+1)*5297+i*371),load=stain.load*strength;
+   c.save();c.translate(x,y);c.rotate(angle);c.scale(rx,ry);
+   const fringe=depositEdge(rng,0,0,1.22,1.18,22,.3);
+   const halo=c.createRadialGradient(-.1,-.15,.13,0,0,1.18);
+   halo.addColorStop(0,body);halo.addColorStop(.55,body+'8c');halo.addColorStop(1,body+'00');
+   c.fillStyle=halo;c.globalAlpha=load*(dust?.62:.36);c.fill(fringe);
+   const main=depositEdge(rng,0,.06,1.07,1.03,algae?28:21,glass?.62:algae?.5:.4);
+   const base=c.createLinearGradient(-.24,-.92,.19,.98);
+   base.addColorStop(0,body+'37');base.addColorStop(.32,body);base.addColorStop(.66,dust?body:shadow);base.addColorStop(1,shadow+'42');
+   c.fillStyle=base;c.globalAlpha=load*(glass?.58:dust?.83:1);c.fill(main);
+   // Overlapping islands leave the original surface visible between the deposits.
+   for(let j=0;j<(algae?15:9);j++){
+     const a=rng()*Math.PI*2,r=Math.sqrt(rng())*.88;
+     const px=Math.cos(a)*r,py=Math.sin(a)*r;
+     const w=.13+rng()*.27,h=.18+rng()*.28;
+     const g=c.createRadialGradient(px-w*.16,py-h*.24,.014,px,py,Math.max(w,h));
+     const tint=j%3?body:grain;
+     g.addColorStop(0,tint);g.addColorStop(.61,tint+'83');g.addColorStop(1,tint+'15');
+     c.fillStyle=g;c.globalAlpha=load*(dust?.48:.73);c.fill(depositEdge(rng,px,py,w,h,9,.52));
+   }
+   c.restore();
+   const grains=Math.ceil(rx*ry*(algae?.48:dust?.38:.27)),cos=Math.cos(angle),sin=Math.sin(angle);
+   c.lineCap='round';
+   for(let j=0;j<grains;j++){
+     const a=rng()*Math.PI*2,r=Math.sqrt(rng())*(j%7?1.03:1.37);
+     const dx=Math.cos(a)*r*rx,dy=Math.sin(a)*r*ry;
+     const px=x+dx*cos-dy*sin,py=y+dx*sin+dy*cos;
+     const size=.32+rng()**1.9*(algae?1.46:dust?.81:1.32);
+     c.globalAlpha=load*(.2+rng()*.57)*(r>1?.65:1);
+     c.fillStyle=j%3===0?grain:j%3===1?shadow:body;
+     c.beginPath();
+     if((algae||profile==='pile')&&j%5===0){
+       c.strokeStyle=c.fillStyle;c.lineWidth=size*.6;
+       c.moveTo(px-size,py+size*.3);c.quadraticCurveTo(px,py-size,px+size*1.6,py+size*(algae?.5:-.85));c.stroke();
+     }else{
+       c.ellipse(px,py,size,size*(.5+rng()*.5),angle,0,Math.PI*2);c.fill();
+     }
+   }
+ }
+}
 function paintStains(c,stain){
  const [shadow,body,grain]=stain.colors;
  c.save();c.clip(stainClips[level]?new Path2D(stainClips[level]):maskPath(),'evenodd');
+ if(stain.profile){paintDeposits(c,stain);c.restore();return}
  const tracks=stainTracks[level];
  if(tracks){
    const path=new Path2D(tracks[0]);c.lineCap='round';c.strokeStyle=tracks[1];
@@ -741,6 +850,53 @@ function paintBodySuds(c,kind){
  }
  c.restore();
 }
+// Foam drifts follow the surface, leaving clear gaps between patches.
+const raisedSuds={
+ 15:[[134,67,8,16,-.14],[182,100,11,18,.18],[145,133,14,13,-.38],[124,156,16,10,-.22],[171,166,12,7,-.12],[224,75,9,18,.12],[269,107,11,17,-.21],[241,142,13,13,.33],[279,157,16,9,.28],[301,169,11,8,.14]],
+ 17:[[146,77,19,10,-.6],[190,62,17,9,-.13],[236,72,16,11,.37],[264,105,11,19,-.24],[228,118,18,12,-.28],[170,114,18,10,.22],[143,143,12,16,-.39],[181,162,18,12,.31],[220,169,17,9,-.25],[253,150,14,9,-.55]],
+ 19:[[151,74,19,10,-.44],[192,65,14,9,-.08],[235,77,19,11,.38],[251,107,15,13,.26],[179,114,21,11,.18],[221,116,13,9,-.22],[147,130,14,14,.35],[168,158,19,11,.38],[210,165,20,9,-.12],[245,146,15,10,-.49]],
+ 23:[[162,117,10,7,.34],[179,132,12,7,.47],[201,114,13,7,.12],[208,136,13,7,-.11],[233,131,10,7,-.32],[249,117,7,6,-.42]],
+ 24:[[92,126,15,8,-.39],[117,151,14,8,.17],[155,128,10,8,-.22],[176,154,14,9,-.28],[209,141,12,7,.16],[249,142,16,8,-.42],[275,120,14,8,-.34],[301,137,12,12,-.21]],
+ 30:[[137,71,11,5,.38],[157,79,15,6,.25],[179,84,12,4,.15],[190,70,12,4,-.13],[211,83,17,6,-.07],[237,79,15,5,-.26],[257,71,10,4,-.41],[228,65,9,4,.18]]
+};
+const duckSudsClip='M171 101Q203 110 231 101L243 106Q253 101 252 111Q266 118 258 131Q251 142 232 142Q208 150 182 143Q168 137 157 137Q147 132 144 121L145 111Q149 105 156 111Z';
+function paintRaisedSuds(c,areas){
+ const outline=level===23?duckSudsClip:level===30?outlines[level]:stainClips[level]||outlines[level];
+ c.save();c.clip(new Path2D(outline));
+ for(const [i,[x,y,rx,ry,angle]] of areas.entries()){
+   const rng=washRandom(level*12971+i*467);
+   c.save();c.translate(x,y);c.rotate(angle);
+   const bed=depositEdge(rng,0,0,rx,ry,23,.44);
+   c.save();c.translate(0,.7);c.fillStyle='#56645b28';c.fill(bed);c.restore();
+   const cream=c.createLinearGradient(-rx*.18,-ry,rx*.12,ry);
+   cream.addColorStop(0,'#fffdf1f5');cream.addColorStop(.49,'#f8f7eedf');cream.addColorStop(.82,'#e5ece4db');cream.addColorStop(1,'#c9d7cfbf');
+   c.fillStyle=cream;c.fill(bed);c.clip(bed);
+   // Jittered microcells share the foam bed; none float outside the drift.
+   c.lineWidth=.36;c.lineCap='round';
+   for(let row=0,dy=-ry;dy<=ry;row++,dy+=1.55)for(let dx=-rx;dx<=rx;dx+=1.72){
+     const px=dx+(row%2)*.74+(rng()-.5)*1.32,py=dy+(rng()-.5)*1.38;
+     if((px/rx)**2+(py/ry)**2>1||rng()<.11)continue;
+     const r=.38+rng()**1.26*1.16,h=r*(.66+rng()*.34),tilt=(rng()-.5)*1.08;
+     c.fillStyle=rng()<.29?'#8daba150':'#bacdc243';
+     c.beginPath();c.ellipse(px,py,r,h,tilt,0,Math.PI*2);c.fill();
+     c.strokeStyle=rng()<.57?'#fffae5ed':'#fffffff0';
+     c.beginPath();c.ellipse(px,py,r,h,tilt,3.08,5.57);c.stroke();
+   }
+   c.restore();
+ }
+ c.restore();
+}
+function paintDuckLather(c){
+ c.save();c.clip(new Path2D(duckSudsClip));
+ raisedSuds[23].forEach(([x,y,rx,ry],i)=>{
+   const rng=washRandom(2461+i*193);
+   c.save();c.translate(x,y);c.scale(rx+5,ry+4);
+   const cream=c.createRadialGradient(-.16,-.14,.07,0,0,1.1);
+   cream.addColorStop(0,'#fff8e6de');cream.addColorStop(.59,'#fff3c6ad');cream.addColorStop(1,'#f6dcad08');
+   c.fillStyle=cream;c.fill(depositEdge(rng,0,0,1.18,1.1,16,.38));c.restore();
+ });
+ c.restore();
+}
 function paintFleece(c){
  c.save();c.clip(maskPath());
  const bed=c.createLinearGradient(0,71,0,174);
@@ -768,6 +924,8 @@ function paintFleece(c){
 function paintMaterial(c,kind){
  const stain=stainAreas[level];
  if(stain?.kind===kind){paintStains(c,stain);return}
+ if(level===23&&kind==='lather'){paintDuckLather(c);return}
+ if(raisedSuds[level]&&kind===(level===30?'rinse':'foam')){paintRaisedSuds(c,raisedSuds[level]);return}
  if(kind==='wool'){paintFleece(c);return}
  if((level===4||level===9)&&(kind==='foam'||kind==='lather')){paintBodySuds(c,kind);return}
  if(['tarnish','chalk','sand'].includes(kind)){paintSceneMaterial(c,kind);return}
@@ -918,13 +1076,19 @@ function sceneOverlay(cls,art){
  const el=document.createElement('div');el.className=cls;el.innerHTML=art;
  el.setAttribute('aria-hidden','true');stage.append(el);return el
 }
+function mountAquariumFronds(){
+ const patches=[[98,214,83,148],[733,217,70,144],[322,286,88,75],[561,292,68,68]];
+ const masks=patches.map(([x,y,rx,ry],i)=>`<mask id="frond-mask-${i}" maskUnits="userSpaceOnUse" x="${x-rx}" y="${y-ry}" width="${rx*2}" height="${ry*2}"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#frond-fade)"/></mask>`).join('');
+ const images=patches.map(([x,y,rx,ry],i)=>`<g mask="url(#frond-mask-${i})"><image href="${levelImage(21)}" width="830" height="465" style="transform-origin:${x}px ${y+ry-21}px;--frond-period:${5+i*.68}s;--frond-delay:${i*-1.37}s"/></g>`).join('');
+ stage.prepend(sceneOverlay('aquarium-fronds',`<svg viewBox="0 0 830 465" preserveAspectRatio="none"><defs><radialGradient id="frond-fade"><stop offset=".77" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>${masks}</defs>${images}</svg>`));
+}
 // 每关的收尾线条贴合原画；固定 ID 与显示顺序分离。
 const sceneCareArt={
  2:['#fff2c1','M151 141q16 35 42 47m52-44q-11 23-28 35','M172 171l4 2m56-4l4-4'],
  3:['#fff2cf','M24 173q69-18 112-15m126-1q52 3 103 18','M54 147l9-2m265-2l10 2'],
  5:['#fff0da','M180 105q21-8 45-7m-65 17q6-3 14-5','M177 128q9-3 17-1m10-7q11-2 19-1'],
  6:['#e3fffa','M113 73h132M114 126h131','M125 179h29m63 0h29'],
- 7:['#f7ffff','M89 62q21-9 46-13m71-7q24 1 41 5m25 7 16 6','M113 150q21 5 45 8m110-5 19-5'],
+ 7:['#f7ffff','M167 126l3 1m18 2 5 1m12 0 5-1m18-2 4-1','M183 143q3 2 7 2m20 0q4 0 7-2'],
  8:['#ffe9bd','M77 49q-9 0-9 9v18m14 87q0 8 10 8h27m193-120h18q7 0 7 9','M107 71l16 5m157 78 16 5'],
  9:['#fff5e5','M143 93q6-4 12-1m82 0q6-4 11 0','M147 100l8 1m81 0 8-1'],
  10:['#fff7d7','M82 112q18-3 32-3m159 0 39 2','M99 159l14 2m85 8 11-2m64-5 13-3'],
@@ -1019,7 +1183,7 @@ const careShoal=[
  [395,230,408,212,.63,1,.65,'#eaa4d1','#ae61a4','#ffe1ee']
 ];
 const careFishBubbles=[[307,162,4,.10],[320,148,6,.26],[547,172,4,.36],[533,152,6,.53],[469,139,4,.72],[442,123,5,.83]];
-const careToothGlints=[[276,122,10,.18],[363,117,14,.29],[466,114,16,.43],[551,115,11,.58],[452,318,12,.70],[298,310,9,.77],[620,131,11,.85]];
+const careToothGlints=[[351,259,7,.18],[396,269,9,.29],[437,269,10,.43],[479,260,7,.58],[448,294,7,.70],[382,295,7,.77],[502,250,8,.85]];
 function careRewardArt(id){
  if(id===21)return careShoal.map(([, , , , , , ,body,edge,shine])=>`<g class="care-reward" opacity="0">
    <path d="M-21-3Q-31-13-36-10Q-39-8-34 0Q-38 8-34 10Q-27 8-21 4Z M-10-7Q-5-17 6-12L13-7Z M-5 7Q1 16 10 12L12 8Z" fill="${body}" stroke="${edge}" stroke-width="1.8"/>
@@ -1170,6 +1334,7 @@ const sceneFinishRewards={
  <path d="M-7 1Q1 5 7 .5L9-2Q5 0 2-1Z" fill="#ffefd2"/>
  <g class="reward-bird-wing"><path d="M3 0Q0-7-9-13Q-12-15-14-17Q-14-6-8-2Q-5 1 3 0Z" fill="#5a8ead" stroke="#385e82" stroke-width=".7"/><path d="M-11-11q3 5 9 9" fill="none" stroke="#b0e1ec" stroke-width=".75" stroke-linecap="round"/></g>
  <circle cx="8" cy="-4.5" r=".73" fill="#28354c"/></g>`)}</g>`,
+ [rugWashId]:()=>[[76,45,.72],[133,96,.86],[193,97,1.1],[234,152,.68],[273,98,.78],[316,156,.87],[327,50,.62]].map(([x,y,size],i)=>rewardGlint(x,y,size,i%2?'#fff4cc':'#efffff',i*.08)).join(''),
  27:()=>`<g fill="none" stroke="#d9faff" stroke-linecap="round"><path d="M145 108q3-16 16-23m-20 36 1-6m103-82q-7 3-15 3" opacity=".68" stroke-width="1.35"/><path d="M250 80q9 5 15 14m3 5 2 4" opacity=".58"/></g>${rewardGlint(159,91,1.6,'#f1ffff')}${rewardGlint(248,34,.89,'#fff8dc',.19)}${rewardGlint(271,107,1.02,'#e9ffff',.38)}${rewardGlint(167,190,.58,'#fff4c9',.27)}`,
  17:()=>`<defs><radialGradient id="reward-egg-white" cx=".43" cy=".42" r=".62"><stop offset=".51" stop-color="#fffbee"/><stop offset=".83" stop-color="#fff0c9"/><stop offset="1" stop-color="#e6aa65"/></radialGradient><radialGradient id="reward-yolk" cx=".35" cy=".28" r=".73"><stop stop-color="#fff27d"/><stop offset=".49" stop-color="#ffcb4b"/><stop offset="1" stop-color="#e98b21"/></radialGradient></defs>
  <ellipse cx="200" cy="130" rx="69" ry="42" fill="#6e321e" opacity=".28"/>
@@ -1238,6 +1403,11 @@ function showSceneFinish(){
  if(stage.dataset.sortStyle!=='macarons')return;
  sceneOverlay('package-ribbon','<svg viewBox="0 0 400 225" preserveAspectRatio="none"><path class="ribbon-left" d="M91 188Q173 201 249 170L254 175Q169 209 89 195Z"/><path class="ribbon-right" d="M248 171Q310 151 349 125L350 131Q304 161 251 178Z"/><g class="ribbon-bow"><path d="M247 174Q219 156 220 169Q221 180 247 175Q264 151 271 157Q275 170 247 175Z"/><path d="M245 174Q240 187 224 194L235 195 235 201Q249 190 249 176Q252 187 265 189L261 182 269 182Q256 176 251 173Z"/><ellipse cx="248" cy="174" rx="4.6" ry="3.8"/></g></svg>');
 }
+function revealDuckLather(s){
+ const {c,foam}=s.lather;
+ c.globalCompositeOperation='copy';c.drawImage(foam,0,0);
+ c.globalCompositeOperation='destination-out';c.drawImage(s.canvas,0,0);
+}
 function beginWash(index=0){
  if(level===4&&index===0){
    sceneOverlay('car-glaze','<svg viewBox="0 0 400 225" preserveAspectRatio="none" fill="none" stroke-linecap="round"><path class="car-reflections" d="M81 110Q118 94 153 98M162 109Q217 101 253 106M266 106Q303 100 323 114M159 61Q218 42 267 51M174 153Q210 160 254 152" stroke="#fff3db" stroke-width="2.4"/><path class="car-finish-line" d="M166 117Q213 113 247 117M178 162Q209 169 252 160" stroke="#ffe7d5" stroke-width="1.5"/></svg>');
@@ -1245,7 +1415,8 @@ function beginWash(index=0){
  const canvas=document.createElement('canvas');
  canvas.className='surface';
  canvas.width=800;canvas.height=450;
- stage.append(canvas);
+ // Any leaves still animating out float above the pool-floor algae.
+ stage.insertBefore(canvas,level===12?stage.querySelector(':scope > .leaf'):null);
  const c=canvas.getContext('2d');
  c.scale(2,2);
  const [kind,msg,tool]=washes[level][index];
@@ -1254,6 +1425,14 @@ function beginWash(index=0){
  const detail=washDetails[kind]&&(kind!=='rinse'||level===30)?kind:null;
  const now=performance.now();
  surface={canvas,c,kind,tool,index,initial,detail,pixels,detailPixels:detail?pixels:null,stamp:-Infinity,lastRead:now,timer:null,contact:null,coaching:{alpha:initial,stalled:0,distance:0,wrong:0,last:now,nextHint:0}};
+ if(level===23&&kind==='lather'){
+   // Scrubbing uncovers the rinse foam; only the scrub layer counts toward progress.
+   const foam=canvas.cloneNode(),foamContext=foam.getContext('2d');
+   foamContext.scale(2,2);paintRaisedSuds(foamContext,raisedSuds[23]);
+   const visible=canvas.cloneNode();canvas.before(visible);
+   surface.lather={foam,c:visible.getContext('2d')};
+   revealDuckLather(surface);
+ }
  $('msg').textContent=msg;
  $('total').textContent='%';
  updateWash(0)
@@ -1279,6 +1458,7 @@ function flushWash(s=surface,activeStroke=true){
  const fraction=initial?Math.min(1,(1-alpha/initial)/.93):1;
  const contact=tool==='spray'?'water':kind==='lather'?'foam':kind;
  if(alpha<coaching.alpha){
+   if(s.lather)revealDuckLather(s);
    acceptSceneGuide();
    resetWashEffort(coaching);
    residueCue?.remove();residueCue=null;
@@ -1300,7 +1480,7 @@ function flushWash(s=surface,activeStroke=true){
  updateWash(fraction);
  const tick=Math.floor(fraction*10);if(tick>(s.hapticStep||0)){s.hapticStep=tick;haptic(7)}
  if(fraction<1)return;
- hideSceneCues();canvas.remove();surface=null;
+ hideSceneCues();s.lather?.c.canvas.remove();canvas.remove();surface=null;
  if(!detail&&level!==4){
    const [x0,y0,x1,y1]=washGuidePaths[level];
    const point=washScreenPoint(stage,(x0+x1)/2,(y0+y1)/2);
@@ -1424,10 +1604,34 @@ const sortClosures={
   open:'M101 0H729Q723 56 691 66Q677 75 622 73H199Q150 75 132 66Q106 54 101 0Z',
   patch:photo=>photo(98,0,318,76,0,0,77,76)+photo(416,0,313,76,747,0,83,76),
   colors:['#8bdaf3','#38a9da','#166d9e'],
+  lining:`<g stroke-linecap="round" stroke-linejoin="round">
+   <g transform="translate(230 35) rotate(-6)">
+    <rect x="-29" y="-10" width="58" height="20" rx="5" fill="#f6deb2" stroke="#fff2d5" stroke-width="2"/>
+    <path d="M-21 4l8-10 7 10 5-6 5 6Z" fill="#678f83"/><path d="M11-4h10M11 1h7" stroke="#aa745c" stroke-width="1.5"/>
+   </g>
+   <g transform="translate(589 36) rotate(8)">
+    <rect x="-20" y="-10" width="40" height="20" rx="4" fill="#d99273" stroke="#ffebcf" stroke-width="2"/>
+    <path d="M-12 2 11-5 2 6-1 0m0 0 12-5" fill="#ffe8bf" stroke="#ffe8bf" stroke-width="1.4"/>
+   </g>
+  </g>`,
   face:`<path d="M170 69H656Q718 69 726 136Q730 185 730 320Q731 387 676 394H154Q102 390 100 325V165Q101 70 170 69Z" fill="url(#sort-lid-finish)" stroke="#12577e" stroke-width="4"/>
   <path d="M171 80H653Q704 80 715 138Q719 188 719 320Q720 376 671 383H157Q114 379 112 324V165Q113 82 171 80Z" fill="none" stroke="#a4e8fa" stroke-width="5" opacity=".84"/>
   <path d="M172 128Q414 112 658 128M160 176Q414 160 670 176M156 226Q414 210 676 226M156 277Q414 261 676 277M164 329Q414 313 667 329" fill="none" stroke="#226e9e" stroke-opacity=".45" stroke-width="11" stroke-linecap="round"/>
-  <path d="M172 124Q414 108 658 124M160 172Q414 156 670 172M156 222Q414 206 676 222M156 273Q414 257 676 273M164 325Q414 309 667 325" fill="none" stroke="#9de3fa" stroke-opacity=".56" stroke-width="4" stroke-linecap="round"/>`},
+  <path d="M172 124Q414 108 658 124M160 172Q414 156 670 172M156 222Q414 206 676 222M156 273Q414 257 676 273M164 325Q414 309 667 325" fill="none" stroke="#9de3fa" stroke-opacity=".56" stroke-width="4" stroke-linecap="round"/>
+  <g class="case-travel-stickers" stroke-linecap="round" stroke-linejoin="round">
+   <g transform="translate(245 170) rotate(-11)">
+    <path d="M-33 19V-3Q-33-25 0-26Q33-25 33-3V19Q33 24 28 24H-28Q-33 24-33 19Z" fill="#df9c7d" stroke="#fff0ce" stroke-width="3.5"/>
+    <circle cx="13" cy="-11" r="6.5" fill="#ffe0a0"/>
+    <path d="M-29 14-10-13 6 8 16-3 29 15V20H-29Z" fill="#648779"/><path d="m-17-3 7-10 8 10-7-3-3 4Z" fill="#fff0d1"/>
+    <path d="M-24 15q15-4 26 0t22 0" fill="none" stroke="#b8c4a1" stroke-width="1.6"/>
+   </g>
+   <g transform="translate(571 260) rotate(10)">
+    <rect x="-35" y="-23" width="70" height="46" rx="9" fill="#f5d69a" stroke="#fff0ce" stroke-width="3.5"/>
+    <circle cx="-12" cy="-2" r="10" fill="#d4866b"/>
+    <path d="M-30 5Q-21-2-11 6T8 6 30 3V14Q30 18 26 18H-26Q-30 18-30 14Z" fill="#60918c"/>
+    <path d="M-23 12q6-3 13 0t13 0m7-14 4-2 4 1m2-5 3-2 4 1" fill="none" stroke="#fff0ce" stroke-width="1.6"/>
+   </g>
+  </g>`},
  cupcakes:{height:465,axis:'Y',hinge:'50% 30.5%',
   open:'M203 11H635Q647 11 649 28L653 64Q651 73 613 151H220Q207 116 183 65L190 29Q192 11 203 11Z',
   patch:photo=>Array.from({length:5},(_,i)=>photo(182+i*94,0,94,74,i%2?647:95,0,i%2?35:84,74)).join('')+
@@ -1441,7 +1645,7 @@ const sortClosures={
   trim:'M337 392Q337 360 352 359Q377 359 417 385Q458 359 482 359Q498 359 498 392Z'}
 };
 function mountSortClosure(theme,intro=false){
- const {height,axis,hinge,open,patch,colors,face,trim}=sortClosures[theme];
+ const {height,axis,hinge,open,patch,colors,face,trim,lining}=sortClosures[theme];
  const bounds=`0 0 830 ${height}`,source=`<image href="${levelImage(level)}" width="830" height="${height}"/>`;
  const photo=(x,y,w,h,sx,sy,sw,sh)=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${sx} ${sy} ${sw} ${sh}" preserveAspectRatio="none" overflow="hidden">${source}</svg>`;
  sceneOverlay(intro?'sort-cover sort-cover-intro':'sort-cover',`<svg viewBox="${bounds}" preserveAspectRatio="none" style="--sort-hinge:${hinge};--sort-fold:scale${axis}(0)">
@@ -1449,7 +1653,7 @@ function mountSortClosure(theme,intro=false){
   <linearGradient id="sort-lid-finish" x2=".28" y2="1">${colors.map((color,i)=>`<stop offset="${i/2}" stop-color="${color}"/>`).join('')}</linearGradient>
   ${trim?`<clipPath id="sort-lid-trim"><path d="${trim}"/></clipPath>`:''}</defs>
   <g class="sort-cover-patch" clip-path="url(#sort-lid-cut)">${patch(photo)}</g>
-  <g class="sort-cover-fold"><g clip-path="url(#sort-lid-cut)">${source}</g></g>
+  <g class="sort-cover-fold"><g clip-path="url(#sort-lid-cut)">${source}${lining??''}</g></g>
   <g class="sort-cover-face">${face}</g>
   ${trim?`<g class="sort-cover-trim" clip-path="url(#sort-lid-trim)">${source}</g>`:''}
  </svg>`)
@@ -1533,7 +1737,12 @@ function packItems(){
   '<g transform="rotate(-12 35 51)">'+sortPaint('M35 16Q50 16 50 39L48 69Q47 85 35 85 22 85 21 69L20 39Q20 16 35 16Z','#88c8d8','#5d8297')+'<path d="M23 55l12-15 13 15" stroke="#fff3d6" stroke-width="5"/><path d="M29 68q0 8 6 11" stroke="#dbf8f9"/></g><g transform="rotate(12 68 53)">'+sortPaint('M68 18Q83 18 83 41L81 71Q80 87 68 87 55 87 54 71L53 41Q53 18 68 18Z','#88c8d8','#5d8297')+'<path d="M56 57l12-15 13 15" stroke="#fff3d6" stroke-width="5"/><path d="M62 70q0 8 6 11" stroke="#dbf8f9"/></g>'
  ];
  const items=pieces.map((art,i)=>[art,labels[i]]);
- sortSlots(fridge?'fridge':'case',items,fridge?[35,46,57]:[29,50,71],fridge?[29,52]:[38,63],[2,4,0,5,1,3])
+ sortSlots(fridge?'fridge':'case',items,fridge?[35,46,57]:[29,50,71],fridge?[29,52]:[38,63],[2,4,0,5,1,3]);
+ if(!fridge){
+   // The still lining is also captured for the before view and used without an intro in reduced motion.
+   const {height,lining}=sortClosures.case;
+   sceneOverlay('case-lid-lining',`<svg viewBox="0 0 830 ${height}" preserveAspectRatio="none">${lining}</svg>`)
+ }
 }
 function yarnArt(color){
  return sortPaint('M16 53C16 32 31 18 51 18 72 18 87 33 86 53 85 73 69 86 49 86 30 86 16 73 16 53Z',color,'#886c88')+
@@ -1644,7 +1853,7 @@ function sliceSoap(a,b){
 }
 function workshopPoint(e){
  const r=stage.getBoundingClientRect();
- return {x:(e.clientX-r.left)*1000/r.width,y:(e.clientY-r.top)*562.5/r.height}
+ return {x:(e.clientX-r.left)*1000/r.width,y:(e.clientY-r.top)*562.5/r.height,touch:e.pointerType==='touch'}
 }
 function mountWorkshop(n){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -1909,8 +2118,8 @@ function workshopSquirrel(ui) {
           <path d="M-26-27Q-31-27-33-22M-32-32l-3-3" fill="none" stroke="#f7d49b" stroke-width="1.7" opacity=".88"/>
           <g opacity="0">
             <path d="M-21-9Q-8-12 1-16Q11-21 22-17L19-9Q11-4 5 5L-4 3Q-10 3-14 13Q-22 6-21-9Z" fill="#ecc28b" opacity=".36"/>
-            <path d="m-21-18 12 8-2 9 10-2 4 10 8-4 9 9" fill="none" stroke="#f6ce91" stroke-width="4.8" opacity=".92"/>
-            <path d="m-21-18 12 8-2 9 10-2 4 10 8-4 9 9m-21-15 7-4 5-1m-8 15-6 9 3 6" fill="none" stroke="#573329" stroke-width="2.2"/>
+            <path d="M-2-26 2-17-4-8 4 1-3 11 4 18 0 29" fill="none" stroke="#f6ce91" stroke-width="4.8" opacity=".92"/>
+            <path d="M-2-26 2-17-4-8 4 1-3 11 4 18 0 29m4-28 9-4 6 2M-3 11l-9 3-4 5" fill="none" stroke="#573329" stroke-width="2.2"/>
             <path d="M24-19l6-6m0 11 6-2M-28 5l-6 3" fill="none" stroke="#f7d396" stroke-width="2.15"/>
           </g>
         </g>
@@ -1922,7 +2131,8 @@ function workshopSquirrel(ui) {
       </g>
     </g>`);
     const [shell, kernel, flakes] = root.children;
-    return {x, y, shell, kernel, flakes, crack: shell.lastElementChild.lastElementChild, state: 0};
+    return {x, y, turn, scale, shellColor, shade, light, cap, shell, kernel, flakes,
+      crack: shell.lastElementChild.lastElementChild, state: 0};
   });
 
   const worriedEyes = ui.add(`<g class="squirrel-eyes" opacity="1" stroke-linecap="round">
@@ -1947,6 +2157,35 @@ function workshopSquirrel(ui) {
     <path d="M449 318v10m-5-5h10m128-37v8m-4-4h8" fill="none" stroke="#f4d394" stroke-width="1.7" stroke-linecap="round"/>
     <circle cx="567" cy="327" r="2" fill="#eab580"/>
   </g>`);
+
+  const hands = ui.add('<g aria-hidden="true"></g>');
+  const splitShell = [
+    ['M-2-27C-14-28-24-20-26-10C-29 3-24 14-15 22Q-7 29 0 30L4 18-3 11 4 1-4-8 2-17Z',
+      'M-17-13C-24-3-17 12-8 20M-10-12C-15 1-10 13-6 16', 'M-22-16Q-16-26-2-27L2-17Q-9-11-22-16Z'],
+    ['M-2-27C14-28 27-19 28-7C29 5 21 14 12 22Q4 30 0 30L4 18-3 11 4 1-4-8 2-17Z',
+      'M13-14C22-6 17 11 8 20M7-12Q12-4 8 7', 'M-2-27Q16-29 24-16Q14-19 2-17Z']
+  ];
+
+  function workShell(nut, action) {
+    const {x, y, turn, scale, shellColor, shade, light, cap} = nut;
+    hands.setAttribute('transform', `translate(${x} ${y}) rotate(${turn}) scale(${scale})`);
+    // Replacing the one pair restarts its animation even on a quick second tap.
+    hands.innerHTML = `<g class="squirrel-grip-action" data-action="${action}">
+      ${splitShell.map(([shell, grain, top], i) => {
+        const side = i === 0 ? -1 : 1;
+        return `<g class="squirrel-grip" style="--squirrel-side:${side}">
+          ${action === 'peel' ? `<g stroke-linecap="round" stroke-linejoin="round">
+            <path d="${shell}" fill="${shellColor}" stroke="${shade}" stroke-width="1.8"/>
+            <path d="${top}" fill="${cap}" stroke="${shade}" stroke-width="1.3"/>
+            <path d="${grain}" fill="none" stroke="${light}" stroke-width="1.4"/>
+          </g>` : ''}
+          <use href="#pluck-hand" transform="translate(${side * 20} -4) scale(${side * .58} .58) translate(-13 -18)"/>
+        </g>`;
+      }).join('')}
+    </g>`;
+    const pose=hands.firstElementChild;
+    setTimeout(()=>pose.remove(),ui.reducedMotion()?420:540);
+  }
 
   const total = nuts.length;
   const serving = [[453, 369], [474, 361], [496, 370], [518, 361], [539, 369]];
@@ -1991,11 +2230,15 @@ function workshopSquirrel(ui) {
     if (!nut) return false;
     if (nut.state === 0) {
       nut.state = 1;
+      workShell(nut, 'crack');
       nut.crack.setAttribute('opacity', '1');
-      play(nut.shell, [{transform: 'rotate(-5deg)'}, {transform: 'rotate(3deg)', offset: .54}, {transform: 'rotate(0deg)'}], 170);
+      play(nut.crack, [{opacity: 0}, {opacity: 0, offset: .42}, {opacity: 1, offset: .6}, {opacity: 1}], 430);
+      play(nut.shell, [{transform: 'none'}, {transform: 'none', offset: .46},
+        {transform: 'rotate(-5deg)', offset: .60}, {transform: 'rotate(3deg)', offset: .75}, {transform: 'none'}], 390);
       ui.note(294 + nuts.indexOf(nut) * 21, .10);
     } else {
       nut.state = 2;
+      workShell(nut, 'peel');
       nut.shell.setAttribute('opacity', '0');
       nut.kernel.setAttribute('opacity', '1');
       opened++;
@@ -2051,6 +2294,7 @@ function workshopWax(ui) {
           <path d="M-9-2Q-7-8-2-10M5-8l1.5 1.5" fill="none" stroke="${s.light}" stroke-width="2" stroke-opacity=".8" stroke-linecap="round"/>
         </g>
         <g data-wax-progress visibility="hidden">
+          <circle class="wax-progress-back" r="43" fill="#fff2d9" stroke="${s.edge}" stroke-width="1.5"/>
           <circle r="36" fill="none" stroke="${s.edge}" stroke-opacity=".19" stroke-width="7"/>
           <circle data-wax-arc r="36" pathLength="100" transform="rotate(-90)" fill="none" stroke="${s.wax}" stroke-width="7" stroke-dasharray="0 100"/>
           <g data-wax-ready visibility="hidden" transform="translate(0 -36)">
@@ -2109,6 +2353,7 @@ function workshopWax(ui) {
     const { i, ready } = held;
     held = null;
     visible(progress[i], false);
+    progress[i].classList.remove('wax-touch-progress');
     visible(checks[i], false);
     arcs[i].setAttribute('stroke-dasharray', '0 100');
     melts[i].setAttribute('transform', 'scale(1)');
@@ -2134,23 +2379,29 @@ function workshopWax(ui) {
 
   function down(p) {
     if (held || count === seals.length || !ui.active()) return false;
-    const i = seals.findIndex((s, index) => !sealed[index] && inside(p, s, HIT_R));
+    const hitRadius = p.touch ? Math.max(HIT_R, 22 * 1000 / ui.svg.clientWidth) : HIT_R;
+    let nearest = hitRadius, i = -1;
+    seals.forEach((s, index) => {
+      const distance = Math.hypot(p.x - s.x, p.y - s.y);
+      if (!sealed[index] && distance <= nearest) { nearest = distance; i = index; }
+    });
     if (i < 0) return false;
-    held = { i, start: performance.now(), ready: false, motion: !ui.reducedMotion() };
+    held = { i, leash: LEASH_R + hitRadius - HIT_R, start: performance.now(), ready: false, motion: !ui.reducedMotion() };
+    progress[i].classList.toggle('wax-touch-progress', !!p.touch);
     visible(progress[i], true);
     frame = requestAnimationFrame(tick);
     return true;
   }
 
   function move(p) {
-    if (held && (!ui.active() || !inside(p, seals[held.i], LEASH_R))) resetHold(true);
+    if (held && (!ui.active() || !inside(p, seals[held.i], held.leash))) resetHold(true);
   }
 
   function up(p) {
     if (!held) return;
-    const { i, start } = held;
+    const { i, start, leash } = held;
     const s = seals[i];
-    const valid = ui.active() && inside(p, s, LEASH_R) && performance.now() - start >= HOLD_MS;
+    const valid = ui.active() && inside(p, s, leash) && performance.now() - start >= HOLD_MS;
     resetHold(true);
     if (!valid) return;
     sealed[i] = true;

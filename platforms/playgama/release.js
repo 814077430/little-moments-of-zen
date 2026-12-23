@@ -19,7 +19,8 @@ const glossary = new Map(`返回首页|Home
 十五关全部完成！|All 15 levels complete!
 鲸鱼去藤壶|Whale Spa
 点一下或轻拉，用手抠掉藤壶|Tap or pull gently to pluck off a barnacle
-用手抠掉鲸鱼身上的藤壶|Pluck the barnacles off the whale
+点一下或轻拉，用小铲子铲掉藤壶|Tap or pull gently to scoop off a barnacle
+用小铲子铲掉鲸鱼身上的藤壶|Use a small scoop to remove the barnacles from the whale
 鲸鱼干干净净啦！|All clean, little whale!
 双手挤痘痘|Pimple Squeeze
 轻点痘痘，把它挤掉|Tap a spot to squeeze it
@@ -111,7 +112,8 @@ const russian=new Map(`返回首页|На главную
 十五关全部完成！|Все 15 уровней пройдены!
 鲸鱼去藤壶|Кит: спа
 点一下或轻拉，用手抠掉藤壶|Коснитесь ракушки или слегка потяните, чтобы снять её
-用手抠掉鲸鱼身上的藤壶|Снимите ракушки с кита руками
+点一下或轻拉，用小铲子铲掉藤壶|Коснитесь нароста или слегка потяните, чтобы снять его лопаткой
+用小铲子铲掉鲸鱼身上的藤壶|Снимите наросты с кита маленькой лопаткой
 鲸鱼干干净净啦！|Кит снова чистый!
 双手挤痘痘|Выдавливаем прыщики
 轻点痘痘，把它挤掉|Нажмите на прыщик, чтобы выдавить его

@@ -11,7 +11,7 @@ out = root / 'Little-Moments-of-Zen-Playgama-v4.zip'
 with tempfile.TemporaryDirectory() as tmp:
     stage = Path(tmp)
     for p in root.iterdir():
-        if p.is_file() and p.suffix in ('.html', '.js', '.css', '.webp', '.jpg') and p.name != 'site-start.js':
+        if p.is_file() and p.suffix in ('.html', '.js', '.css', '.webp', '.jpg', '.mp3') and p.name != 'site-start.js':
             shutil.copy2(p, stage / p.name)
     shutil.copytree(root / 'thumbs', stage / 'thumbs')
     shell = re.sub(r'<script\b[^>]*></script>', '', (root / 'index.html').read_text())

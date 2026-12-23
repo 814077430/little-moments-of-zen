@@ -20,6 +20,8 @@ html[lang="ru"] .welcome-copy h2{font-size:clamp(32px,4.6vw,76px)}
 .welcome-primary:hover{background:linear-gradient(#fff7b7,#ffda86)}
 #welcome-progress{width:min(100%,300px);font-size:14px;color:#e5fbff;font-weight:650;text-align:center;margin:-3px 0 0}
 .welcome-copy .welcome-tertiary{height:35px;font-size:14px;font-weight:600;background:none;border:0;box-shadow:none;backdrop-filter:none;text-decoration:underline;text-underline-offset:4px;color:#ddfaff;opacity:.95}
+.music-credit{width:min(100%,300px);color:#e0fdff;text-align:center;font-size:11px;font-weight:500;line-height:1.3;text-shadow:0 1px 4px #063657}
+.music-credit a{color:inherit;text-underline-offset:2px}
 .welcome-copy button:focus-visible,.welcome-controls button:focus-visible,#home:focus-visible{outline:3px solid #fff8a8;outline-offset:4px}
 body.welcome-open #water{position:absolute;inset:0;z-index:2;pointer-events:none}
 body.welcome-open #water .ambient{display:block}

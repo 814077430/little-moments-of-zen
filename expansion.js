@@ -2,10 +2,10 @@
 const expansion = [
  ['雨靴清洗','刷掉雨靴上的泥巴，再冲洗泡沫','雨靴亮晶晶！','boots','Boot Wash','Brush off the mud, then rinse','Like new!','Моем сапоги','Счистите грязь, затем смойте пену','Сапоги блестят!'],
  ['柯基梳毛','顺着毛流向下梳，带走毛球和叶片','柯基舒服极啦！','corgi','Corgi Grooming','Comb downward with the fur to remove burrs and leaves','One happy corgi!','Расчёсываем корги','Расчёсывайте сверху вниз по шерсти, убирая колтуны и листья','Корги доволен!'],
- ['锅具翻新','擦去焦痕，再抛光锅底','铜锅焕然一新！','pan','Pan Polish','Scrub the burnt marks, then polish','A shining pan!','Чистим сковороду','Сотрите нагар, затем отполируйте','Сковорода блестит!'],
+ ['锅具翻新','擦去焦痕，再用软布擦去泡沫','铜锅焕然一新！','pan','Pan Polish','Scrub the burnt marks, then wipe away the suds with a soft cloth','A shining pan!','Чистим сковороду','Сотрите нагар, затем уберите пену мягкой тканью','Сковорода блестит!'],
  ['文具分类','把文具拖到对应的格子','书桌井井有条！','stationery','Stationery Sort','Match each item to its compartment','Everything in its place!','Сортируем канцелярию','Разложите предметы по ячейкам','Всё на месте!'],
  ['餐盘清洁','擦掉油渍，洗净泡沫','餐盘洁净如新！','plate','Dish Wash','Scrub grease and rinse the suds','Spotless plate!','Моем тарелку','Сотрите жир и смойте пену','Тарелка чистая!'],
- ['擦玻璃窗','用刮水器从上往下刮掉水痕','阳光照进来啦！','window','Window Shine','Pull the squeegee down to clear the glass','Let the sunshine in!','Моем окно','Ведите скребок сверху вниз, чтобы очистить стекло','Солнце в доме!'],
+ ['擦玻璃窗','用刮水器从上往下刮掉灰尘','阳光照进来啦！','window','Window Shine','Pull the squeegee down to clear the dust','Let the sunshine in!','Моем окно','Ведите скребок сверху вниз, чтобы убрать пыль','Солнце в доме!'],
  ['水族箱护理','用捞网捞走水里的碎叶','鱼儿游得更开心！','aquarium','Aquarium Care','Scoop the floating leaves with the net','Happy little fish!','Уход за аквариумом','Выловите плавающие листья сачком','Рыбки довольны!'],
  ['种植花圃','把花苗拖入对应的花坑','花园开满鲜花！','garden','Flower Garden','Plant each flower in its matching spot','A garden in bloom!','Цветочный сад','Посадите цветы на свои места','Сад расцвёл!'],
  ['小鸭泡澡','冲掉泥点，搓洗小鸭','小鸭清爽啦！','duck','Duckling Bath','Rinse the mud, then wash the bubbles','A clean little duck!','Купаем утёнка','Смойте грязь и пену','Утёнок чистый!'],
@@ -59,29 +59,32 @@ newTranslation('金圈标出下一铃，点回放箭头可重看音序','Tap the
 newTranslation('没关系，进度还在。试试有金圈的风铃','Your progress is safe. Try the chime with the gold outline.','Прогресс сохранён. Попробуйте трубку с золотым контуром.');
 function levelImage(n,thumbnail=false){
  const name=thumbnail&&!n?'whale':levels[n][3];
- return (thumbnail?'thumbs/':'')+(name.endsWith('.jpg')?name+'?v=18':name.includes('.')?name:name+'.webp'+(n>=40?'?v=2':''))
+ const file=name.includes('.')?name:name+'.webp';
+ const version=n>=40?'?v=3':[30,32,33,35,37,38].includes(n)?'?v=19':name.endsWith('.jpg')?'?v=18':'';
+ return (thumbnail?'thumbs/':'')+file+version
 }
 const newWash = {
  15:[['water','刷掉雨靴上的泥巴，再冲洗泡沫','brush'],['foam','用清水冲掉泡沫','spray']],
- 17:[['polish','擦去焦痕，再抛光锅底','sponge'],['dry','擦亮铜锅','cloth']],
+ 17:[['polish',levels[17][1],'sponge'],['foam','擦去泡沫，擦亮铜锅','cloth']],
  19:[['polish','擦掉油渍，洗净泡沫','sponge'],['foam','用清水冲掉泡沫','spray']],
- 20:[['dry','用刮水器从上往下刮掉水痕','squeegee']],
+ 20:[['dust',levels[20][1],'squeegee']],
  23:[['water','冲掉泥点，搓洗小鸭','spray'],['lather','用海绵搓洗','sponge'],['foam','用清水冲掉泡沫','spray']],
- 24:[['polish','刷掉鞋面污渍，再擦干','brush'],['dry','用毛巾擦干水珠','cloth']],
+ 24:[['polish','刷掉鞋面污渍，再擦干','brush'],['foam','用软布擦净鞋面泡沫','cloth']],
  30:[['tea',levels[30][1],'sponge'],['rinse','用清水冲去杯里的泡沫','spray']],
  33:[['tarnish',levels[33][1],'cloth']],
  35:[['chalk',levels[35][1],'eraser']],
  37:[['sand',levels[37][1],'brush']]
 };
 newTranslation('用清水冲去杯里的泡沫','Rinse the suds out of the cup','Смойте пену из чашки чистой водой');
-newTranslation('擦亮铜锅','Buff the copper to a shine','Отполируйте медь');
+newTranslation('擦去泡沫，擦亮铜锅','Wipe away the suds and buff the copper','Уберите пену и отполируйте медь');
+newTranslation('用软布擦净鞋面泡沫','Wipe the suds off the sneaker with the soft cloth','Удалите пену с кроссовка мягкой салфеткой');
 const newMasks={
  15:'M120 40 Q151 32 191 39 L185 122 Q196 145 189 166 Q134 186 99 170 L99 151 L122 129Z M207 39 Q245 32 284 40 L280 128 Q304 143 319 163 Q295 184 222 170 L207 154Z',
  17:'M99 116A102 101 0 1 0 303 116A102 101 0 1 0 99 116Z',
  19:'M91 112A108 102 0 1 0 307 112A108 102 0 1 0 91 112Z',
- 20:'M94 16H300V182H94Z',
+ 20:'M119 17H196V94H100Q111 64 119 17Z M206 17H282Q287 63 301 94H206Z M101 103H196V141Q184 142 181 148Q171 147 169 162Q166 170 173 177L168 179H101Z M206 103H302V179H235Q230 170 228 165Q232 155 220 148Q219 144 206 141Z',
  23:'M151 91Q181 100 211 94Q246 95 258 131Q246 154 203 158Q163 158 152 140Q140 117 151 91Z',
- 24:'M67 130Q80 117 113 115L153 84L182 53L228 70L248 90L309 101Q330 112 332 165L89 165Q69 160 67 130Z',
+ 24:'M65 148Q66 126 89 118Q109 109 125 106Q159 84 184 66Q210 49 234 44Q244 42 251 69Q273 88 293 69Q304 59 313 66Q322 75 326 123Q328 132 327 136Q333 144 330 164Q328 181 304 183L157 190Q117 194 88 178Q60 171 65 148Z',
  30:'M123 68C123 48 160 43 199 43S272 51 273 68C272 82 239 92 199 92S123 82 123 68Z',
  33:'M132 81Q141 52 163 45Q198 32 236 45Q262 58 270 82Q203 77 132 81Z',
  35:'M59 71L285 36L334 129L108 179Z',

@@ -16,7 +16,7 @@
  }
  whale.removeAttribute('aria-label');whale.setAttribute('aria-hidden','true');
  $('welcome').querySelector('.welcome-hero').append(whale);
- let lastLevel=null,entered=false;
+ let lastLevel=null;
  try{const saved=localStorage.getItem('zenLastLevel');if(saved!==null&&Number.isInteger(+saved)&&+saved>=0&&+saved<levels.length)lastLevel=+saved}catch{}
  function candidate(){
   if(levelNumber(lastLevel)&&!finished.has(lastLevel))return lastLevel;
@@ -38,24 +38,11 @@
  }
  window.zenWelcomeRefresh=refresh;
  window.zenRememberLevel=n=>{lastLevel=n;try{localStorage.setItem('zenLastLevel',String(n))}catch{}};
- // A quiet procedural ambient melody, played through the existing master mute control.
- let noteIndex=0,musicTimer=null;
- const melody=[261.63,329.63,392,523.25,349.23,440,523.25,440,293.66,349.23,440,587.33,392,493.88,587.33,493.88];
- function note(){
-  if(!entered||!canPlayAudio()||!ctx||ctx.state!=='running')return;
-  const f=melody[noteIndex++%melody.length],t=ctx.currentTime;
-  for(const [hz,volume] of [[f,.017],[f/2,.009]]){
-   const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=hz;
-   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+.25);g.gain.exponentialRampToValueAtTime(.00001,t+2.45);
-   o.connect(g).connect(masterGain);o.start(t);o.stop(t+2.5);
-  }
- }
- function music(){if(!musicTimer){note();musicTimer=setInterval(note,1700)}}
  window.zenEnterGame=()=>{
   if(!window.zenWelcome)return;
-  window.zenWelcome=false;entered=true;welcome.hidden=true;
+  window.zenWelcome=false;welcome.hidden=true;
   document.body.classList.remove('welcome-open');
-  unlockAudio();music();pop(523);
+  backgroundMusicStarted=true;unlockAudio();pop(523);
  };
  $('welcome-start').onclick=()=>start(candidate());
  $('welcome-restart').onclick=()=>start(playOrder[0]);
