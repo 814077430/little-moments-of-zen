@@ -28,6 +28,8 @@ dialog::backdrop{background:#032e548c;backdrop-filter:blur(6px)}
 .mud{width:10cqh;cursor:pointer}
 .mud svg{display:block;width:100%;transform:rotate(var(--mud-angle));filter:drop-shadow(0 2px 1px #45291370)}
 #stage .iron{width:100%;height:100%;pointer-events:none}
+.iron>svg{display:block;transform-origin:50% 62%;animation:hoof-seat .36s ease-out both}
+@keyframes hoof-seat{from{opacity:0;transform:translateY(3%) scale(1.035)}62%{opacity:1;transform:translateY(-.35%) scale(1.008)}to{transform:none}}
 .hoof-glint{opacity:0;stroke-dasharray:12 112;stroke-dashoffset:12}
 .hoof-finished .hoof-glint{animation:hoof-glint .62s .16s ease-out both}
 @keyframes hoof-glint{22%,65%{opacity:.76}to{opacity:0;stroke-dashoffset:-100}}
@@ -40,7 +42,7 @@ dialog::backdrop{background:#032e548c;backdrop-filter:blur(6px)}
 .nail.fixed .nail-head{translate:0 0;scale:.79;background:linear-gradient(145deg,#edf4f9,#879aaf 78%);box-shadow:inset 0 1px 1px #fff9}
 @keyframes hoof-nail-guide{to{box-shadow:inset 0 1px 2px #273648,0 0 0 6px #ffdb6144}}
 @keyframes pulse{to{box-shadow:0 3px 0 #394151,0 0 0 8px #ffd84d55}}
-@media(prefers-reduced-motion:reduce){.hoof-finished .hoof-glint,.nail::before{animation:none}.nail-head{transition:none}}
+@media(prefers-reduced-motion:reduce){.iron>svg,.hoof-finished .hoof-glint,.nail::before{animation:none}.nail-head{transition:none}}
 #stage[data-sort-style]{--tray:#ffe8bd;--slot-light:#fff0da;--slot-shadow:#624738;--piece-shadow:#59372d}
 #stage[data-sort-style="fridge"]{--tray:#c8eee7;--slot-light:#ddfff9;--slot-shadow:#276b77;--piece-shadow:#204e61}
 #stage[data-sort-style="case"]{--tray:#d5e9f7;--slot-light:#dff4ff;--slot-shadow:#345a84;--piece-shadow:#284769}
@@ -89,7 +91,29 @@ dialog::backdrop{background:#032e548c;backdrop-filter:blur(6px)}
 @keyframes yarn-seat{0%{translate:0 -12%;rotate:-9deg;scale:.96}46%{translate:0 4%;rotate:3deg;scale:.86 .68}71%{translate:0 -3%;rotate:-2deg;scale:.77 .83}100%{translate:none;rotate:none;scale:.78}}
 @keyframes bento-seat{0%{translate:0 -14%;scale:.96}65%{translate:0 2%;scale:.82 .72}100%{translate:none;scale:.78}}
 @keyframes macaron-seat{0%{translate:0 -10%;scale:.95}68%{translate:0 2%;scale:.80 .74}100%{translate:none;scale:.78}}
-@media(prefers-reduced-motion:reduce){#stage .sort-slot,#stage .sort-slot>.sort-art,#stage .sort-piece,#stage .sort-piece>.sort-art{transition:none;animation:none}}
+#stage .sort-bin-lid{width:19%;height:12.5%;translate:-50% 0;z-index:2;pointer-events:none;box-sizing:border-box;transform-origin:50% 0;transform:scaleY(-.66);border:1px solid #fff4d6;border-radius:15% 15% 22% 22%;background:linear-gradient(165deg,#fff9e7a8,transparent 54%,#573f3026),var(--bin);box-shadow:inset 0 0 0 2px #fff9,inset 0 -4px 0 #75493a35,0 2px 4px #54321b38}
+.sort-bin-lid::after{content:'';position:absolute;inset:17% 9%;border:1px solid #fff9;border-radius:inherit}
+#stage>.sort-bin-lid:not(.sort-sealed){animation:sort-bin-open .4s cubic-bezier(.25,.75,.3,1) both}
+#stage>.sort-bin-lid.sort-sealed{transform:none;animation:sort-bin-shut .56s cubic-bezier(.37,.05,.3,1) both}
+#stage[data-sort-style="room"] .sort-bin{background:linear-gradient(180deg,#4931299e,#68473d66 49%,#fff0dab3 51%,#fff3dc25 56%,#68473d24),var(--bin)}
+#stage:has(>.sort-bin-lid.sort-sealed)>.sort-piece.packed{opacity:0;transition:opacity .12s .42s}
+@keyframes sort-bin-open{from{transform:none}to{transform:scaleY(-.66)}}
+@keyframes sort-bin-shut{0%,35%{transform:scaleY(-.66)}96%{transform:scaleY(1.025)}100%{transform:none}}
+#stage>.sort-cover{inset:0;translate:none;z-index:2;pointer-events:none}
+.sort-cover>svg{display:block;width:100%;height:100%}
+.sort-cover-fold,.sort-cover-face{transform-box:view-box;transform-origin:var(--sort-hinge)}
+.sort-cover-patch,.sort-cover-trim{animation:sort-cover-reveal .65s linear both}
+.sort-cover-fold{opacity:0;animation:sort-cover-fold .65s cubic-bezier(.46,.06,.45,1) both}
+.sort-cover-face{animation:sort-cover-face .65s cubic-bezier(.34,.2,.28,1) both}
+.sort-cover-intro svg>g{animation-direction:reverse;animation-duration:.46s}
+@keyframes sort-cover-reveal{0%,24%{opacity:0}42%,100%{opacity:1}}
+@keyframes sort-cover-fold{0%,25%{opacity:1;transform:none}58%,100%{opacity:0;transform:var(--sort-fold)}}
+@keyframes sort-cover-face{0%,50%{transform:var(--sort-fold)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){
+ #stage .sort-slot,#stage .sort-slot>.sort-art,#stage .sort-piece,#stage .sort-piece>.sort-art,#stage:has(>.sort-bin-lid.sort-sealed)>.sort-piece.packed{transition:none;animation:none}
+ #stage>.sort-bin-lid:not(.sort-sealed),#stage>.sort-bin-lid.sort-sealed,.sort-cover svg>g{animation:none}
+ #stage>.sort-cover-intro{display:none}
+}
 @media(max-width:850px){section{top:calc(100% + 10px);gap:9px;padding:8px 14px}#rail{width:22vw}aside{gap:6px}button{width:38px;height:38px}h1{font-size:20px}footer{font-size:14px}.done{padding-left:12px}#again{padding:0 14px;margin-left:8px}}
 @media(max-height:500px){section{top:0;font-size:14px;padding:6px 10px}#rail{width:10vw}h1{font-size:16px}#cards img{height:12vh}}
 @media(max-width:620px) and (max-height:500px){h1{visibility:hidden}section{left:0;transform:none}}
@@ -128,7 +152,8 @@ body:not(.other) #compare{bottom:calc(7vh + 76px)}
 #brush .spray-stream{animation:spray-stream .22s ease-in-out infinite alternate}
 @keyframes spray-stream{from{opacity:.76}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#brush .spray-stream{animation:none}}
-@media(max-width:620px),(max-height:520px){#brush{width:66px;height:66px}#brush[data-tool="hammer"],#brush[data-tool="shovel"]{width:78px;height:78px}#brush[data-tool="spray"]{width:112px;height:84px}}
+#brush[data-tool="spray"].car-spray{width:112px;height:84px}
+@media(max-width:620px),(max-height:520px){#brush{width:66px;height:66px}#brush[data-tool="hammer"],#brush[data-tool="shovel"]{width:78px;height:78px}#brush[data-tool="spray"]{width:112px;height:84px}#brush[data-tool="spray"].car-spray{width:96px;height:72px}}
 .fx{position:fixed;pointer-events:none;z-index:2;border-radius:50%;box-shadow:inset 0 2px 2px #fff9,0 2px 3px #09466540}
 .leaf{width:7%;aspect-ratio:1.6;border-radius:100% 0 100% 0;background:linear-gradient(150deg,#f7d453 45%,#93522c 46% 51%,#db7e31 52%);border:2px solid #854922;box-shadow:0 4px 2px #16506e55}
 .crust{width:6%;aspect-ratio:1;filter:drop-shadow(0 3px 1px #19213f66)}
@@ -181,8 +206,8 @@ html[lang=ru] footer{white-space:normal;text-align:center;width:max-content;max-
 }
 /* Expansion: the original soft-edged glass HUD and illustrated scenes are retained. */
 .zen-target{cursor:pointer;width:7%;aspect-ratio:1;filter:drop-shadow(0 3px 2px #30394055)}
-.burr{background:radial-gradient(circle at 35% 28%,#f1d3a7,#a17145 50%,#674833);border-radius:38% 52% 42% 45%;border:2px solid #77502f}
-.burr::after{content:'';position:absolute;inset:15%;border:2px dashed #ffe5b1;border-radius:50%}
+.burr{width:clamp(22px,6%,45px);filter:drop-shadow(0 2px 1px #57352470)}
+.burr svg{display:block;width:100%;height:100%;pointer-events:none}
 .loose-key{display:grid;place-items:center;border-radius:20%;background:linear-gradient(#fff8dc,#f3ce83);border:2px solid #9b7446;box-shadow:0 4px #b5874a,0 0 8px #ffe560;font-size:clamp(14px,4cqh,30px);color:#705637;animation:pulse 1.3s infinite alternate;transition:transform .15s}
 .loose-key.fixed{animation:none;transform:translateY(4px) scale(.88);box-shadow:0 2px #96795c;background:linear-gradient(#fff3da,#d8c4a2);cursor:default;pointer-events:none!important}
 .crack{display:grid;place-items:center;width:max(7%,24px);cursor:crosshair}
@@ -224,6 +249,14 @@ html[lang=ru] footer{white-space:normal;text-align:center;width:max-content;max-
 @keyframes zen-guide-travel{0%,12%{transform:scale(.7);opacity:.6}24%{transform:none;opacity:1}75%,95%{transform:translate(var(--gx),var(--gy));opacity:1}100%{transform:translate(var(--gx),var(--gy));opacity:0}}
 @keyframes zen-guide-scrub{0%,100%{transform:none;opacity:.55}50%{transform:translate(var(--gx),var(--gy));opacity:1}}
 @keyframes zen-guide-tap{0%,58%,100%{transform:scale(1.26);opacity:.55}28%{transform:scale(.72);opacity:1}}
+.pluck-hand{position:absolute;left:-9px;top:-8px;width:52px;height:52px;transform-origin:9px 8px;filter:drop-shadow(0 2px 3px #18364870)}
+.zen-gesture[data-gesture="pluck"] b{top:auto;bottom:20px}
+.zen-gesture[data-gesture="pluck"] .pluck-hand{animation:whale-guide-hand 1.2s ease-in-out 3 both}
+.whale-hand-tap{position:fixed;z-index:7;pointer-events:none}
+.whale-hand-tap .pluck-hand{animation:whale-hand-tap .28s ease-out both}
+@keyframes whale-guide-hand{0%,100%{transform:translate(13px,15px)}28%,40%{transform:none}63%{transform:translate(8px,9px)}}
+@keyframes whale-hand-tap{0%{transform:translate(8px,10px);opacity:.7}25%{transform:none;opacity:1}100%{transform:translate(4px,-11px) rotate(-10deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.zen-gesture[data-gesture="pluck"] .pluck-hand{animation:none}}
 .zen-residue{width:34px;aspect-ratio:1;translate:-50% -50%;border:2px dashed #fff8bd;border-radius:50%;box-shadow:0 0 0 1px #165261bb,0 0 10px #fff2ad9c;animation:zen-residue-pulse 1.2s ease-in-out both}
 .zen-slot-cue{width:39px;border-radius:32%;border-color:#cdffe9;box-shadow:0 0 0 1px #165261bb,0 0 12px #b2ffd9c5}
 .zen-direction{border-style:solid;animation-duration:1.65s}
@@ -304,3 +337,45 @@ html[lang=ru] footer{white-space:normal;text-align:center;width:max-content;max-
  #scene.whale-relieved #fin,.whale-relieved .whale-celebration circle,.car-finished .car-finish-line,.bento-finish{animation:none}
  .zen-gesture[data-gesture="pinch"] .zen-guide-contact{transform:translateX(calc(17px * var(--side)))}
 }
+
+/* Finish rewards inherit the stage's before/after visibility. Base poses are the settled artwork. */
+#stage>.scene-reward{inset:0;translate:none;z-index:2;pointer-events:none}
+.scene-reward svg{display:block;width:100%;height:100%;animation:scene-reward-in .42s ease-out both}
+.scene-reward .reward-reveal{animation:scene-reward-in .56s .13s ease-out both}
+.scene-reward .reward-glint{transform-box:fill-box;transform-origin:center;opacity:.82;animation:scene-reward-glint 1.05s var(--reward-delay,0s) ease-in-out 2 both}
+.scene-reward .reward-travel{animation:scene-reward-travel var(--reward-time) var(--reward-delay) ease-out both}
+.scene-reward :is(.reward-tail,.reward-bird-wing,.reward-wing-leaf){transform-box:fill-box}
+.scene-reward .reward-tail{transform-origin:right center;animation:scene-reward-tail .24s ease-in-out infinite alternate}
+.scene-reward .reward-pool-swim,.scene-reward .reward-pool-turn{animation-duration:var(--fish-time);animation-delay:var(--fish-delay);animation-iteration-count:infinite}
+.scene-reward .reward-pool-swim{animation-name:pool-swim;animation-timing-function:ease-in-out}
+.scene-reward .reward-pool-turn{animation-name:pool-turn;animation-timing-function:ease-in-out}
+@keyframes pool-swim{0%,100%{translate:calc(-.72 * var(--fish-range)) 10px}25%{translate:0 -5px}50%{translate:var(--fish-range) 1px}76%{translate:8px 13px}}
+@keyframes pool-turn{6%,45%{scale:1 1}51%,95%{scale:-1 1}0%,100%{scale:.28 1}}
+.scene-reward .reward-bird-wing{transform-origin:right bottom;animation:scene-reward-bird-wing .29s ease-in-out 9 alternate}
+.scene-reward .reward-wing-leaf{transform-origin:left center;animation:scene-reward-butterfly-wing .16s ease-in-out 18 alternate}
+.scene-reward .reward-water{animation:scene-reward-water .55s linear 4}
+.scene-reward .reward-steam{animation:scene-reward-steam 1.65s .32s ease-out 3}
+.scene-reward .reward-flame{transform-box:fill-box;transform-origin:center 64%;animation:scene-reward-flame .36s var(--reward-delay,0s) ease-in-out 9 alternate}
+.scene-reward .reward-blade-sweep{opacity:0;animation:scene-reward-sweep .92s .12s ease-out both}
+.scene-reward .reward-pop{transform-box:fill-box;transform-origin:center;animation:scene-reward-pop .48s var(--reward-delay,0s) ease-out both}
+.scene-reward .reward-chalk{stroke-dasharray:1 1;animation:scene-reward-write .7s var(--reward-delay,0s) ease-out both}
+.scene-reward .reward-lamp-glow{animation:scene-reward-in .9s .1s ease-out both}
+#stage.review>.scene-reward :where(*){animation-play-state:paused}
+@keyframes scene-reward-in{from{opacity:0}to{opacity:1}}
+@keyframes scene-reward-glint{0%{opacity:.2;scale:.55}40%{opacity:1;scale:1.19}100%{opacity:.82;scale:1}}
+@keyframes scene-reward-travel{
+ 0%{opacity:0;translate:var(--reward-x) var(--reward-y)}
+ 19%{opacity:.93}
+ 52%{translate:calc(var(--reward-x) * .43) calc(var(--reward-y) * .43 - 5px)}
+ 100%{opacity:1;translate:none}
+}
+@keyframes scene-reward-tail{from{rotate:-13deg}to{rotate:12deg}}
+@keyframes scene-reward-bird-wing{from{scale:1 .28;rotate:-18deg}to{scale:1 1;rotate:6deg}}
+@keyframes scene-reward-butterfly-wing{from{scale:.29 1}to{scale:1 1}}
+@keyframes scene-reward-water{to{stroke-dashoffset:-18}}
+@keyframes scene-reward-steam{0%{opacity:.17;translate:0 4px}37%{opacity:.72}100%{opacity:.12;translate:2px -6px}}
+@keyframes scene-reward-flame{from{scale:.88 1.05;rotate:-6deg}to{scale:1.05 .94;rotate:4deg}}
+@keyframes scene-reward-sweep{0%{opacity:0;translate:0 0}24%{opacity:1}86%{opacity:.86}100%{opacity:0;translate:284px 0}}
+@keyframes scene-reward-pop{0%{opacity:0;scale:.48}69%{opacity:1;scale:1.08}100%{scale:1}}
+@keyframes scene-reward-write{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){#stage>.scene-reward :where(svg,svg *){animation:none}}

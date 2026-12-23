@@ -25,7 +25,7 @@
       requestAnimationFrame(()=>requestAnimationFrame(()=>bridge.platform.sendMessage('game_ready')));
     };
     bridge.setGameLoadingProgress(10);
-    const shell=await fetch('game-shell.html?v=31');
+    const shell=await fetch('game-shell.html?v=32');
     if(!shell.ok)throw new Error('Game shell unavailable');
     const doc=new DOMParser().parseFromString(await shell.text(),'text/html');
     for(const el of doc.head.querySelectorAll('style,link[rel="stylesheet"]'))document.head.append(document.importNode(el,true));
@@ -33,7 +33,7 @@
     document.body.className=doc.body.className;
     document.body.innerHTML=doc.body.innerHTML;
     bridge.setGameLoadingProgress(35);
-    for(const [i,name] of ['release.js?v=23','game.js?v=29','expansion.js?v=20','extra.js?v=30','welcome.js?v=11'].entries()){
+    for(const [i,name] of ['release.js?v=23','game.js?v=30','expansion.js?v=21','extra.js?v=32','welcome.js?v=12'].entries()){
       await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=name;script.onload=resolve;script.onerror=reject;document.body.append(script)});
       bridge.setGameLoadingProgress(45+i*10)
     }

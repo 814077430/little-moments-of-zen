@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),rand=Math.random;
-const points=[[110,165,1],[147,135,.73],[156,178,.63],[275,126,.9],[320,146,1.06],[300,187,.62],[355,108,.54],[326,248,.85],[365,262,.63],[464,160,1.13],[505,140,.62],[511,189,.81],[451,206,.57],[541,269,1],[591,259,.86],[567,305,.69],[633,210,.75],[669,228,.84],[714,209,.59],[791,213,.72],[822,188,.6],[471,366,.81],[505,395,.67],[509,357,.5]];
+const points=[[110,165,1],[147,135,.73],[275,126,.9],[320,146,1.06],[355,108,.54],[326,248,.85],[464,160,1.13],[505,140,.62],[451,206,.57],[541,269,1],[591,259,.86],[633,210,.75],[669,228,.84],[714,209,.59],[791,213,.72],[822,188,.6],[471,366,.81],[505,395,.67]];
 for(let [x,y,r] of [[82,193,7],[112,202,4],[132,218,10],[165,209,5],[235,116,9],[210,130,5],[397,133,8],[410,147,4],[424,132,6],[598,181,9],[575,192,5],[731,234,8],[750,222,5],[837,162,5],[854,149,4]]) $('spots').innerHTML+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+r*1.3+'" ry="'+r+'"/>';
 function bubble(x,y,size,ambient=false){
  let el=document.createElement('i');if(ambient)el.className="ambient";el.style.cssText='left:'+x+'px;top:'+y+'px;width:'+size+'px';$('water').append(el);
@@ -174,6 +174,7 @@ function prepareScene(index, priority) {
 }
 
 async function start(n) {
+  if(!levelNumber(n))return;
   if(window.zenWelcome){document.body.classList.add('entry-loading');window.zenEnterGame?.();}
   const version = ++loadVersion;
   pausePlay();
@@ -245,9 +246,10 @@ function hit(p,x,y){
  left.splice(left.indexOf(p),1);score++;$('num').textContent=score;$('bar').style.width=100*score/total+'%';
  if(p.dock)[x,y]=seatSort(p);
  else if(p.stays||(level===2&&phase)||level===26||level===27)p.el.classList.add('fixed');
- else if(p.barnacle)animateBarnacle(p);
+ else if(p.barnacle)animateBarnacle(p,x,y);
  else if(level===1)animatePimple(p,x,y);
  else if(level===2)clearHoofMud(p.el);
+ else if(level===16)brushCorgiDebris(p.el);
  else p.el.animate([{scale:'1.16'},{translate:(rand()*80-40)+'px 130px',rotate:'165deg',scale:'0.2',opacity:0}],{duration:340,easing:'ease-in'}).onfinish=()=>p.el.remove();
  polishHit(p,x,y);
  if(left.length)return;
@@ -324,9 +326,11 @@ window.onpointerup=e=>{
  }else if(surface)flushWash(surface,false);
  stop()
 };
-window.onpointercancel=window.onlostpointercapture=e=>{
- if(e.pointerId===drag)stop()
-};window.onblur=()=>{stop();hideSceneCues()};
+window.onpointercancel=e=>{if(e.pointerId===drag)stop()};
+window.onlostpointercapture=e=>{
+ if(e.target===document.body&&e.pointerId===drag&&!document.body.hasPointerCapture(e.pointerId))stop()
+};
+window.onblur=()=>{stop();hideSceneCues()};
 const ratio=[0,1.777,1.777,1.777],zoom=[0,2.08,2.05,1.18];
 const nails=[[33.5,41],[33.2,57],[36.6,73],[42.3,84],[56.4,84],[62,73],[65.4,57],[65,41]];
 function shoe(){
@@ -337,7 +341,7 @@ function shoe(){
 }
 function setup(n){
  if(n===1){
- let pores=[[46,24],[50,21],[54,25],[43,28],[49,29],[57,29],[38,58],[41,61],[36,64],[40,68],[46,58],[49,55],[52,59],[54,55],[59,62],[62,58],[64,64],[60,68],[48,81],[52,81]];
+ let pores=[[46,24],[50,21],[54,25],[43,28],[49,29],[57,29],[38,58],[36,64],[40,68],[46,58],[49,55],[52,59],[54,55],[62,58],[64,64],[60,68],[48,81],[52,81]];
  left=pores.map(([x,y])=>{let el=place('pore',x,y);el.style.scale=.8+rand()*.45;return {el}})
  }else if(n===2){
  left=placeHoofMud()

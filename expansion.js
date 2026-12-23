@@ -33,12 +33,12 @@ for(const row of expansion){
 // 下标仍是玩法与存档使用的固定 ID，此处仅定义游玩顺序。
 const playOrder=[
  0,1,2,3,4,5,6,7,10,13,
- 9,11,18,12,16,22,15,26,25,14,
- 20,28,21,27,31,17,32,34,19,23,
- 29,8,24,36,30,35,39,33,37,38
+ 9,11,12,16,22,15,26,14,
+ 20,28,21,27,17,32,19,23,
+ 29,8,24,30,35,33,37,38
 ];
 function levelNumber(id){return playOrder.indexOf(id)+1}
-function nextLevelId(id){return playOrder[levelNumber(id)]}
+function nextLevelId(id){const number=levelNumber(id);return number?playOrder[number]:undefined}
 function newTranslation(cn,en,ru){
  glossary.set(cn,en);russian.set(cn,ru);canonical.set(cn,cn);canonical.set(en,cn);canonical.set(ru,cn)
 }
@@ -86,14 +86,25 @@ function extraSort(n){
  })[n]();
  sortSlots(theme,art.map(item=>[item]),xs,ys,[2,5,0,3,1,4])
 }
+const corgiDebris=[
+ '<path d="M9 34C7 27 10 20 16 20C16 13 26 11 30 16C36 12 44 18 44 24C51 22 54 29 50 34C49 42 41 47 33 44C27 50 19 45 17 41C10 45 5 39 9 34Z" fill="#a7845c" stroke="#71543b" stroke-width="2"/><path d="M13 35c4-15 14-14 17-8s-12 15-11 7C20 25 38 18 40 28c1 5-11 9-9 3 3-8 20-6 14 3-3 4-9 3-14 8" fill="none" stroke="#efd8b4" stroke-width="1.4" opacity=".85"/>',
+ '<path d="M13 44Q9 24 45 11 52 27 31 42Q22 47 13 44Z" fill="#be8154" stroke="#795438" stroke-width="2"/><path d="M8 49q11-13 33-32M21 37q-2-6 0-10m8 3 10 1m-4-6 1-7" fill="none" stroke="#f2c28f" stroke-width="1.7"/>',
+ '<path d="M18 24 15 15 24 19 29 9 33 18 41 14 42 22 50 23 44 29 51 36 42 36 41 46 34 41 29 50 26 42 16 46 18 37 9 34 16 30 9 23Z" fill="#8c6646" stroke="#66462f" stroke-width="2"/><path d="M23 28l-3-4m8 0 2-5m5 8 4-4m-3 10 6 1m-13 0-2 7m-3-9-5 2" stroke="#d7b38a" stroke-width="1.7" stroke-linecap="round"/>'
+];
+function brushCorgiDebris(el){
+ if(reduceMotion.matches){el.remove();return}
+ const drift=rand()*30-15;
+ el.animate([{transform:'none'},{transform:`translate(${drift*.35}px,13px) rotate(12deg)`,offset:.36},{transform:`translate(${drift}px,48px) rotate(45deg) scale(.45)`,opacity:0}],{duration:320,easing:'ease-in'}).onfinish=()=>el.remove()
+}
 function extraTargets(n){
  if(n>=30)return laterTargets(n);
  const coords=n===16?[[43,31],[53,36],[38,47],[59,48],[45,55],[51,65],[39,69],[60,67],[48,77]]:n===21?[[27,33],[40,29],[57,35],[71,44],[35,52],[49,60],[64,65],[25,68],[74,72],[54,77]]:n===26?[[29,50],[39,50],[49,50],[59,50],[69,50],[32,61],[44,61],[56,61],[67,61],[40,70],[60,70]]:[[46,30],[54,40],[43,49],[55,58],[48,68],[58,75]];
  left=coords.map(([x,y],i)=>{
    const cls=n===16?'burr':n===21?'leaf':n===26?'loose-key':'crack';
    const crack='M6 4 16 13 13 19 24 25 21 29 34 36';
-   const el=place('zen-target '+cls,x,y,n===26?'<span>'+String.fromCharCode(65+i)+'</span>':n===27?'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="'+crack+'"/><path class="glue-fill" pathLength="100" d="'+crack+'"/></svg>':'');
+   const el=place('zen-target '+cls,x,y,n===16?`<svg viewBox="0 0 60 60" aria-hidden="true">${corgiDebris[(i*5+1)%3]}</svg>`:n===26?'<span>'+String.fromCharCode(65+i)+'</span>':n===27?'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="'+crack+'"/><path class="glue-fill" pathLength="100" d="'+crack+'"/></svg>':'');
    if(n===16||n===21)el.style.rotate=(rand()*70-35)+'deg';
+   if(n===16)el.style.scale=.82+rand()*.32;
    return {el}
  });
 }

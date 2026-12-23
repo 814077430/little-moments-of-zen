@@ -19,16 +19,17 @@
  let lastLevel=null,entered=false;
  try{const saved=localStorage.getItem('zenLastLevel');if(saved!==null&&Number.isInteger(+saved)&&+saved>=0&&+saved<levels.length)lastLevel=+saved}catch{}
  function candidate(){
-  if(lastLevel!==null&&!finished.has(lastLevel))return lastLevel;
-  const next=lastLevel===null?undefined:nextLevelId(lastLevel);
+  if(levelNumber(lastLevel)&&!finished.has(lastLevel))return lastLevel;
+  const next=nextLevelId(lastLevel);
   if(next!==undefined&&!finished.has(next))return next;
   return playOrder.find(id=>!finished.has(id))??playOrder[0];
  }
  function refresh(){
-  const continuing=lastLevel!==null||finished.size>0;
+  const done=playOrder.filter(id=>finished.has(id)).length,total=playOrder.length;
+  const continuing=Boolean(levelNumber(lastLevel)||done);
   $('welcome-start-text').textContent=translate(continuing?'继续游戏':'开始游戏');
   $('welcome-progress').hidden=!continuing;
-  const copy={zh:'已完成 '+finished.size+' / '+levels.length+' 关',en:finished.size+' / '+levels.length+' levels complete',ru:'Пройдено '+finished.size+' / '+levels.length};
+  const copy={zh:'已完成 '+done+' / '+total+' 关',en:done+' / '+total+' levels complete',ru:'Пройдено '+done+' / '+total};
   $('welcome-progress').textContent=copy[language]||copy.en;
   $('welcome-restart').hidden=!continuing;
   $('welcome-language').textContent=$('language').textContent;
