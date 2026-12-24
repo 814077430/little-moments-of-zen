@@ -490,3 +490,13 @@ body:has(.workshop-scene) #hint{width:max-content;max-width:94vw;white-space:nor
 @media(max-width:650px) and (orientation:landscape),(max-height:520px) and (orientation:landscape){
  body.wax-level header section{position:static;transform:none}
 }
+
+/* Bonsai — each completed cut leaves a flower in the comparison scene. */
+#stage .dry-sprig{width:clamp(28px,7.6cqw,88px)}
+.dry-sprig .prune-flower{opacity:0;transform-origin:50% 50%}
+#stage .dry-sprig.fixed{pointer-events:none;cursor:default}
+.dry-sprig.fixed .prune-leaf{transform-origin:50% 50%;animation:prune-fall .56s .13s ease-in both}
+.dry-sprig.fixed .prune-flower{animation:prune-bloom .42s .23s ease-out both}
+@keyframes prune-fall{0%{opacity:1}25%{transform:translateY(-14px) rotate(20deg)}100%{transform:translate(var(--drift),105px) rotate(134deg) scale(.58);opacity:0}}
+@keyframes prune-bloom{0%{transform:scale(.1);opacity:0}65%{transform:scale(.93);opacity:1}100%{transform:scale(.76);opacity:1}}
+@media(prefers-reduced-motion:reduce){.dry-sprig.fixed .prune-leaf{animation:none;opacity:0}.dry-sprig.fixed .prune-flower{animation:none;opacity:1;transform:scale(.76)}}

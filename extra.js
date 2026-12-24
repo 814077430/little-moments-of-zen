@@ -203,7 +203,7 @@ const guideLabels={
 // 剑与地毯沿用各自底图，显示顺序不参与洗涤分支。
 const swordWashId=levels[8][3]==='sword'?8:11,rugWashId=swordWashId===8?11:8;
 const washGuidePaths={
- 4:[151,108,237,112],5:[153,108,240,103],7:[165,129,233,129],[rugWashId]:[101,94,174,112],
+ 4:[151,108,237,112],5:[153,108,240,103],7:[168,142,231,142],[rugWashId]:[101,94,174,112],
  9:[167,130,239,123],[swordWashId]:[194,119,287,116],12:[118,94,185,113],14:[160,102,226,107],
  15:[141,112,164,138],17:[145,113,234,109],19:[143,113,239,108],20:[144,48,144,141],
  21:[177,166,209,164],23:[169,124,231,122],24:[145,138,218,132],30:[164,71,229,72],
@@ -696,7 +696,7 @@ const outlines={
  21:'M16 40Q68 32 117 38T221 39Q275 42 316 37T383 40V192Q383 197 378 197H22Q16 197 16 192Z'
 };
 Object.assign(outlines,newMasks);
-const toothRegions=[[161,125,1.5,1.6],[169,127,3.2,2.8],[179,128.5,3.7,3.2],[192,130,4.6,4.1],[208,130,4.6,4.1],[221,128.5,3.7,3.2],[231,127,3.2,2.8],[239,125,1.5,1.6],[175,139.7,2.2,1.5],[183,142.9,3,1.9],[194,145.3,3.7,2.2],[206,145.3,3.7,2.2],[217,142.9,3,1.9],[225,139.7,2.2,1.5]];
+const toothRegions=[[166,141,2.1,2.4],[174,142,3.1,3.2],[182.5,143,3.7,3.5],[193.5,144,4.6,4],[205.5,144,4.5,4],[216,143,3.6,3.5],[225,142,3.1,3.2],[232,140.5,2.1,2.3],[177,150,2.4,1.9],[185,153,3.3,2.6],[194.5,154.5,3.8,3.2],[204.5,154.5,3.8,3.2],[214,153,3.3,2.6],[222,150,2.4,1.9]];
 function maskPath(){
  if(level!==7)return new Path2D(outlines[level]);
  const path=new Path2D();
@@ -1088,7 +1088,7 @@ const sceneCareArt={
  3:['#fff2cf','M24 173q69-18 112-15m126-1q52 3 103 18','M54 147l9-2m265-2l10 2'],
  5:['#fff0da','M180 105q21-8 45-7m-65 17q6-3 14-5','M177 128q9-3 17-1m10-7q11-2 19-1'],
  6:['#e3fffa','M113 73h132M114 126h131','M125 179h29m63 0h29'],
- 7:['#f7ffff','M167 126l3 1m18 2 5 1m12 0 5-1m18-2 4-1','M183 143q3 2 7 2m20 0q4 0 7-2'],
+ 7:['#f7ffff','M174 141l3 1m14 1 5 1m9 0 5-1m13-1 3-1','M182 151q3 2 6 2m23 0q4 0 7-2'],
  8:['#ffe9bd','M77 49q-9 0-9 9v18m14 87q0 8 10 8h27m193-120h18q7 0 7 9','M107 71l16 5m157 78 16 5'],
  9:['#fff5e5','M143 93q6-4 12-1m82 0q6-4 11 0','M147 100l8 1m81 0 8-1'],
  10:['#fff7d7','M82 112q18-3 32-3m159 0 39 2','M99 159l14 2m85 8 11-2m64-5 13-3'],
@@ -1118,7 +1118,7 @@ const sceneCareArt={
  35:['#f2d2a6','M79 82l39-8m139-28 19-4m-155 123 35-7','M274 141l34-8'],
  36:['#fff1da','M102 49q20-7 38-9m100-3q25 1 43 6','M120 156q14 5 33 5m102-1 23-4'],
  37:['#fff6e6','M145 70q3 58 49 119m-4-140q-3 59 10 119m53-98q-8 60-43 119','M168 158q32 25 63 0'],
- 38:['#ffe5a0','M58 26Q90 174 200 174T331 27','M132 171q68 19 137-1'],
+ 38:['#ffe5a0','M60 17Q94 164 197 164T332 17','M132 148q64 31 131 0'],
  39:['#fff3dd','M81 55q18-9 40-10m152 0q25 3 42 15','M100 180q16 4 34 3m140-2 26-6']
 };
 const animalBrows={
@@ -1126,14 +1126,15 @@ const animalBrows={
  9:['#ac6c32',[[171,51,176,48,182,44],[213,44,220,48,226,51]]],
  14:['#557620',[[72,83,78,80,85,77]]],
  16:['#a96422',[[176,53,181,50,187,46],[212,47,218,50,223,54]]],
- 23:['#b47720',[[174,48,179,45,186,41],[222,41,228,45,234,48]]]
+ 23:['#b47720',[[172,43,178,39,184,36],[223,36,229,39,234,43]]]
 };
 const careCheeks={
+ 7:[[144,124,15,7],[256,124,15,7]],
  5:[[111,74,10,5]],
  9:[[159,85,11,5],[237,85,11,5]],
  14:[[88,114,9,5]],
  16:[[159,87,11,5],[236,87,11,5]],
- 23:[[167,81,10,5],[242,81,10,5]]
+ 23:[[163,80,10,5],[245,79,10,5]]
 };
 // 坐标取自 830px 宽原图。只覆盖画好的上眼睑和笑线，开心时露回原画。
 // 眼睑：[颜色, 贴合原眼上缘的轮廓, 皱起时的两端和控制点, 放松时的控制点]。
@@ -1153,16 +1154,16 @@ const careFaces={
           ['#fee63b','#8f6a16','M583 175Q584 165 591 165Q598 164 601 178',[584,171,591,177,600,177],167]],
      mouths:[['M273 184Q282 187 291 181L294 185Q291 193 282 196Q276 195 273 184Z','#ffab12','#f68b0a','#96460c',[276,191,290,187],182,198],
              ['M568 187Q574 189 581 185Q587 182 589 189Q585 198 577 197Q572 195 568 187Z','#ffdf1f','#f8bd15','#9d6709',[571,190,585,192],184,198]]},
- 23:{eyes:[['#ffd844','#77500b','M339 134Q346 129 349 119Q363 103 379 109Q394 112 401 136',[343,135,371,141,398,124],111],
-          ['#ffd844','#77500b','M448 136Q451 112 468 107Q487 103 500 121L507 129',[449,124,478,140,507,136],109]],
-     mouths:[['M397 170Q411 168 425 166Q440 168 455 172Q449 181 443 188Q435 197 426 196Q411 197 397 176Z','#ffac22','#ee8010','#ad4b11',[401,176,450,175],161,195]]}
+ 23:{eyes:[['#ffd442','#805320','M350 132Q357 96 379 102Q399 104 401 135',[351,132,374,139,400,123],100],
+          ['#ffd442','#805320','M450 133Q454 94 477 100Q498 103 504 130',[451,122,475,140,503,132],102]],
+     mouths:[['M393 166Q415 171 426 166Q445 163 460 165Q448 197 426 197Q405 198 393 166Z','#ffad27','#ee8010','#ad4b11',[396,169,456,168],160,195]]}
 };
 const careBrowCover={
  5:['M206 83Q208 78 224 80Q229 83 225 88Q215 90 206 86Z','#fae0d0','#fadac5'],
  9:['M354 99Q353 90 365 85Q377 84 381 95Q380 106 371 105Z M441 96Q446 86 454 86Q464 85 469 96L463 104L442 103Z','#ffb45a','#fdbc63'],
  14:['M151 160Q163 152 174 157Q183 162 181 170L175 174Q168 164 152 168Z','#daf44d','#e1f74b'],
  16:['M364 101Q368 94 381 91Q391 92 394 102Q393 109 383 111L364 105Z M436 105Q436 95 447 92Q459 92 465 104Q464 112 452 113Z','#f8a83d','#f9aa42'],
- 23:['M358 92Q358 81 373 77Q389 77 391 92L388 98L357 98Z M454 87Q457 75 469 75Q485 75 485 91L484 96L452 94Z','#fce750','#ffdc3b']
+ 23:['M356 90Q359 73 378 74Q393 75 390 89Z M456 87Q460 70 477 72Q492 73 493 87Z','#ffdb49','#ffd039']
 };
 function careCover(d,top,bottom,feather=1.45){
  // 渐变的小遮罩是独立 SVG：比较开局画面时可直接克隆，不会复制文档中的引用 ID。
@@ -1183,7 +1184,7 @@ const careShoal=[
  [395,230,408,212,.63,1,.65,'#eaa4d1','#ae61a4','#ffe1ee']
 ];
 const careFishBubbles=[[307,162,4,.10],[320,148,6,.26],[547,172,4,.36],[533,152,6,.53],[469,139,4,.72],[442,123,5,.83]];
-const careToothGlints=[[351,259,7,.18],[396,269,9,.29],[437,269,10,.43],[479,260,7,.58],[448,294,7,.70],[382,295,7,.77],[502,250,8,.85]];
+const careToothGlints=[[361,293,7,.18],[402,296,9,.29],[426,296,10,.43],[467,292,7,.58],[444,315,7,.70],[384,315,7,.77],[482,289,8,.85]];
 function careRewardArt(id){
  if(id===21)return careShoal.map(([, , , , , , ,body,edge,shine])=>`<g class="care-reward" opacity="0">
    <path d="M-21-3Q-31-13-36-10Q-39-8-34 0Q-38 8-34 10Q-27 8-21 4Z M-10-7Q-5-17 6-12L13-7Z M-5 7Q1 16 10 12L12 8Z" fill="${body}" stroke="${edge}" stroke-width="1.8"/>
@@ -1371,7 +1372,7 @@ const sceneFinishRewards={
  <path d="M208 79q8-7 15-5q-3 7-15 5m-35 1q-9-1-12-5q9-4 12 5" fill="#a0a063" stroke="#7e844f" stroke-width=".65"/>
  ${rewardBlossom(176,79,.95)}${rewardBlossom(207,78,.78)}${rewardBlossom(228,83,.62)}
  <path class="reward-steam" d="M180 61c8-7-7-14 0-23m23 21c-9-7 9-16 4-27m16 29c9-8-5-13 1-19" fill="none" stroke="#fffbed" stroke-width="2.4" stroke-linecap="round" opacity=".68"/>`,
- 32:()=>`<defs><radialGradient id="reward-bonsai-berry" cx=".32" cy=".25" r=".8"><stop stop-color="#ffb391"/><stop offset=".39" stop-color="#e76b57"/><stop offset="1" stop-color="#ad3d3d"/></radialGradient></defs>${[[144,58,.92],[182,43,1.02],[215,54,.85],[243,66,1],[117,100,.84],[152,103,.93],[254,99,.91],[282,111,1],[268,114,.76]].map(([x,y,s],i)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="reward-pop" style="--reward-delay:${.38+i*.075}s"><path d="M.6 1Q-.5-4 3-7M1-4Q-5-4-5-8Q0-9 1-4" fill="#8bab5d" stroke="#5a7039" stroke-width="1.15" stroke-linecap="round"/><circle cy="2" r="4.5" fill="url(#reward-bonsai-berry)" stroke="#a75041" stroke-width=".55"/><ellipse cx="-1.45" cy=".5" rx="1.1" ry=".68" fill="#ffe2ae" opacity=".85"/></g></g>`).join('')}`,
+ 32:()=>[[131,46],[166,32],[206,27],[236,51],[107,93],[136,80],[264,87],[302,106],[201,181]].map(([x,y],i)=>rewardGlint(x,y,i%2?.74:1.08,'#fff3ad',.18+i*.07)).join(''),
  35:()=>`<g transform="translate(100 107) skewY(-9) scale(1.37)" fill="none" stroke="#fff3dc" stroke-linecap="round" stroke-linejoin="round"><title>祝你一切都好！</title>
  <text class="reward-chalk-text" x="69" y="22" text-anchor="middle" fill="#fff3dc" stroke-width=".22">祝你一切都好！</text>
  <g class="reward-chalk-hand" stroke-width="1.95">
@@ -1783,14 +1784,21 @@ function laterSort(n){
 }
 function laterTargets(n){
  const pruning=n===32;
- const points=pruning?[[39,22],[48,17],[56,23],[61,31],[31,43],[39,44],[59,45],[69,48]]:[[20,31],[24,50],[32,66],[43,75],[55,75],[67,67],[76,49],[80,30]];
- const leaf=sortPaint('M23 76Q16 31 78 20Q79 58 44 75L33 80Z','#d9855f','#92593b')+'<path d="M24 83 67 29M33 70l-1-16m10 7 15-3m-8-7 1-12" stroke="#ffe1a2"/>';
+ const points=pruning?[[36,22],[46,14],[54,23],[63,21],[27,44],[38,40],[61,43],[72,46]]:[[20,31],[25,50],[33,64],[43,73],[55,73],[66,64],[73,49],[79,30]];
+ const leaf=`<g class="prune-flower">
+  <g fill="#ff9ea2" stroke="#c45156" stroke-width="2.5">${Array.from({length:5},(_,k)=>'<g transform="rotate('+k*72+' 50 50)"><path d="M50 52C24 38 33 13 45 18Q50 20 50 24Q55 14 63 20C75 32 61 48 50 52Z"/><path d="M50 46Q38 34 41 26Q47 35 50 30Q55 35 60 25Q62 37 50 46" fill="#ffe2cb" stroke="none"/></g>').join('')}</g>
+  <circle cx="50" cy="50" r="10" fill="#ffbb30" stroke="#d97828"/><ellipse cx="47" cy="47" rx="5" ry="3" fill="#fff7a0"/></g>
+  <g class="prune-leaf"><path d="M17 87Q23 74 37 63" stroke="#6c371f" stroke-width="7"/>
+  <path d="M24 77Q8 53 25 30L32 36L31 25Q47 12 88 12Q80 24 83 42L73 44L81 49Q70 85 24 77Z" fill="#df7024" stroke="#793b1c" stroke-width="4"/>
+  <path d="M25 71Q14 52 25 36L36 42L35 27Q54 16 82 16Q47 38 25 71" fill="#ffbd43"/>
+  <path d="M28 76Q53 72 76 51Q60 79 28 76" fill="#b44317"/>
+  <path d="M20 82Q42 47 73 25M39 57L38 42M51 44L52 31M35 62L56 60M52 44L66 43" stroke="#fff1a5" stroke-width="3.4"/></g>`;
  const star='<path d="M50 2v16" stroke="#e9c68b" stroke-width="3"/><path class="twilight-star" d="M50 15 61 36 85 40 68 57 72 81 50 70 28 81 32 57 15 40 39 36Z"/>';
  left=points.map(([x,y],i)=>{
    const el=place(pruning?'dry-sprig':'star-light',x,y,sortSVG(pruning?leaf:star));
-   if(pruning)el.style.rotate=(-21+i%4*16)+'deg';
+   if(pruning){el.style.rotate=[-78,-26,5,34,-87,-32,9,43][i]+'deg'; el.style.setProperty('--drift',i%2?'34px':'-34px')}
    else el.style.setProperty('--star-delay',i*58+'ms');
-   return {el,stays:!pruning,tool:pruning?'shears':null}
+   return {el,stays:true,tool:pruning?'shears':null}
  })
 }
 function tapTarget(p){
@@ -1801,10 +1809,15 @@ function tapTarget(p){
   const tool=document.createElementNS('http://www.w3.org/2000/svg','svg');
   tool.setAttribute('class','tap-tool tap-effect');tool.setAttribute('aria-hidden','true');tool.setAttribute('viewBox','-34 -34 68 68');
   tool.innerHTML=actionTools[p.tool];Object.assign(tool.style,{left:x+'px',top:y+'px'});document.body.append(tool);
+  if(p.tool==='shears'){
+   tool.style.translate='-50% -32%';
+   tool.innerHTML=[-1,1].map(side=>`<g transform="scale(${side} 1)"><g class="blade"><path d="M-3 1L-14-28Q-5-26 3-1L13 14" fill="#e4f9ff" stroke="#46708a" stroke-width="2"/><ellipse cx="13" cy="16" rx="6" ry="9" fill="none" stroke="#266354" stroke-width="7"/><ellipse cx="13" cy="16" rx="6" ry="9" fill="none" stroke="#55e1ba" stroke-width="4"/></g></g>`).join('')+'<circle r="3.6" fill="#ffcb5f" stroke="#915e30"/>';
+   for(const blade of tool.querySelectorAll('.blade'))blade.animate([{transform:'rotate(-5deg)'},{transform:'rotate(27deg)',offset:.42},{transform:'rotate(2deg)'}],{duration:350});
+  }
   const frames=p.tool==='hammer'?[{rotate:'-26deg',transform:'translateY(-12px)'},{rotate:'8deg',transform:'none',offset:.52},{opacity:0,rotate:'0deg'}]:
    p.tool==='shovel'?[{transform:'translate(-8px,9px)',rotate:'18deg'},{transform:'none',rotate:'0deg',offset:.34},{transform:'translate(11px,-16px)',rotate:'-18deg',opacity:0}]:
    [{opacity:0,rotate:'16deg'},{opacity:1,rotate:'16deg',offset:.24},{opacity:1,rotate:'-9deg',offset:.66},{opacity:0,rotate:'-14deg'}];
-  tool.animate(frames,{duration:p.tool==='shears'?580:230,easing:'ease-out'}).onfinish=()=>tool.remove();
+  tool.animate(frames,{duration:p.tool==='shears'?380:230,easing:'ease-out'}).onfinish=()=>tool.remove();
  }
  hit(p,x,y)
 }
@@ -1941,10 +1954,9 @@ function workshopRabbit(ui) {
   </g>`);
 
   const relaxed = ui.add(`<g opacity="0" aria-hidden="true">
-    <path d="M412 205c-5-20 9-35 29-35 18-2 32 12 32 31 0 17-11 28-28 28-17 0-28-8-33-24Z" fill="#fcf3de"/>
-    <path d="M527 201c0-19 14-33 32-31 20 0 34 15 29 35-5 16-16 24-33 24-17 0-28-11-28-28Z" fill="#fbefd8"/>
-    <path d="M422 203q21-21 42-3m72 0q21-18 42 3" fill="none" stroke="#724f4d" stroke-width="4" stroke-linecap="round"/>
-    <path d="M427 198l-6-4m152 4 6-4" fill="none" stroke="#93675e" stroke-width="2" stroke-linecap="round"/>
+    <defs><radialGradient id="bunnyFur"><stop stop-color="#fff9ef"/><stop offset=".76" stop-color="#fff9ef"/><stop offset="1" stop-color="#fff9ef" stop-opacity="0"/></radialGradient></defs>
+    <g fill="url(#bunnyFur)"><ellipse cx="446" cy="199" rx="41" ry="42"/><ellipse cx="559" cy="199" rx="41" ry="42"/></g>
+    <path d="M424 204q21-23 44-3m69 0q21-20 44 3" fill="none" stroke="#603a39" stroke-width="5" stroke-linecap="round"/>
   </g>`);
   const brush = ui.add(`<g visibility="hidden" aria-hidden="true">
     <g transform="rotate(29)" stroke-linejoin="round">
@@ -2135,14 +2147,14 @@ function workshopSquirrel(ui) {
       crack: shell.lastElementChild.lastElementChild, state: 0};
   });
 
-  const worriedEyes = ui.add(`<g class="squirrel-eyes" opacity="1" stroke-linecap="round">
+  const worriedEyes = ui.add(`<g class="squirrel-eyes" transform="translate(-5 3)" opacity="1" stroke-linecap="round">
     <path d="M425 186C427 175 434 167 445 166C458 163 469 172 471 187Q451 181 425 186Z" fill="#efb47b"/>
     <path d="M530 187C532 173 543 163 556 166C567 168 575 176 576 186Q550 181 530 187Z" fill="#dfa06d"/>
     <path d="M425 186Q449 181 471 187M530 187Q552 181 576 186" fill="none" stroke="#704339" stroke-width="2"/>
     <path d="M441 160Q451 156 459 149M543 149Q551 156 561 160" fill="none" stroke="#955641" stroke-width="2.3"/>
   </g>`);
-  const mouth = ui.add(`<g class="squirrel-mouth" opacity="1">
-    <path d="M476 225Q487 220 497 223L501 221L505 223Q516 220 526 225Q530 236 516 243Q501 252 485 243Q473 237 476 225Z" fill="url(#squirrel-muzzle)"/>
+  const mouth = ui.add(`<g class="squirrel-mouth" transform="translate(-3 7)" opacity="1">
+    <path d="M474 224Q488 220 501 220Q516 220 528 224Q529 251 501 251Q473 251 474 224Z" fill="url(#squirrel-muzzle)"/>
     <path d="M501 220V225M484 239Q501 221 518 239" fill="none" stroke="#89564c" stroke-width="2.8" stroke-linecap="round"/>
     <path d="M493 241Q501 238 509 241" fill="none" stroke="#e6b183" stroke-width="1.6" stroke-linecap="round"/>
   </g>`);
@@ -2425,7 +2437,7 @@ function workshopWax(ui) {
 // Internal 43 / display 38 — Radio. Keep the receiver's right panel clear;
 // the illustration supplies the cabinet, tabletop, rain and left-hand speaker.
 function workshopRadio(ui) {
-  const OFFSET = { x: 0, y: 0 }; // move all panel artwork and hit areas together
+  const OFFSET = { x: 3, y: -1 }; // move all panel artwork and hit areas together
   const PANEL = { x: 482, y: 232, w: 264, h: 186 };
   const TRACK = { min: 503, max: 725, y: 345, hitTop: 307, hitBottom: 366 };
   const DIAL = { x: 614, y: 389, r: 26, hitR: 34, gain: 1.65 };
