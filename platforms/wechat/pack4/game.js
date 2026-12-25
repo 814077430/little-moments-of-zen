@@ -1,0 +1,1 @@
+/* Resource subpackage entry. */
