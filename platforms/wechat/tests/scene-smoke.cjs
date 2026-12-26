@@ -9,7 +9,7 @@ global.requestAnimationFrame=()=>0;global.cancelAnimationFrame=()=>{};
 global.wx={createCanvas:()=>canvas,createOffscreenCanvas:({width,height})=>createCanvas(width,height),createImage:()=>new Image(),getStorageSync:()=>saved,setStorageSync:(_,s)=>saved=s,getWindowInfo:()=>({windowWidth:1000,windowHeight:563,pixelRatio:1}),loadSubpackage:o=>o.success(),createInnerAudioContext:()=>({play(){},pause(){}}),vibrateShort(){},onTouchStart:f=>handlers.down=f,onTouchMove:f=>handlers.move=f,onTouchEnd:f=>handlers.up=f,onTouchCancel(){},onHide(){},onShow(){}};
 const f=path.join(dir,'game.js'),mod=new Module(f,module);mod.filename=f;mod.paths=module.paths;
 mod._compile(fs.readFileSync(f,'utf8')+`
-module.exports={start,frame,finish,hit,down,up,move,scene,drawTarget,get:()=>({state,m,targets,wash,workshop,sceneEffects,root,score,total}),setReview:v=>review=v,setFinishedAt:v=>finishedAt=v,
+module.exports={start,frame,finish,hit,down,up,move,scene,drawTarget,drawTool,binLabel,setLang:v=>lang=v,get:()=>({state,m,targets,wash,workshop,sceneEffects,root,score,total}),setReview:v=>review=v,setFinishedAt:v=>finishedAt=v,
 clearWash(){while(wash){wash.ctx.clearRect(0,0,800,450);washStroke({x:0,y:0},{x:m.stage[0]+20,y:m.stage[1]+20},true)}},
 completeTargets(){for(const t of [...targets])hit(t,t.x,t.y)},
 forceWorkshop(){finish()}};`,f);
@@ -18,6 +18,18 @@ const output=process.env.ZEN_SCREENSHOTS;if(output)fs.mkdirSync(output,{recursiv
 function screenshot(name){game.frame();if(output)fs.writeFileSync(path.join(output,name+'.png'),canvas.toBuffer('image/png'))}
 function rawPixels(){return Buffer.from(canvas.getContext('2d').getImageData(0,0,1000,563).data)}
 async function main(){
+ const labels=['玩具','书本','衣物'];
+ for(const [lang,expected] of [['0',labels],['1',['Toys','Books','Clothes']],['2',['Игрушки','Книги','Одежда']]]){
+  game.setLang(Number(lang));assert.deepEqual(labels.map(game.binLabel),expected);
+ }
+ game.setLang(0);
+ // Draw the net over a transparent surface to detect the opaque black fill regression.
+ const ctx=canvas.getContext('2d');ctx.clearRect(0,0,1000,563);game.drawTool({tool:'net',x:500,y:280});
+ const opening=ctx.getImageData(488,270,20,10).data;
+ assert(opening.some((v,i)=>i%4===3&&v<60),'net opening is not transparent');
+ assert(!opening.some((v,i)=>i%4===3&&v>220&&opening[i-3]<15&&opening[i-2]<15&&opening[i-1]<15),'net has an opaque black fill');
+ console.log('3-language bin labels and transparent net opening OK');
+
  for(let i=0;i<levels.length;i++){
   let l=levels[i];for(const t of l.targets){assert(t.sprite, 'missing sprite: '+(i+1));assert(fs.existsSync(t.sprite),t.sprite)}
   await game.start(i);assert.equal(game.get().state,'play','load '+(i+1));screenshot('before-'+(i+1));
