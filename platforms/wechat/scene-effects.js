@@ -278,7 +278,7 @@ function create(id){
 }
 const bounded=x=>Math.max(0,Math.min(1,x));
 const set=(n,k,v)=>n?.setAttribute(k,v);
-function drawCare(c,e,value,completed,review){
+function drawCare(c,e,value,completed,review,paintedMood=false){
  if(!e?.care)return;
  // Before/after is a fresh visual state, not a screenshot with the old rewards.
  e.value=review?0:value;
@@ -289,7 +289,7 @@ function drawCare(c,e,value,completed,review){
  set(find('.care-dusk'),'opacity',.24-v*.18);
  set(find('.care-light'),'opacity',v*.1);
  const ease=careEase(v),browOpacity=1-careEase(v,.44,.86);
- if(e.animal)e.animal[1].forEach(([x,y,cx,cy,endX,endY],i)=>{
+ if(e.animal&&!paintedMood)e.animal[1].forEach(([x,y,cx,cy,endX,endY],i)=>{
   const mid=(y+endY)/2,n=find('.care-brows').children[i];
   set(n,'d',`M${x} ${y+(mid-y)*ease}Q${cx} ${cy+(mid-3-cy)*ease} ${endX} ${endY+(mid-endY)*ease}`);
   set(n,'opacity',browOpacity*.86);
@@ -297,7 +297,8 @@ function drawCare(c,e,value,completed,review){
  SVG.draw(c,root);
  if(e.expr){
   set(e.expr.querySelector('.care-brow-cover'),'opacity',browOpacity);
-  if(e.face)paintCareFace(e.face,e.expr.querySelectorAll('.care-eye'),e.expr.querySelectorAll('.care-mouth'),v);
+  if(e.face&&!paintedMood)paintCareFace(e.face,e.expr.querySelectorAll('.care-eye'),e.expr.querySelectorAll('.care-mouth'),v);
+  if(paintedMood){for(const cls of ['.care-eye','.care-mouth','.care-brow-cover'])for(const n of e.expr.querySelectorAll(cls))set(n,'opacity',0)}
   paintCareRewards(e.id,e.expr.querySelectorAll('.care-reward'),v,false);
   SVG.draw(c,e.expr);
  }
