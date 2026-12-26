@@ -696,7 +696,7 @@ function workshopRadio(ui) {
     d.lastX = px;
     if (!d.moving && Math.abs(dx) < DRAG_MIN) return;
     d.moving = true;
-    const next = clamp(d.absolute ? p.x : d.origin + dx * d.gain);
+    const next = clamp(d.absolute ? px : d.origin + dx * d.gain);
     const target = stations[locked];
     // A swept interval catches fast/far-apart touch samples. One detent per drag
     // keeps an overshoot from skipping the individual station reveals.

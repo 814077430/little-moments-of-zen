@@ -1,1 +1,1 @@
-{"description":"一点点治愈 · 微信小游戏","projectname":"little-moments-of-zen","appid":"touristappid","compileType":"game","miniprogramRoot":"./","libVersion":"latest","setting":{"es6":true,"enhance":true,"minified":true,"urlCheck":true},"packOptions":{"ignore":[]}}
+{"description":"一点点治愈 · 微信小游戏","projectname":"little-moments-of-zen","appid":"touristappid","compileType":"game","miniprogramRoot":"./","libVersion":"latest","setting":{"es6":true,"enhance":true,"minified":true,"urlCheck":true},"packOptions":{"ignore":[{"type":"folder","value":"tests"}]}}
