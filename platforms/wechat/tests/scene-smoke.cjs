@@ -9,7 +9,7 @@ global.requestAnimationFrame=()=>0;global.cancelAnimationFrame=()=>{};
 global.wx={createCanvas:()=>canvas,createOffscreenCanvas:({width,height})=>createCanvas(width,height),createImage:()=>new Image(),getStorageSync:()=>saved,setStorageSync:(_,s)=>saved=s,getWindowInfo:()=>({windowWidth:1000,windowHeight:563,pixelRatio:1}),loadSubpackage:o=>o.success(),createInnerAudioContext:()=>({play(){},pause(){}}),vibrateShort(){},onTouchStart:f=>handlers.down=f,onTouchMove:f=>handlers.move=f,onTouchEnd:f=>handlers.up=f,onTouchCancel(){},onHide(){},onShow(){}};
 const f=path.join(dir,'game.js'),mod=new Module(f,module);mod.filename=f;mod.paths=module.paths;
 mod._compile(fs.readFileSync(f,'utf8')+`
-module.exports={start,frame,finish,hit,down,up,move,scene,drawTarget,get:()=>({state,m,targets,wash,workshop,sceneEffects,score,total}),setReview:v=>review=v,setFinishedAt:v=>finishedAt=v,
+module.exports={start,frame,finish,hit,down,up,move,scene,drawTarget,get:()=>({state,m,targets,wash,workshop,sceneEffects,root,score,total}),setReview:v=>review=v,setFinishedAt:v=>finishedAt=v,
 clearWash(){while(wash){wash.ctx.clearRect(0,0,800,450);washStroke({x:0,y:0},{x:m.stage[0]+20,y:m.stage[1]+20},true)}},
 completeTargets(){for(const t of [...targets])hit(t,t.x,t.y)},
 forceWorkshop(){finish()}};`,f);
@@ -45,7 +45,9 @@ async function main(){
    }}
    if(i===39){for(const index of [1,3,0,2,4,3,1,0,2,4,1,3])w.down(point(340+80*index,235));}
    assert.equal(game.get().state,'done','workshop completion '+(i+1)+' '+game.get().score+'/'+game.get().total);
-   offset+=1200;screenshot('after-'+(i+1));game.setReview(true);screenshot('review-'+(i+1));game.setReview(false);
+   offset+=1200;screenshot('after-'+(i+1));
+   if(i===38){w.renderResult(0);const rosette=game.get().root.querySelector('.wg-rosette');assert.equal(rosette.getAttribute('transform'),'rotate(0 500 265)');w.renderResult(5000);assert.equal(rosette.getAttribute('transform'),'rotate(90 500 265)');w.renderResult(20000);assert.equal(rosette.getAttribute('transform'),'rotate(0 500 265)');game.setFinishedAt(Date.now());screenshot('glass-start');const a=rawPixels();offset+=5000;screenshot('glass-quarter');assert(!a.equals(rawPixels()),'glass rosette did not rotate');}
+   game.setReview(true);screenshot('review-'+(i+1));game.setReview(false);
   }
   console.log(i+1,l.names[0], 'OK');
  }

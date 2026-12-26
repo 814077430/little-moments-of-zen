@@ -819,7 +819,7 @@ function workshopGlass(ui) {
     <circle class="wg-contact" r="6" fill="#fff6db" stroke="#89582f" stroke-width="1.75" opacity="0"/>
   </g>`);
   const start = root.querySelector('.wg-start'), contact = root.querySelector('.wg-contact');
-  const heart = root.querySelector('.wg-heart'), rays = root.querySelector('.wg-rays');
+  const heart = root.querySelector('.wg-heart'), rays = root.querySelector('.wg-rays'), rosette = root.querySelector('.wg-rosette');
   Array.from(root.querySelectorAll('.wg-petal')).forEach((el, i) => {
     Object.assign(petals[i], {fill: el.querySelector('.wg-color'), seam: el.querySelector('.wg-seam'),
       shine: el.querySelector('.wg-shine'), marks: el.querySelector('.wg-dots').children});
@@ -928,6 +928,13 @@ function workshopGlass(ui) {
   }
   return {
     total: petals.length,
+    renderResult(elapsed) {
+      // Match HTML's glass-turn CSS: one full clockwise rotation every 20 s.
+      // Keep the rays, window frame and before snapshot stationary.
+      if(done!==petals.length || ui.reducedMotion()) return;
+      const angle=((Math.max(0,elapsed)%20000)/20000)*360;
+      rosette.setAttribute('transform', `rotate(${angle} 500 265)`);
+    },
     down(p) {
       if (!ui.active() || done === petals.length || p.x < 325 || p.x > 675 || p.y < 88 || p.y > 443) return false;
       cancel(); held = true; pen = p; sample(p, 0);
